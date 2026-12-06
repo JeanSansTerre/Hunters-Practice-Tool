@@ -60,8 +60,8 @@ public static class DebugFlagTable
     [
         new("PlayerNoDead",     "No death",               0x553E888, "Player",   true,  "Your HP can drop to 0 but you don't die."),
         new("PlayerExterminate","One-hit kills",          0x553E889, "Player",   true,  "Your attacks kill an enemy in one hit."),
-        new("PlayerNoStamina",  "No stamina use",         0x553E88A, "Player",   true,  "Rolls, attacks and sprinting don't use stamina."),
-        new("PlayerNoArrow",    "No bullet use",          0x553E88C, "Player",   true,  "Quicksilver Bullets are not used up."),
+        new("PlayerNoStamina",  "Infinite stamina",       0x553E88A, "Player",   true,  "Rolls, attacks and sprinting don't use stamina."),
+        new("PlayerNoArrow",    "Infinite bullets",       0x553E88C, "Player",   true,  "Quicksilver Bullets are not used up."),
         new("PlayerHide",       "Stealth",                0x553E88E, "Player",   true,  "Enemies don't see you."),
         new("PlayerSilence",    "Silent",                 0x553E88F, "Player",   true,  "Enemies don't hear you."),
         new("AllNoDead",        "All No Death",           0x553E890, "Everyone", true,  "Nobody can die: you and every enemy, bosses included."),

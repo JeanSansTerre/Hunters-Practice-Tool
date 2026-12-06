@@ -13,7 +13,7 @@ Target: game **CUSA03173 v1.09**, tested on **LanternEngine 0.9.43**, Windows 10
 - Finds the game image by signature scan, so it doesn't depend on a fixed address.
 - Live player HP (with bar), stamina and position, and a **Full HP** button.
 - The game's debug flags as checkboxes, kept in sync with the in-game debug menu (all confirmed on LanternEngine):
-  - Player: No death, One-hit kills, No stamina use, No bullet use, Stealth, Silent.
+  - Player: No death, One-hit kills, Infinite stamina, Infinite bullets, Stealth, Silent.
   - Everyone (you and enemies): All No Death, All No Damage, All No Hit.
   - Enemies: don't attack, don't move, freeze AI.
 - **Infinite items** (Blood Vials and tools), by editing the item table like LanternEngine's own cheat.
