@@ -55,7 +55,7 @@
                             <StackPanel>
                                 <Grid Margin="0,2">
                                     <ProgressBar Height="18" Minimum="0" Maximum="1" Value="{Binding HpFraction, Mode=OneWay}"
-                                                 Foreground="{StaticResource Blood}" Background="{StaticResource Disabled}" BorderThickness="0"/>
+                                                 Foreground="{StaticResource HpBar}" Background="{StaticResource Disabled}" BorderThickness="0"/>
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold">
                                         <Run Text="HP"/> <Run Text="{Binding HpText, Mode=OneWay}"/>
                                     </TextBlock>

@@ -3,18 +3,19 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <!-- Palette: night black, blood crimson, bone. Change colours here only. -->
-        <SolidColorBrush x:Key="Bg" Color="#141012"/>
-        <SolidColorBrush x:Key="Panel" Color="#1F181B"/>
-        <SolidColorBrush x:Key="Line" Color="#3A2A2F"/>
-        <SolidColorBrush x:Key="Fg" Color="#EFE8DE"/>
-        <SolidColorBrush x:Key="Muted" Color="#A89C95"/>
-        <SolidColorBrush x:Key="Accent" Color="#E0545E"/>
-        <SolidColorBrush x:Key="Blood" Color="#8E1420"/>
-        <SolidColorBrush x:Key="BloodHover" Color="#AC1B29"/>
-        <SolidColorBrush x:Key="BloodPressed" Color="#6E0E18"/>
-        <SolidColorBrush x:Key="Disabled" Color="#2C2427"/>
-        <SolidColorBrush x:Key="DisabledFg" Color="#7D7175"/>
+        <!-- Palette: night green-black, deep hunter green, bone. Change colours here only. -->
+        <SolidColorBrush x:Key="Bg" Color="#0F1411"/>
+        <SolidColorBrush x:Key="Panel" Color="#18211C"/>
+        <SolidColorBrush x:Key="Line" Color="#2B3B32"/>
+        <SolidColorBrush x:Key="Fg" Color="#ECEFE8"/>
+        <SolidColorBrush x:Key="Muted" Color="#9DAAA1"/>
+        <SolidColorBrush x:Key="Accent" Color="#74C994"/>
+        <SolidColorBrush x:Key="Blood" Color="#1E6640"/>
+        <SolidColorBrush x:Key="BloodHover" Color="#267D4F"/>
+        <SolidColorBrush x:Key="BloodPressed" Color="#164D30"/>
+        <SolidColorBrush x:Key="HpBar" Color="#9A1B26"/>
+        <SolidColorBrush x:Key="Disabled" Color="#232C26"/>
+        <SolidColorBrush x:Key="DisabledFg" Color="#78857C"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
         <Style TargetType="TextBlock">
@@ -31,7 +32,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- Buttons: bone text on blood red -->
+        <!-- Buttons: light text on green -->
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Background" Value="{StaticResource Blood}"/>
@@ -69,7 +70,7 @@
             </Setter>
         </Style>
 
-        <!-- Group boxes: red header, normal text inside -->
+        <!-- Group boxes: green header, normal text inside -->
         <Style TargetType="GroupBox">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
@@ -84,7 +85,7 @@
             </Setter>
         </Style>
 
-        <!-- Tabs: dark strip, selected tab underlined in red -->
+        <!-- Tabs: dark strip, selected tab underlined in green -->
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="{StaticResource Bg}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
