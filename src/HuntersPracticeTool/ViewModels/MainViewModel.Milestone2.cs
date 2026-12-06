@@ -358,9 +358,19 @@ public sealed partial class MainViewModel
         _noEvade = Settings.NoEvade;
         _l3Jump = Settings.L3Jump ?? false;
         MovesStatus = "Waiting for the game.";
-        try { ScriptFileStatus = ScriptFile.Check(Settings.GameFolder); }
-        catch (Exception ex) { ScriptFileStatus = "c0000.hks: " + ex.Message; }
-        if (ScriptFileStatus.Contains("is back")) LastAction = ScriptFileStatus;
+        // One time only: put back the game's c0000.hks if an earlier build changed it. After that the tool never
+        // writes game files (LanternEngine's own "jump on its own key" option makes the same file, and stays).
+        if (!Settings.ScriptFileRestored && Settings.GameFolder is not null)
+        {
+            try
+            {
+                ScriptFileStatus = ScriptFile.Check(Settings.GameFolder);
+                if (!ScriptFileStatus.Contains("couldn't")) { Settings.ScriptFileRestored = true; Settings.Save(); }
+            }
+            catch (Exception ex) { ScriptFileStatus = "c0000.hks: " + ex.Message; }
+            if (ScriptFileStatus.Contains("is back")) LastAction = ScriptFileStatus;
+        }
+        else ScriptFileStatus = "The tool doesn't change game files.";
     }
 
     /// <summary>What the startup check of the game's c0000.hks found (Settings tab).</summary>

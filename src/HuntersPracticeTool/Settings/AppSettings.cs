@@ -40,6 +40,8 @@ public sealed class AppSettings
     /// <summary>The game folder (CUSA03173, holding dvdroot_ps4).</summary>
     public string? GameFolder { get; set; }
     public bool NoEvade { get; set; }
+    /// <summary>The one-time c0000.hks restore has run (the tool never writes game files after it).</summary>
+    public bool ScriptFileRestored { get; set; }
     /// <summary>Null until the user sets it: then the tool keeps what the game's script already does.</summary>
     public bool? L3Jump { get; set; }
     /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
