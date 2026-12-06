@@ -48,8 +48,11 @@
         </Border>
 
         <!-- Footer: last action -->
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding LastAction}" Foreground="{StaticResource Muted}"
-                   TextWrapping="Wrap" Margin="2,6,0,0"/>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}"
+                    VerticalAlignment="Top" Margin="0,0,10,0"/>
+            <TextBlock Text="{Binding LastAction}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
 
         <TabControl>
 
@@ -124,8 +127,6 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </GroupBox>
-                        <Button Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}"
-                                HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
