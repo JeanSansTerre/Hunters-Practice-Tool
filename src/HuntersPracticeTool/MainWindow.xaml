@@ -72,8 +72,8 @@
                                 <TextBlock Margin="0,4,0,0">
                                     <Run Text="Stamina:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding StaminaText, Mode=OneWay}"/>
                                 </TextBlock>
-                                <TextBlock Margin="0,2,0,0" ToolTip="Not confirmed yet">
-                                    <Run Text="Position (?):" Foreground="{StaticResource Muted}"/> <Run Text="{Binding PositionText, Mode=OneWay}"/>
+                                <TextBlock Margin="0,2,0,0">
+                                    <Run Text="Position:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding PositionText, Mode=OneWay}"/>
                                 </TextBlock>
                                 <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
@@ -128,8 +128,8 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <CheckBox Content="Infinite items (?)" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}"
-                                          ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first. Not confirmed yet."/>
+                                <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}"
+                                          ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>

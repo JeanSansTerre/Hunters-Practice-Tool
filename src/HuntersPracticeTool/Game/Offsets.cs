@@ -41,12 +41,12 @@ public static class Offsets
 
     // ChrDataModule fields
     public const int Data_Hp = 0xF8;
-    public const int Data_MaxHp = 0xFC;        // unverified: assumed to follow HP
+    public const int Data_MaxHp = 0xFC;        // confirmed in game
     public const int Data_Stamina = 0x134;
     public const int Data_MaxStamina = 0x138;
 
     // Physics module
-    public const int Physics_Position = 0x1E0;  // 3 floats, unverified
+    public const int Physics_Position = 0x1E0;  // 3 floats, confirmed in game
 
     // ChrIns
     public const int ChrIns_Handle = 0x8;      // the handle boss bars point at
