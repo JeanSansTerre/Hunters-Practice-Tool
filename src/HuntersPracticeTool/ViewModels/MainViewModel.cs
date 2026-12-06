@@ -331,6 +331,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var f in AllFlags) if (f.IsChecked) f.IsChecked = false;
         InfiniteItemsOn = false;
         BossesCantDie = false;
+        BossesRefillHp = false;
         LastAction = "Every cheat turned off";
     }
 

@@ -159,6 +159,20 @@ public sealed partial class GameConnection
         return done;
     }
 
+    /// <summary>Writes one bar's boss HP (no checks on the value beyond the bar being there).</summary>
+    public bool WriteBossHp(int slot, int hp)
+    {
+        if (!IsAttached) return false;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return false;
+        var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
+        if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle) || nameId <= 0 || handle is -1 or 0) return false;
+        var chr = FindChrByHandle(handle);
+        if (chr == 0) return false;
+        var data = m.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
+        return data != 0 && m.TryWrite(data + Offsets.Data_Hp, hp);
+    }
+
     /// <summary>Turns per-character "can't die" on or off for the bosses whose bars are up.</summary>
     public int SetBossesCantDie(bool on)
     {

@@ -43,6 +43,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Boss HP back after every hit", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "Toggle: No roll / dash / backstep", () => NoEvade = !NoEvade));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Toggle: Jump on L3", () => L3Jump = !L3Jump));
@@ -56,6 +57,7 @@ public sealed partial class MainViewModel
     {
         SetBossHpCommand = new RelayCommand(p => SetBossHp(double.Parse((string)p!, System.Globalization.CultureInfo.InvariantCulture)), _ => IsAttached);
         SetEchoesCommand = new RelayCommand(SetEchoes, () => IsAttached);
+        UnlockLampsCommand = new RelayCommand(UnlockLamps, () => IsAttached);
         WarpLampCommand = new RelayCommand(p => WarpToLamp(p as LampWarpInfo ?? SelectedLamp), _ => IsAttached);
         WarpBossCommand = new RelayCommand(p => WarpToBoss(p as BossWarp ?? SelectedBoss), _ => IsAttached);
         WarpCustomCommand = new RelayCommand(p => WarpToCustom(p as CustomWarp ?? SelectedCustom), _ => IsAttached && SelectedCustom is not null);
@@ -77,6 +79,7 @@ public sealed partial class MainViewModel
     public RelayCommand SetBossHpCommand { get; private set; } = null!;
     public RelayCommand SetEchoesCommand { get; private set; } = null!;
     public RelayCommand WarpLampCommand { get; private set; } = null!;
+    public RelayCommand UnlockLampsCommand { get; private set; } = null!;
     public RelayCommand WarpBossCommand { get; private set; } = null!;
     public RelayCommand SavePositionCommand { get; private set; } = null!;
     public RelayCommand WarpCustomCommand { get; private set; } = null!;
@@ -119,6 +122,48 @@ public sealed partial class MainViewModel
             if (!value) _game.SetBossesCantDie(false);
             LastAction = "Bosses can't die: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
+        }
+    }
+
+    private bool _bossesRefillHp;
+    private readonly Dictionary<(int Slot, int NameId), int> _hpHold = new();
+
+    /// <summary>Puts the bosses' HP back after every hit (also keeps them from dying): the HP is held where it was
+    /// when this was turned on, or where the HP buttons put it. A hit can no longer bring a boss to its last HP,
+    /// so scripts that react to that (Gascoigne's death) don't run.</summary>
+    public bool BossesRefillHp
+    {
+        get => _bossesRefillHp;
+        set
+        {
+            if (value == _bossesRefillHp) return;
+            _bossesRefillHp = value;
+            _hpHold.Clear();
+            if (!value && !_bossesCantDie) _game.SetBossesCantDie(false);
+            LastAction = "Boss HP back after every hit: " + (value ? "ON" : "OFF");
+            OnPropertyChanged();
+        }
+    }
+
+    private void UnlockLamps()
+    {
+        if (!IsAttached) return;
+        var (lit, already, missing) = _game.UnlockAllLamps();
+        LastAction = $"Lamps: {lit} lit now, {already} were lit already"
+                     + (missing > 0 ? $", {missing} not in this save yet (their area's flags appear once you've been there; try again after visiting)" : "")
+                     + ". Rest at a lamp or go to the Hunter's Dream to see them.";
+    }
+
+    private void TickRefillHp(IReadOnlyList<BossInfo> bosses)
+    {
+        if (!_bossesRefillHp) return;
+        if (bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
+        foreach (var b in bosses)
+        {
+            if (b.Hp <= 0) continue;
+            var key = (b.Slot, b.NameId);
+            if (!_hpHold.TryGetValue(key, out var hold)) { _hpHold[key] = b.Hp; continue; }
+            if (b.Hp < hold) _game.WriteBossHp(b.Slot, hold);
         }
     }
 
@@ -176,6 +221,7 @@ public sealed partial class MainViewModel
     {
         var bosses = _game.ReadBossBars();
         if (_bossesCantDie && bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
+        TickRefillHp(bosses);
         if (Settings.ShowBossWindow)
         {
             var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
@@ -204,6 +250,7 @@ public sealed partial class MainViewModel
         BossSummary = "No boss bar";
         EchoesText = "-";
         if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
+        if (_bossesRefillHp) { _bossesRefillHp = false; _hpHold.Clear(); OnPropertyChanged(nameof(BossesRefillHp)); }
     }
 
     private void DisposeMilestone2()
@@ -214,7 +261,7 @@ public sealed partial class MainViewModel
             _bossWindow.Close();
             _bossWindow = null;
         }
-        if (_bossesCantDie) _game.SetBossesCantDie(false);
+        if (_bossesCantDie || _bossesRefillHp) _game.SetBossesCantDie(false);
     }
 
     // ---------- Boss window ----------
@@ -260,6 +307,7 @@ public sealed partial class MainViewModel
     {
         if (!IsAttached) return;
         var n = _game.SetBossHp(fraction, BossBarTarget - 1);
+        _hpHold.Clear(); // the refill holds the new HP from now on
         var what = fraction <= 0 ? "killed" : fraction >= 1 ? "set to full HP" : $"set to {fraction:P0} HP";
         LastAction = n > 0 ? $"Boss {what}" : "No boss bar on screen";
     }
@@ -301,7 +349,13 @@ public sealed partial class MainViewModel
         _noEvade = Settings.NoEvade;
         _l3Jump = Settings.L3Jump ?? false;
         MovesStatus = "Waiting for the game.";
+        try { ScriptFileStatus = ScriptFile.Check(Settings.GameFolder); }
+        catch (Exception ex) { ScriptFileStatus = "c0000.hks: " + ex.Message; }
+        if (ScriptFileStatus.Contains("is back")) LastAction = ScriptFileStatus;
     }
+
+    /// <summary>What the startup check of the game's c0000.hks found (Settings tab).</summary>
+    public string ScriptFileStatus { get; private set; } = "";
 
     private void ApplyMoves()
     {
