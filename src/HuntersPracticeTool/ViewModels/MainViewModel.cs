@@ -169,8 +169,13 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     public bool HasToken => Updater.UnprotectToken(Settings.GitHubTokenProtected) is not null;
     public string TokenStatus => HasToken ? "Token saved." : "No token yet.";
-    public string UpdateStatus { get => _updateStatus; private set => Set(ref _updateStatus, value); }
+    public string UpdateStatus
+    {
+        get => _updateStatus;
+        private set { if (Set(ref _updateStatus, value) && _updating) LastAction = value; }
+    }
     public bool UpdateAvailable => _update is not null;
+    public bool NoUpdateAvailable => _update is null;
     public string UpdateButtonText => _update is null ? "" : $"Update to {_update.Version.ToString(3)}";
 
     public bool GamepadCloseCombo
@@ -413,7 +418,9 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             _updating = false;
             OnPropertyChanged(nameof(UpdateAvailable));
+            OnPropertyChanged(nameof(NoUpdateAvailable));
             OnPropertyChanged(nameof(UpdateButtonText));
+            if (userAsked) LastAction = UpdateStatus;
             CommandManagerInvalidate();
         }
     }

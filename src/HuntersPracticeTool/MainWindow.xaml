@@ -10,7 +10,13 @@
         <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="4" Padding="10" Margin="0,0,0,8">
             <StackPanel>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="{StaticResource Muted}"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Version}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Padding="8,2" Margin="0" FontSize="11"
+                                Visibility="{Binding NoUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
+                        <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="8,2" Margin="0" FontSize="11"
+                                Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
                     <TextBlock Text="Hunter's Practice Tool" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
                 </DockPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -38,8 +44,6 @@
                     <Button Content="Close game" Command="{Binding CloseGameCommand}" Margin="0,0,10,4"/>
                     <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}" VerticalAlignment="Center"/>
                 </WrapPanel>
-                <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" HorizontalAlignment="Left"
-                        Margin="0,6,0,0" Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </Border>
 
