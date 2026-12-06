@@ -74,7 +74,21 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     // ---------- Bindable state ----------
 
     public AppSettings Settings { get; }
-    public string Version => "v" + (typeof(MainViewModel).Assembly.GetName().Version?.ToString(3) ?? "?");
+    public string Version
+    {
+        get
+        {
+            var asm = typeof(MainViewModel).Assembly;
+            var v = "v" + (asm.GetName().Version?.ToString(3) ?? "?");
+            // InformationalVersion is "x.y.z+<commit sha>" when built from git.
+            var info = (System.Reflection.AssemblyInformationalVersionAttribute?)Attribute.GetCustomAttribute(
+                asm, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+            var plus = info?.InformationalVersion.IndexOf('+') ?? -1;
+            if (plus >= 0 && info!.InformationalVersion.Length >= plus + 8)
+                v += " (" + info.InformationalVersion.Substring(plus + 1, 7) + ")";
+            return v;
+        }
+    }
 
     public ObservableCollection<FlagViewModel> PlayerFlags { get; } = new();
     public ObservableCollection<FlagViewModel> EnemyFlags { get; } = new();

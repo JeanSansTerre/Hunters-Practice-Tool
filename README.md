@@ -21,8 +21,10 @@ Target: game **CUSA03173 v1.09**, tested on **LanternEngine 0.9.43**, Windows 10
 
 ## Download
 
-Each push builds a single `HuntersPracticeTool.exe` (no install, no .NET needed):
-**Actions** tab → latest **Build** run → **Artifacts** → `HuntersPracticeTool` (a zip with the exe).
+Latest test build, always at the same link (single exe, nothing to unzip or install):
+**https://github.com/JeanSansTerre/Hunters-Practice-Tool/releases/download/latest-test/HuntersPracticeTool.exe**
+
+Every push to `main` or a `milestone-*` branch rebuilds it. The build number shows at the top right of the tool.
 
 ## Build it yourself
 

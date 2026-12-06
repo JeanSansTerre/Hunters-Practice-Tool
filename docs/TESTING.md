@@ -4,8 +4,8 @@ Takes about 10 minutes. Write down what you see at each step; a "yes/no" per ste
 
 ## 1. Get the exe
 
-1. Download `HuntersPracticeTool.exe` (from the Claude thread, or from GitHub: Actions → latest Build → Artifacts).
-2. Put it in its own folder, for example `C:\Games\HuntersPracticeTool\`. It saves its settings file there.
+1. While signed in to GitHub, open https://github.com/JeanSansTerre/Hunters-Practice-Tool/releases/download/latest-test/HuntersPracticeTool.exe (bookmark it: it always gives the newest build).
+2. Put it in its own folder, for example `C:\Games\HuntersPracticeTool\`. It saves its settings file there. For a new build, overwrite the old exe; your settings stay.
 3. Windows SmartScreen may warn "Windows protected your PC" because the exe isn't signed: click **More info → Run anyway**.
 
 ## 2. Attach
