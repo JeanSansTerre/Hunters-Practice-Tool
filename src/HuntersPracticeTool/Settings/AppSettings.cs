@@ -37,6 +37,10 @@ public sealed class AppSettings
     public double? BossWindowTop { get; set; }
     /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>
     public string? ActionScriptPath { get; set; }
+    /// <summary>The game folder (CUSA03173, holding dvdroot_ps4).</summary>
+    public string? GameFolder { get; set; }
+    /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
+    public double BossWindowOpacity { get; set; } = 0.6;
     /// <summary>Only show the boss HP window while a boss bar is up.</summary>
     public bool BossWindowOnlyInFights { get; set; } = true;
     public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();

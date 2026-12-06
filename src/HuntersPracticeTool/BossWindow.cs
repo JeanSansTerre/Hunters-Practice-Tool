@@ -39,7 +39,7 @@ public sealed class BossWindow : Window
         ShowActivated = false;
         ShowInTaskbar = false;
         Width = 360;
-        Height = 300;
+        Height = 120;
         WindowStartupLocation = WindowStartupLocation.Manual;
 
         _empty = new TextBlock { Text = "No boss bar", Foreground = Res("Muted"), FontSize = 13 };
@@ -54,9 +54,10 @@ public sealed class BossWindow : Window
         var body = new StackPanel { Width = 316, Children = { header, _list } };
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
+        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0F, 0x14, 0x11));
         Content = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x0F, 0x14, 0x11)),
+            Background = _bg,
             BorderBrush = Res("Line"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(5),
@@ -64,10 +65,13 @@ public sealed class BossWindow : Window
             ClipToBounds = true,
             Child = body,
         };
-        SizeChanged += (_, _) =>
+        // The width sets the text size; the height always fits the content.
+        SizeChanged += (_, e) =>
         {
+            if (!e.WidthChanged) return;
             var k = Math.Max(0.4, (ActualWidth - 26) / 316.0);
             _scale.ScaleX = _scale.ScaleY = k;
+            FitHeight();
         };
         _list.Children.Add(_empty);
 
@@ -77,6 +81,27 @@ public sealed class BossWindow : Window
             var h = new WindowInteropHelper(this).Handle;
             SetWindowLong(h, GWL_EXSTYLE, GetWindowLong(h, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
         };
+    }
+
+    private readonly SolidColorBrush _bg;
+
+    /// <summary>Background opacity, 0.2 (see-through) to 1 (solid). Text stays fully readable.</summary>
+    public double BackgroundOpacity
+    {
+        get => _bg.Color.A / 255.0;
+        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0F, 0x14, 0x11);
+    }
+
+    private void FitHeight()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (Content is not FrameworkElement c) return;
+            var w = ActualWidth > 0 ? ActualWidth : Width;
+            c.Measure(new Size(w, double.PositiveInfinity));
+            var h = Math.Ceiling(c.DesiredSize.Height);
+            if (h > 40 && Math.Abs(h - Height) > 1) Height = h;
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
@@ -91,12 +116,16 @@ public sealed class BossWindow : Window
         _lastKey = key;
 
         _list.Children.Clear();
+        FitHeight();
         if (bosses.Count == 0) { _list.Children.Add(_empty); return; }
 
+        // Same order as on the game's screen: Bar 1 is the top bar.
+        var barNo = 0;
         foreach (var b in bosses)
         {
+            barNo++;
             var panel = new StackPanel { Margin = new Thickness(0, 2, 0, 8) };
-            var name = b.Name + (b.CantDie ? "  (can't die)" : "");
+            var name = (bosses.Count > 1 ? $"Bar {barNo}: " : "") + b.Name + (b.CantDie ? "  (can't die)" : "");
             panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Fg"), FontSize = 14, FontWeight = FontWeights.SemiBold });
 
             var frac = b.MaxHp > 0 ? Math.Clamp((double)b.Hp / b.MaxHp, 0, 1) : 0;

@@ -17,6 +17,58 @@ public static class ActionScript
 
     public enum Kind { Missing, Text, Compiled }
 
+    // The game's own compiled 1.09 script, and LanternEngine's verified L3 jump patch for it
+    // (engine/start/assets.cpp PrepareJumpKey, GPL-3.0): L3 jumps, sprinting or not; B always dodges.
+    private const string CompiledSha = "335a1af801d4f2108fc77d347593a2ca65a43f5dd6e23348f47d953606d34c59";
+    private const string CompiledL3Sha = "026275a6d3fef4830ee765698abb1658a747a0f5c9a0246ffe9ec8b28cef9bdf";
+    private const int L3Site = 0x1e450, L3SprintSite = 0x1e48c;
+    private static readonly byte[] L3Old = [0xb6, 0x00, 0x4d, 0x02, 0x98, 0x00, 0x4e, 0x14];
+    private static readonly byte[] L3New = [0x32, 0x00, 0x1a, 0x02, 0x50, 0x05, 0x26, 0x02];
+    private static readonly byte[] L3SprintOld = [0x39, 0x00, 0x0b, 0x00];
+    private static readonly byte[] L3SprintNew = [0x38, 0xff, 0xff, 0x00];
+
+    /// <summary>c0000.hks inside a game folder (the CUSA03173 folder, or its dvdroot_ps4).</summary>
+    public static string? FindInGameFolder(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder)) return null;
+        foreach (var p in new[]
+                 {
+                     Path.Combine(folder, "dvdroot_ps4", "action", "script", "c0000.hks"),
+                     Path.Combine(folder, "action", "script", "c0000.hks"),
+                     Path.Combine(folder, "c0000.hks"),
+                 })
+            if (File.Exists(p)) return p;
+        return null;
+    }
+
+    private static string Sha(byte[] b) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(b)).ToLowerInvariant();
+
+    /// <summary>For the game's compiled script: is LanternEngine's L3 jump patch in? Null if the file is neither.</summary>
+    public static bool? CompiledHasL3(string path)
+    {
+        var sha = Sha(File.ReadAllBytes(path));
+        return sha == CompiledL3Sha ? true : sha == CompiledSha ? false : null;
+    }
+
+    /// <summary>Turns L3 jump on or off in the game's compiled script. Returns null when done, else why not.</summary>
+    public static string? SetCompiledL3(string path, bool on)
+    {
+        var bytes = File.ReadAllBytes(path);
+        var sha = Sha(bytes);
+        if (sha == (on ? CompiledL3Sha : CompiledSha)) return null;
+        if (sha != (on ? CompiledSha : CompiledL3Sha))
+            return "this c0000.hks is neither the game's 1.09 script nor its L3 jump version, so the tool leaves it alone.";
+        var backup = path + BackupSuffix;
+        if (on && !File.Exists(backup)) File.WriteAllBytes(backup, bytes);
+        (on ? L3New : L3Old).CopyTo(bytes, L3Site);
+        (on ? L3SprintNew : L3SprintOld).CopyTo(bytes, L3SprintSite);
+        if (Sha(bytes) != (on ? CompiledL3Sha : CompiledSha)) return "the patched script didn't come out as expected; nothing was written.";
+        var tmp = path + ".hpt-tmp";
+        File.WriteAllBytes(tmp, bytes);
+        File.Move(tmp, path, overwrite: true);
+        return null;
+    }
+
     public static Kind Inspect(string? path)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return Kind.Missing;

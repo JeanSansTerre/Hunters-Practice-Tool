@@ -91,6 +91,8 @@ public sealed partial class GameConnection
             var info = ReadBoss(chr, slot, nameId);
             if (info is not null) list.Add(info);
         }
+        // The game draws slot 0 at the bottom: list them top to bottom as on screen.
+        list.Reverse();
         return list;
     }
 
@@ -128,11 +130,18 @@ public sealed partial class GameConnection
     }
 
     /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>
-    public int SetBossHp(double fraction, int onlySlot = -1)
+    public int SetBossHp(double fraction, int barFromTop = -1)
     {
         if (!IsAttached) return 0;
         var m = Memory!;
         if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return 0;
+        var onlySlot = -1;
+        if (barFromTop >= 0)
+        {
+            var bars = ReadBossBars();
+            if (barFromTop >= bars.Count) return 0;
+            onlySlot = bars[barFromTop].Slot;
+        }
         var done = 0;
         for (var slot = 0; slot < 3; slot++)
         {

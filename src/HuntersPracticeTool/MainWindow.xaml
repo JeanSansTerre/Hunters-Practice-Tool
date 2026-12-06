@@ -130,15 +130,14 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Moves (changes the game's action script, needs a game restart)">
+                        <GroupBox Header="Moves (changes the game's files: restart the game after)">
                             <StackPanel>
-                                <CheckBox Content="No roll / dash / backstep (B still runs, and jumps while sprinting)" IsChecked="{Binding NoEvade}"/>
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <Button Content="Save to the game" Command="{Binding ApplyMovesCommand}"/>
-                                    <Button Content="Choose c0000.hks..." Command="{Binding BrowseActionScriptCommand}"/>
-                                </StackPanel>
-                                <TextBlock Text="{Binding ActionScriptPathText}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Content="Game folder..." Command="{Binding BrowseGameFolderCommand}" Margin="6,0,0,0"/>
+                                    <TextBlock Text="{Binding GameFolderText}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                </DockPanel>
                                 <TextBlock Text="{Binding MovesStatus}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
                         </GroupBox>
@@ -209,6 +208,11 @@
                                 <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>
                                 <CheckBox Content="Boss HP window: only during boss fights" IsChecked="{Binding BossWindowOnlyInFights}" Margin="20,0,0,0"/>
                                 <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
+                                <DockPanel Margin="0,4,0,0">
+                                    <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"
+                                            VerticalAlignment="Center" ToolTip="Left: see-through. Right: solid."/>
+                                </DockPanel>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>

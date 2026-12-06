@@ -133,6 +133,17 @@ public sealed partial class MainViewModel
         }
     }
 
+    public double BossWindowOpacity
+    {
+        get => Settings.BossWindowOpacity;
+        set
+        {
+            Settings.BossWindowOpacity = Math.Clamp(value, 0.1, 1);
+            if (_bossWindow is not null) _bossWindow.BackgroundOpacity = Settings.BossWindowOpacity;
+            OnPropertyChanged();
+        }
+    }
+
     public bool BossWindowOnlyInFights
     {
         get => Settings.BossWindowOnlyInFights;
@@ -206,7 +217,7 @@ public sealed partial class MainViewModel
     private void OpenBossWindow()
     {
         if (_bossWindow is not null) return;
-        _bossWindow = new BossWindow { ShowDetails = Settings.BossWindowDetails };
+        _bossWindow = new BossWindow { ShowDetails = Settings.BossWindowDetails, BackgroundOpacity = Settings.BossWindowOpacity };
         var area = SystemParameters.WorkArea;
         var l = Settings.BossWindowLeft ?? area.Right - 360;
         var t = Settings.BossWindowTop ?? area.Top + 40;
@@ -251,76 +262,107 @@ public sealed partial class MainViewModel
 
     // ---------- Move tweaks (action script) ----------
 
-    private bool _noEvade, _l3Jump;
+    private bool _noEvade, _l3Jump, _movesLoading;
     private string _movesStatus = "";
-    public bool NoEvade { get => _noEvade; set => Set(ref _noEvade, value); }
-    public bool L3Jump { get => _l3Jump; set => Set(ref _l3Jump, value); }
     public string MovesStatus { get => _movesStatus; private set => Set(ref _movesStatus, value); }
-    public string ActionScriptPathText => Settings.ActionScriptPath ?? "(not chosen yet)";
-    public RelayCommand ApplyMovesCommand { get; private set; } = null!;
-    public RelayCommand BrowseActionScriptCommand { get; private set; } = null!;
+    public string GameFolderText => Settings.GameFolder ?? "(not chosen yet)";
+    public RelayCommand BrowseGameFolderCommand { get; private set; } = null!;
+
+    public bool NoEvade
+    {
+        get => _noEvade;
+        set { if (Set(ref _noEvade, value) && !_movesLoading) ApplyMoves(nameof(NoEvade)); }
+    }
+
+    public bool L3Jump
+    {
+        get => _l3Jump;
+        set { if (Set(ref _l3Jump, value) && !_movesLoading) ApplyMoves(nameof(L3Jump)); }
+    }
+
+    private string? ScriptPath => ActionScript.FindInGameFolder(Settings.GameFolder);
 
     private void InitMoves()
     {
-        ApplyMovesCommand = new RelayCommand(ApplyMoves);
-        BrowseActionScriptCommand = new RelayCommand(() => BrowseActionScript());
+        BrowseGameFolderCommand = new RelayCommand(() => BrowseGameFolder());
         RefreshMovesState();
     }
 
     private void RefreshMovesState()
     {
-        var path = Settings.ActionScriptPath;
-        switch (ActionScript.Inspect(path))
+        _movesLoading = true;
+        try
         {
-            case ActionScript.Kind.Missing:
-                MovesStatus = "Choose your c0000.hks first.";
-                break;
-            case ActionScript.Kind.Compiled:
-                MovesStatus = "This c0000.hks is the game's original (compiled) script: the tool can only change the readable version mods use, like the L3 jump mod.";
-                break;
-            default:
-                var (ne, l3) = ActionScript.ReadState(path!);
-                NoEvade = ne;
-                L3Jump = l3;
-                var text = System.IO.File.ReadAllText(path!);
-                MovesStatus = (ActionScript.HasL3Jump(text) ? "This script already jumps on L3. " : "")
-                              + (ne || l3 ? "Tweaks are in the script." : "No tweaks in the script.");
-                break;
+            var path = ScriptPath;
+            switch (ActionScript.Inspect(path))
+            {
+                case ActionScript.Kind.Missing:
+                    NoEvade = L3Jump = false;
+                    MovesStatus = Settings.GameFolder is null
+                        ? "Choose your game folder (CUSA03173) once."
+                        : "No dvdroot_ps4\\action\\script\\c0000.hks in that folder: choose the CUSA03173 folder.";
+                    break;
+                case ActionScript.Kind.Compiled:
+                    NoEvade = false;
+                    L3Jump = ActionScript.CompiledHasL3(path!) == true;
+                    MovesStatus = "Game's original script. Jump on L3 works; No roll needs a mod's readable script (like the L3 jump mod).";
+                    break;
+                default:
+                    var text = System.IO.File.ReadAllText(path!);
+                    var (ne, l3) = ActionScript.ReadState(path!);
+                    NoEvade = ne;
+                    L3Jump = l3 || ActionScript.HasL3Jump(text);
+                    MovesStatus = ActionScript.HasL3Jump(text) ? "Modded script that already jumps on L3." : "Modded (readable) script.";
+                    break;
+            }
         }
+        finally { _movesLoading = false; }
     }
 
-    private bool BrowseActionScript()
+    private bool BrowseGameFolder()
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = "Pick c0000.hks (in your game files: dvdroot_ps4\\action\\script)",
-            Filter = "Action script (c0000.hks)|c0000.hks|All files (*.*)|*.*",
-            FileName = "c0000.hks",
-        };
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Pick your game folder (CUSA03173, the one with dvdroot_ps4 in it)" };
+        if (Settings.GameFolder is { } f && System.IO.Directory.Exists(f)) dlg.InitialDirectory = f;
         if (dlg.ShowDialog() != true) return false;
-        Settings.ActionScriptPath = dlg.FileName;
+        Settings.GameFolder = dlg.FolderName;
         Settings.Save();
-        OnPropertyChanged(nameof(ActionScriptPathText));
+        OnPropertyChanged(nameof(GameFolderText));
         RefreshMovesState();
         return true;
     }
 
-    private void ApplyMoves()
+    private void ApplyMoves(string changed)
     {
-        if (ActionScript.Inspect(Settings.ActionScriptPath) == ActionScript.Kind.Missing && !BrowseActionScript()) return;
+        if (ScriptPath is null && !BrowseGameFolder()) { RefreshMovesState(); return; }
+        var path = ScriptPath;
+        string? error;
         try
         {
-            var error = ActionScript.Apply(Settings.ActionScriptPath!, NoEvade, L3Jump);
-            if (error is not null) { MovesStatus = "Not changed: " + error; LastAction = MovesStatus; return; }
-            RefreshMovesState();
-            LastAction = "Moves saved in c0000.hks. Restart the game for them to take effect.";
-            MovesStatus += " Restart the game to use them.";
+            switch (ActionScript.Inspect(path))
+            {
+                case ActionScript.Kind.Compiled:
+                    error = changed == nameof(NoEvade) && NoEvade
+                        ? "No roll needs a mod's readable script; the game's original one can't be changed for it."
+                        : ActionScript.SetCompiledL3(path!, L3Jump);
+                    break;
+                case ActionScript.Kind.Text:
+                    var text = System.IO.File.ReadAllText(path!);
+                    if (changed == nameof(L3Jump) && !L3Jump && ActionScript.HasL3Jump(text))
+                        error = "this script is the L3 jump mod: to jump on B again, put the game's original c0000.hks back.";
+                    else
+                        error = ActionScript.Apply(path!, NoEvade, L3Jump && !ActionScript.HasL3Jump(text));
+                    break;
+                default:
+                    error = "c0000.hks not found.";
+                    break;
+            }
         }
-        catch (Exception ex)
-        {
-            MovesStatus = "Could not write c0000.hks: " + ex.Message;
-            LastAction = MovesStatus;
-        }
+        catch (Exception ex) { error = ex.Message; }
+
+        RefreshMovesState();
+        if (error is not null) { MovesStatus = "Not changed: " + error; LastAction = MovesStatus; return; }
+        LastAction = "Saved in the game files. Restart the game to use it.";
+        MovesStatus += " Restart the game for changes to apply.";
     }
 
     // ---------- Live boxes (show the game's value; type a new one and press Enter) ----------
@@ -440,15 +482,23 @@ public sealed partial class MainViewModel
             return;
         }
         var block = _game.PlayerBlock();
-        if (loading || block is null || GameConnection.MapOf(block.Value) != p.TargetMap) { p.ArrivedAt = null; return; }
-        p.ArrivedAt ??= now;
-        if (now - p.ArrivedAt < TimeSpan.FromSeconds(2 + p.Tries)) return;
+        if (block is null || GameConnection.MapOf(block.Value) != p.TargetMap) { p.ArrivedAt = null; return; }
 
-        _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
-        p.Tries++;
+        // Move the character as soon as it exists in the new map, while the loading screen is still up,
+        // so the fade-in already shows the destination. Keep doing it until the load is over.
+        if (loading)
+        {
+            _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
+            return;
+        }
+        p.ArrivedAt ??= now;
+        if (now - p.ArrivedAt < TimeSpan.FromMilliseconds(300 + 700 * p.Tries)) return;
+
         var pos = _game.ReadPosition();
         var close = pos is { } q && MathF.Abs(q.X - p.X) < 2 && MathF.Abs(q.Z - p.Z) < 2 && MathF.Abs(q.Y - p.Y) < 4;
-        if (close || p.Tries >= 4)
+        if (!close) _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
+        p.Tries++;
+        if (close || p.Tries >= 5)
         {
             _pending = null;
             LastAction = close ? $"At {p.Name}." : $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
