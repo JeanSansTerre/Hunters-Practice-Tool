@@ -172,5 +172,24 @@ public sealed class GameConnection : IDisposable
         return Memory.TryWrite(data + Offsets.Data_Hp, maxHp);
     }
 
+    /// <summary>
+    /// Closes the game like clicking its window's X. If it is still running after the wait, it is ended.
+    /// Returns false if the game wasn't found.
+    /// </summary>
+    public static async Task<bool> CloseGameAsync(TimeSpan wait)
+    {
+        var p = FindGameProcess();
+        if (p is null) return false;
+        try
+        {
+            p.CloseMainWindow();
+            var deadline = DateTime.UtcNow + wait;
+            while (!p.HasExited && DateTime.UtcNow < deadline) await Task.Delay(200);
+            if (!p.HasExited) p.Kill(entireProcessTree: true);
+        }
+        catch (InvalidOperationException) { /* already gone */ }
+        return true;
+    }
+
     public void Dispose() => Detach();
 }

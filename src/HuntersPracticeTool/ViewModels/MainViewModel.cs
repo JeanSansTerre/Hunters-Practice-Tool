@@ -7,6 +7,7 @@ using HuntersPracticeTool.Hotkeys;
 using HuntersPracticeTool.Settings;
 using HuntersPracticeTool.Updates;
 using Microsoft.Win32;
+using HuntersPracticeTool.Native;
 using static HuntersPracticeTool.Native.NativeMethods;
 
 namespace HuntersPracticeTool.ViewModels;
@@ -38,6 +39,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     private string _updateStatus = "";
     private UpdateInfo? _update;
     private bool _updating;
+    private ConfirmPopup? _popup;
+    private DateTime? _closeConfirmUntil;
+    private bool _closing;
+    private ushort _padPrev;
 
     public MainViewModel()
     {
@@ -54,6 +59,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
+        HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
         foreach (var a in HotkeyActions)
@@ -71,6 +77,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             Process.Start(new ProcessStartInfo("https://github.com/settings/personal-access-tokens/new") { UseShellExecute = true }));
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
+        CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
         RecordHotkeyCommand = new RelayCommand(p => StartRecording(p as HotkeyActionViewModel));
         ClearHotkeyCommand = new RelayCommand(p => ClearHotkey(p as HotkeyActionViewModel));
         OpenSettingsFolderCommand = new RelayCommand(() =>
@@ -122,6 +129,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand OpenTokenPageCommand { get; }
     public RelayCommand RefillHpCommand { get; }
     public RelayCommand AllFlagsOffCommand { get; }
+    public RelayCommand CloseGameCommand { get; }
     public RelayCommand RecordHotkeyCommand { get; }
     public RelayCommand ClearHotkeyCommand { get; }
     public RelayCommand OpenSettingsFolderCommand { get; }
@@ -162,6 +170,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public bool UpdateAvailable => _update is not null;
     public string UpdateButtonText => _update is null ? "" : $"Update to {_update.Version.ToString(3)}";
 
+    public bool GamepadCloseCombo
+    {
+        get => Settings.GamepadCloseCombo;
+        set { Settings.GamepadCloseCombo = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
     public bool CheckUpdatesAtStartup
     {
         get => Settings.CheckUpdatesAtStartup;
@@ -190,6 +204,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     private void Tick()
     {
+        PollGamepad();
+        if (_closeConfirmUntil is { } until && DateTime.UtcNow > until) CancelClose();
         if (_attachRunning) return;
 
         if (!_game.IsAttached)
@@ -419,6 +435,77 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    // ---------- Close game ----------
+
+    private string CloseHotkeyText =>
+        HotkeyActions.FirstOrDefault(a => a.Id == "CloseGame")?.Binding is { Key: > 0 } b ? KeyNames.Describe(b) : "";
+
+    private void AskCloseGame()
+    {
+        if (!IsAttached || _closing) return;
+        var keys = new List<string>();
+        if (CloseHotkeyText.Length > 0) keys.Add(CloseHotkeyText + " again");
+        if (GamepadCloseCombo) keys.Add("A");
+        var how = keys.Count > 0 ? "Press " + string.Join(" or ", keys) + " to close it." : "";
+        var cancel = GamepadCloseCombo ? "B or wait 5 s to cancel." : "Wait 5 s to cancel.";
+        _popup ??= new ConfirmPopup();
+        _popup.Ask("Close the game?", (how + " " + cancel).Trim());
+        _closeConfirmUntil = DateTime.UtcNow.AddSeconds(5);
+    }
+
+    private void CancelClose()
+    {
+        _closeConfirmUntil = null;
+        _popup?.Hide();
+    }
+
+    private async void ConfirmClose()
+    {
+        CancelClose();
+        if (_closing) return;
+        _closing = true;
+        CommandManagerInvalidate();
+        LastAction = "Closing the game...";
+        try
+        {
+            var found = await GameConnection.CloseGameAsync(TimeSpan.FromSeconds(8));
+            LastAction = found ? "Game closed." : "Game was not running.";
+        }
+        catch (Exception ex) { LastAction = "Could not close the game: " + ex.Message; }
+        finally { _closing = false; CommandManagerInvalidate(); }
+    }
+
+    private void OnCloseGameHotkey()
+    {
+        if (_closeConfirmUntil is not null) ConfirmClose();
+        else AskCloseGame();
+    }
+
+    private void CloseGameFromTool()
+    {
+        var answer = System.Windows.MessageBox.Show(System.Windows.Application.Current.MainWindow!,
+            "Close the game?", "Hunter's Practice Tool", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+        if (answer == System.Windows.MessageBoxResult.Yes) ConfirmClose();
+    }
+
+    private void PollGamepad()
+    {
+        if (!GamepadCloseCombo || !IsAttached) { _padPrev = 0; return; }
+        var now = XInput.HeldButtons();
+        bool Pressed(ushort b) => (now & b) == b && (_padPrev & b) != b;
+        const ushort combo = XInput.Back | XInput.Start;
+        if (_closeConfirmUntil is not null)
+        {
+            if (Pressed(XInput.A)) ConfirmClose();
+            else if (Pressed(XInput.B)) CancelClose();
+        }
+        else if (Pressed(combo))
+        {
+            AskCloseGame();
+        }
+        _padPrev = now;
+    }
+
     // ---------- Hotkeys ----------
 
     private void StartRecording(HotkeyActionViewModel? action)
@@ -476,6 +563,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         _cts.Cancel();
         _tick.Stop();
+        _popup?.Close();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
         _game.Dispose();

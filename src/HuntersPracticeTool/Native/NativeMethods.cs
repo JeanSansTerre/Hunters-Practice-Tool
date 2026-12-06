@@ -85,3 +85,44 @@ internal static unsafe class NativeMethods
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 }
+
+internal static class XInput
+{
+    public const ushort Start = 0x0010, Back = 0x0020, A = 0x1000, B = 0x2000;
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    public struct State
+    {
+        public uint PacketNumber;
+        public ushort Buttons;
+        public byte LeftTrigger, RightTrigger;
+        public short ThumbLX, ThumbLY, ThumbRX, ThumbRY;
+    }
+
+    [System.Runtime.InteropServices.DllImport("xinput1_4.dll", EntryPoint = "XInputGetState")]
+    private static extern uint GetState14(uint index, out State state);
+
+    [System.Runtime.InteropServices.DllImport("xinput9_1_0.dll", EntryPoint = "XInputGetState")]
+    private static extern uint GetState910(uint index, out State state);
+
+    private static bool _use910;
+    private static bool _broken;
+
+    /// <summary>Buttons held on all connected Xbox-type controllers, OR-ed together.</summary>
+    public static ushort HeldButtons()
+    {
+        if (_broken) return 0;
+        ushort all = 0;
+        for (uint i = 0; i < 4; i++)
+        {
+            try
+            {
+                var r = _use910 ? GetState910(i, out var s) : GetState14(i, out s);
+                if (r == 0) all |= s.Buttons;
+            }
+            catch (DllNotFoundException) when (!_use910) { _use910 = true; i--; }
+            catch { _broken = true; return 0; }
+        }
+        return all;
+    }
+}
