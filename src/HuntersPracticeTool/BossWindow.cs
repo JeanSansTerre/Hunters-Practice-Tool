@@ -1,0 +1,130 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using HuntersPracticeTool.Game;
+
+namespace HuntersPracticeTool;
+
+/// <summary>
+/// Always-on-top boss HP window. It never takes focus (the game keeps its input) and can be dragged anywhere.
+/// </summary>
+public sealed class BossWindow : Window
+{
+    private const int GWL_EXSTYLE = -20, WS_EX_NOACTIVATE = 0x08000000, WS_EX_TOOLWINDOW = 0x80;
+
+    [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr h, int i, int v);
+
+    private readonly StackPanel _list = new();
+    private readonly TextBlock _empty;
+    private string _lastKey = "";
+
+    public bool ShowDetails { get; set; } = true;
+
+    public BossWindow()
+    {
+        Title = "Boss HP";
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.CanResizeWithGrip;
+        MinWidth = 160;
+        MinHeight = 80;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        Topmost = true;
+        ShowActivated = false;
+        ShowInTaskbar = false;
+        Width = 360;
+        Height = 300;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+
+        _empty = new TextBlock { Text = "No boss bar", Foreground = Res("Muted"), FontSize = 13 };
+        var header = new TextBlock
+        {
+            Text = "Boss HP  (drag to move, corner to resize)",
+            Foreground = Res("Accent"),
+            FontSize = 11,
+            Margin = new Thickness(0, 0, 0, 4),
+        };
+        // Everything scales with the window's width (text included); the height just shows more or less.
+        var body = new StackPanel { Width = 316, Children = { header, _list } };
+        Content = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x0F, 0x14, 0x11)),
+            BorderBrush = Res("Line"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(12, 8, 12, 10),
+            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both, VerticalAlignment = VerticalAlignment.Top, Child = body },
+        };
+        _list.Children.Add(_empty);
+
+        MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
+        SourceInitialized += (_, _) =>
+        {
+            var h = new WindowInteropHelper(this).Handle;
+            SetWindowLong(h, GWL_EXSTYLE, GetWindowLong(h, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+        };
+    }
+
+    private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
+
+    public void Update(IReadOnlyList<BossInfo> bosses)
+    {
+        // Rebuild only when something shown changed.
+        var key = string.Join("|", bosses.Select(b =>
+            $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}"))
+            + ShowDetails;
+        if (key == _lastKey) return;
+        _lastKey = key;
+
+        _list.Children.Clear();
+        if (bosses.Count == 0) { _list.Children.Add(_empty); return; }
+
+        foreach (var b in bosses)
+        {
+            var panel = new StackPanel { Margin = new Thickness(0, 2, 0, 8) };
+            var name = b.Name + (b.CantDie ? "  (can't die)" : "");
+            panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Fg"), FontSize = 14, FontWeight = FontWeights.SemiBold });
+
+            var frac = b.MaxHp > 0 ? Math.Clamp((double)b.Hp / b.MaxHp, 0, 1) : 0;
+            var bar = new Grid { Height = 18, Margin = new Thickness(0, 3, 0, 0) };
+            bar.Children.Add(new Border { Background = Res("Panel"), BorderBrush = Res("Line"), BorderThickness = new Thickness(1) });
+            bar.Children.Add(new Border
+            {
+                Background = Res("HpBar"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Width = 314 * frac, // body is 316 wide; the Viewbox scales it
+                Margin = new Thickness(1),
+            });
+            bar.Children.Add(new TextBlock
+            {
+                Text = $"{b.Hp} / {b.MaxHp}  ({frac:P1})",
+                Foreground = Brushes.White,
+                FontSize = 12,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+            panel.Children.Add(bar);
+
+            if (ShowDetails)
+            {
+                var lines = new List<string>();
+                if (b.MaxPoise > 0 || b.Poise > 0)
+                    lines.Add($"Poise {b.Poise:F0} / {b.MaxPoise:F0}" + (b.PoiseTimer > 0 ? $"  (recovers in {b.PoiseTimer:F1} s)" : ""));
+                foreach (var g in b.Gauges)
+                    lines.Add($"{g.Name} {g.Current} / {g.Limit}");
+                panel.Children.Add(new TextBlock
+                {
+                    Text = string.Join("\n", lines),
+                    Foreground = Res("Muted"),
+                    FontSize = 12,
+                    Margin = new Thickness(0, 4, 0, 0),
+                });
+            }
+            _list.Children.Add(panel);
+        }
+    }
+}

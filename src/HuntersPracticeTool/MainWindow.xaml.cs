@@ -25,6 +25,16 @@ public partial class MainWindow : Window
         }
     }
 
+    private void LampList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpLampCommand.CanExecute(null)) _vm.WarpLampCommand.Execute(null);
+    }
+
+    private void BossList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpBossCommand.CanExecute(null)) _vm.WarpBossCommand.Execute(null);
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         _vm.Settings.WindowLeft = Left;

@@ -60,6 +60,22 @@ public sealed class ParamTables(ProcessMemory memory, ulong imageBase)
         return null;
     }
 
+    /// <summary>The first table of a ParamRepository slot, by slot number (as the game's own lookups do).</summary>
+    public Table? FindSlot(int slotIndex)
+    {
+        var repo = Follow(imageBase + ParamRepository);
+        if (repo == 0) return null;
+        var slot = repo + SlotBase + (ulong)(SlotSize * slotIndex);
+        if (!memory.TryRead(slot, out int count) || count <= 0) return null;
+        var cap = Follow(slot + 8);
+        var holder = cap == 0 ? 0 : Follow(cap + 0x70);
+        var file = holder == 0 ? 0 : Follow(holder + 0x70);
+        if (file == 0 || !memory.TryRead(file + 0xA, out ushort rows) || rows == 0
+            || !memory.TryRead(file + 0x2D, out byte format) || !memory.TryRead(file + 0x2E, out byte flags))
+            return null;
+        return new Table(file, rows, format, flags);
+    }
+
     public List<Row>? Rows(Table t)
     {
         var bytes = new byte[t.Stride * t.Rows];

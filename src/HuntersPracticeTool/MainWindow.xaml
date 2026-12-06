@@ -1,7 +1,7 @@
 <Window x:Class="HuntersPracticeTool.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Hunter's Practice Tool" Width="440" Height="640" MinWidth="380" MinHeight="420"
+        Title="Hunter's Practice Tool" Width="480" Height="680" MinWidth="380" MinHeight="420"
         Background="{StaticResource Bg}"
         Topmost="{Binding AlwaysOnTop}">
     <DockPanel Margin="10">
@@ -83,6 +83,15 @@
                                              ToolTip="HP to set (1 to your max). Also used by the Set HP hotkey."/>
                                     <Button Content="Set HP" Command="{Binding SetHpCommand}"/>
                                 </StackPanel>
+                                <TextBlock Margin="0,10,0,0">
+                                    <Run Text="Blood Echoes:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding EchoesText, Mode=OneWay}"/>
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBox Width="110" Text="{Binding EchoesInput, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Margin="0,0,6,0"
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                             ToolTip="New Blood Echoes amount (0 to 999,999,999)"/>
+                                    <Button Content="Set echoes" Command="{Binding SetEchoesCommand}"/>
+                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Cheats">
@@ -127,8 +136,69 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </GroupBox>
+                        <GroupBox Header="Boss on screen">
+                            <StackPanel>
+                                <TextBlock Text="{Binding BossSummary}" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="Full" Command="{Binding SetBossHpCommand}" CommandParameter="1"/>
+                                    <Button Content="75%" Command="{Binding SetBossHpCommand}" CommandParameter="0.75"/>
+                                    <Button Content="50%" Command="{Binding SetBossHpCommand}" CommandParameter="0.5"/>
+                                    <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25"/>
+                                    <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0"/>
+                                </WrapPanel>
+                                <CheckBox Content="Bosses can't die (only the boss, not other enemies)" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"/>
+                                <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>
+                                <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
+                            </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- Warps -->
+            <TabItem Header="Warps">
+                <DockPanel Margin="4,8">
+                    <GroupBox DockPanel.Dock="Bottom" Header="Position (same map only)">
+                        <StackPanel>
+                            <TextBlock>
+                                <Run Text="Saved:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/>
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
+                                <Button Content="Load position" Command="{Binding LoadPositionCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,6">
+                        <Button DockPanel.Dock="Left" Content="Warp to lamp" Command="{Binding WarpLampCommand}"/>
+                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Text="Double-click a lamp to warp. Works even for lamps you haven't lit."/>
+                    </DockPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ListBox ItemsSource="{Binding WarpAreas}" SelectedItem="{Binding SelectedArea}" DisplayMemberPath="Name"/>
+                        <ListBox x:Name="LampList" Grid.Column="2" ItemsSource="{Binding AreaLamps}" SelectedItem="{Binding SelectedLamp}"
+                                 DisplayMemberPath="Name" MouseDoubleClick="LampList_DoubleClick"/>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Bosses -->
+            <TabItem Header="Bosses">
+                <DockPanel Margin="4,8">
+                    <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,6"
+                               Text="Warps to the boss's lamp, then puts you just outside its fog gate, facing it. The fog gate is only there if you entered the arena before."/>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Left" Content="Warp to fog gate" Command="{Binding WarpBossCommand}"/>
+                        <TextBlock Foreground="{StaticResource Muted}" VerticalAlignment="Center" Text="Or double-click a boss."/>
+                    </DockPanel>
+                    <ListBox x:Name="BossList" ItemsSource="{Binding BossWarps}" SelectedItem="{Binding SelectedBoss}" DisplayMemberPath="Name"
+                             MouseDoubleClick="BossList_DoubleClick"/>
+                </DockPanel>
             </TabItem>
 
             <!-- Hotkeys -->
@@ -210,6 +280,19 @@
                                     <TextBlock TextWrapping="Wrap" Text="5. Click Generate token, copy it, paste it in the box above and click Save token."/>
                                 </StackPanel>
                             </Expander>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Help me find the roll input (for No roll/dash)">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                                       Text="In game, with a character loaded: click a button, switch to the game, wait for the 3 s countdown, then do only that action for 10 s. Do all three, then Copy and paste the result in the test page."/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Content="Record: rolls / quicksteps" Command="{Binding RecordInputCommand}" CommandParameter="rolls"/>
+                                <Button Content="Record: running" Command="{Binding RecordInputCommand}" CommandParameter="running"/>
+                                <Button Content="Record: jumps" Command="{Binding RecordInputCommand}" CommandParameter="jumps"/>
+                                <Button Content="Copy" Command="{Binding CopyInputReportCommand}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding InputReport}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                     </GroupBox>
                     <GroupBox Header="Files">

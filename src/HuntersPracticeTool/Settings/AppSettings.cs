@@ -30,6 +30,13 @@ public sealed class AppSettings
     public bool HotkeysEnabled { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
+    /// <summary>Always-on-top boss HP window.</summary>
+    public bool ShowBossWindow { get; set; } = true;
+    public bool BossWindowDetails { get; set; } = true;
+    public double? BossWindowLeft { get; set; }
+    public double? BossWindowTop { get; set; }
+    public double? BossWindowWidth { get; set; }
+    public double? BossWindowHeight { get; set; }
 
     /// <summary>Action id -> key. No defaults: the user picks every key.</summary>
     public Dictionary<string, HotkeyBinding> Hotkeys { get; set; } = new();

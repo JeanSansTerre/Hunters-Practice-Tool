@@ -1,0 +1,210 @@
+namespace HuntersPracticeTool.Game;
+
+/// <summary>One status buildup gauge of a character (poison, frenzy...).</summary>
+public readonly record struct StatusGauge(string Name, int Current, int Limit);
+
+/// <summary>What the tool shows for one boss health bar.</summary>
+public sealed record BossInfo(
+    int Slot, int NameId, string Name, int Hp, int MaxHp,
+    StatusGauge[] Gauges, float Poise, float MaxPoise, float PoiseTimer, bool CantDie);
+
+/// <summary>
+/// Reads the boss health bars the game is showing. The bar manager (the same object that holds the quit request)
+/// keeps 3 slots of {NpcName id, target handle}; the handle is the boss ChrIns's +8 (eboot: image 0x131ef30 fills
+/// them, lookup 0x13c97a0 resolves a handle through WorldChrMan).
+/// </summary>
+public sealed partial class GameConnection
+{
+    private readonly Dictionary<int, ulong> _chrByHandle = new();
+    private DateTime _chrCacheTime;
+
+    private ulong FindChrByHandle(int handle)
+    {
+        var m = Memory!;
+        if (_chrByHandle.TryGetValue(handle, out var cached)
+            && m.TryRead(cached + Offsets.ChrIns_Handle, out int h) && h == handle)
+            return cached;
+
+        // Rebuild at most a few times a second: walking every character is a few thousand reads.
+        if ((DateTime.UtcNow - _chrCacheTime).TotalMilliseconds < 400) return 0;
+        _chrCacheTime = DateTime.UtcNow;
+        _chrByHandle.Clear();
+        foreach (var chr in EnumerateChrs())
+            if (m.TryRead(chr + Offsets.ChrIns_Handle, out int hh)) _chrByHandle[hh] = chr;
+        return _chrByHandle.GetValueOrDefault(handle);
+    }
+
+    /// <summary>Every loaded character (enemies, NPCs, player), from WorldChrMan's per-block and global lists.</summary>
+    public IEnumerable<ulong> EnumerateChrs()
+    {
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.WorldChrMan), out ulong wcm) || wcm == 0) yield break;
+
+        if (m.TryRead(wcm + 0x20, out int areaCount) && m.TryRead(wcm + 0x28, out ulong areas) && areas != 0
+            && areaCount is > 0 and < 64)
+        {
+            for (var a = 0; a < areaCount; a++)
+            {
+                var area = areas + (ulong)(a * 0x160);
+                if (!m.TryRead(area + 0xB8, out int n) || n is <= 0 or > 4096) continue;
+                if (!m.TryRead(area + 0xC0, out ulong entries) || entries == 0) continue;
+                var buf = new byte[n * 0x38];
+                if (!m.Read(entries, buf)) continue;
+                for (var i = 0; i < n; i++)
+                {
+                    var chr = BitConverter.ToUInt64(buf, i * 0x38);
+                    if (chr != 0) yield return chr;
+                }
+            }
+        }
+
+        if (m.TryRead(wcm + 0x30, out int globalCount) && m.TryRead(wcm + 0x38, out ulong global) && global != 0
+            && globalCount is > 0 and <= 4096)
+        {
+            var buf = new byte[globalCount * 0x38];
+            if (m.Read(global, buf))
+                for (var i = 0; i < globalCount; i++)
+                {
+                    var chr = BitConverter.ToUInt64(buf, i * 0x38);
+                    if (chr != 0) yield return chr;
+                }
+        }
+    }
+
+    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
+
+    /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
+    public List<BossInfo> ReadBossBars()
+    {
+        var list = new List<BossInfo>();
+        if (!IsAttached) return list;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return list;
+
+        for (var slot = 0; slot < 3; slot++)
+        {
+            var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
+            if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle)) continue;
+            if (nameId <= 0 || handle is -1 or 0) continue;
+            var chr = FindChrByHandle(handle);
+            if (chr == 0) continue;
+            var info = ReadBoss(chr, slot, nameId);
+            if (info is not null) list.Add(info);
+        }
+        return list;
+    }
+
+    private BossInfo? ReadBoss(ulong chr, int slot, int nameId)
+    {
+        var m = Memory!;
+        if (!m.TryRead(chr + Offsets.ChrIns_Modules, out ulong modules) || modules == 0) return null;
+        if (!m.TryRead(modules + Offsets.Modules_Data, out ulong data) || data == 0) return null;
+        m.TryRead(data + Offsets.Data_Hp, out int hp);
+        m.TryRead(data + Offsets.Data_MaxHp, out int maxHp);
+        m.TryRead(data + Offsets.Data_Flags, out ushort flags);
+
+        var gauges = Array.Empty<StatusGauge>();
+        if (m.TryRead(modules + Offsets.Modules_Resist, out ulong resist) && resist != 0)
+        {
+            var buf = new byte[40];
+            if (m.Read(resist + Offsets.Resist_Current, buf))
+            {
+                gauges = new StatusGauge[5];
+                for (var i = 0; i < 5; i++)
+                    gauges[i] = new StatusGauge(GaugeNames[i], BitConverter.ToInt32(buf, i * 4), BitConverter.ToInt32(buf, 20 + i * 4));
+            }
+        }
+
+        float poise = 0, maxPoise = 0, timer = 0;
+        if (m.TryRead(modules + Offsets.Modules_SuperArmor, out ulong armor) && armor != 0)
+        {
+            m.TryRead(armor + Offsets.SuperArmor_Current, out poise);
+            m.TryRead(armor + Offsets.SuperArmor_Max, out maxPoise);
+            m.TryRead(armor + Offsets.SuperArmor_RecoveryTimer, out timer);
+        }
+
+        return new BossInfo(slot, nameId, BossNames.Get(nameId), hp, maxHp, gauges, poise, maxPoise, timer,
+            (flags & Offsets.DataFlag_NoDead) != 0);
+    }
+
+    /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>
+    public int SetBossHp(double fraction)
+    {
+        if (!IsAttached) return 0;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return 0;
+        var done = 0;
+        for (var slot = 0; slot < 3; slot++)
+        {
+            var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
+            if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle) || nameId <= 0 || handle is -1 or 0) continue;
+            var chr = FindChrByHandle(handle);
+            if (chr == 0) continue;
+            var data = m.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
+            if (data == 0 || !m.TryRead(data + Offsets.Data_MaxHp, out int max) || max <= 0 || max > 1_000_000) continue;
+            if (!m.TryRead(data + Offsets.Data_Hp, out int hp) || hp <= 0) continue; // already dead
+            var v = fraction <= 0 ? 0 : Math.Max(1, (int)Math.Round(max * fraction));
+            if (m.TryWrite(data + Offsets.Data_Hp, v)) done++;
+        }
+        return done;
+    }
+
+    /// <summary>Turns per-character "can't die" on or off for the bosses whose bars are up.</summary>
+    public int SetBossesCantDie(bool on)
+    {
+        if (!IsAttached) return 0;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return 0;
+        var done = 0;
+        for (var slot = 0; slot < 3; slot++)
+        {
+            var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
+            if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle) || nameId <= 0 || handle is -1 or 0) continue;
+            var chr = FindChrByHandle(handle);
+            if (chr == 0) continue;
+            var data = m.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
+            if (data == 0 || !m.TryRead(data + Offsets.Data_Flags, out ushort flags)) continue;
+            var want = on ? (ushort)(flags | Offsets.DataFlag_NoDead) : (ushort)(flags & ~Offsets.DataFlag_NoDead);
+            if (want != flags && m.TryWrite(data + Offsets.Data_Flags, want)) done++;
+        }
+        return done;
+    }
+}
+
+/// <summary>Boss bar names by NpcName id (from droogie/bbhost's boss rush plugin, GPL-3.0).</summary>
+public static class BossNames
+{
+    private static readonly Dictionary<int, string> Names = new()
+    {
+        [500000] = "Cleric Beast",
+        [271000] = "Father Gascoigne",
+        [209000] = "Blood-starved Beast",
+        [502000] = "Vicar Amelia",
+        [210000] = "Witch of Hemwick",
+        [508000] = "Darkbeast Paarl",
+        [212010] = "Shadow of Yharnam",
+        [510000] = "Rom, the Vacuous Spider",
+        [507000] = "The One Reborn",
+        [232000] = "Martyr Logarius",
+        [512000] = "Amygdala",
+        [257000] = "Celestial Emissary",
+        [251000] = "Ebrietas, Daughter of the Cosmos",
+        [551000] = "Mergo's Wet Nurse",
+        [451000] = "Ludwig, the Holy Blade",
+        [403000] = "Living Failures",
+        [452000] = "Lady Maria",
+        [450000] = "Laurence, the First Vicar",
+        [453000] = "Orphan of Kos",
+        [313000] = "Undead Giant",
+        [304000] = "Merciless Watchers",
+        [501000] = "Watchdog of the Old Lords",
+        [75000] = "Beast-possessed Soul",
+        [216000] = "Keeper of the Old Lords",
+        [305000] = "Pthumerian Descendant",
+        [509000] = "Bloodletting Beast",
+        [504000] = "Abhorrent Beast",
+        [306000] = "Yharnam, Pthumerian Queen",
+    };
+
+    public static string Get(int nameId) => Names.TryGetValue(nameId, out var n) ? n : $"Boss (name {nameId})";
+}
