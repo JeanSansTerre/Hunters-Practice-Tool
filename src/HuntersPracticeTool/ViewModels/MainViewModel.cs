@@ -61,7 +61,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
         MigrateStartPaths();
         StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
-        StartLauncherCommand = new RelayCommand(() => Start(launcher: true), () => !IsAttached);
+        StartLauncherCommand = new RelayCommand(() => Start(launcher: true)); // usable while the game runs
         BrowseGameCommand = new RelayCommand(() => Browse(launcher: false));
         BrowseLauncherCommand = new RelayCommand(() => Browse(launcher: true));
         SaveTokenCommand = new RelayCommand(p => SaveToken(p as System.Windows.Controls.PasswordBox));
