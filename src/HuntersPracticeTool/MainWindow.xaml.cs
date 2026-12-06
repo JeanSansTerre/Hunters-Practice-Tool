@@ -58,6 +58,23 @@ public partial class MainWindow : Window
         else if (e.Key == System.Windows.Input.Key.Escape) { _vm.EchoesBoxEditing = false; Keyboard.ClearFocus(); e.Handled = true; }
     }
 
+    private void Spin(object sender, int direction)
+    {
+        var name = (sender as FrameworkElement)?.Tag as string;
+        var big = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
+        if (name == "HpBox") _vm.StepHp(direction * big);
+        else if (name == "EchoesBox") _vm.StepEchoes(direction * 1000 * big);
+    }
+
+    private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);
+    private void Spin_Down(object sender, RoutedEventArgs e) => Spin(sender, -1);
+
+    private void Spin_Wheel(object sender, MouseWheelEventArgs e)
+    {
+        Spin(sender, e.Delta > 0 ? +1 : -1);
+        e.Handled = true;
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         _vm.Settings.WindowLeft = Left;

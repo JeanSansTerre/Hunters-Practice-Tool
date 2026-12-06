@@ -86,18 +86,42 @@
                                         <RowDefinition/>
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
-                                    <TextBox x:Name="HpBox" Grid.Column="1" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Margin="0,2"
+                                    <Grid Grid.Row="0" Grid.Column="1" Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="22"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+                                        <TextBox x:Name="HpBox" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="HpBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="HpBox_GotFocus" LostKeyboardFocus="HpBox_LostFocus" KeyDown="HpBox_KeyDown"
                                              ToolTip="Your HP right now. Type a new value and press Enter."/>
+                                        <RepeatButton Grid.Column="1" Content="▲" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="HpBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                    </Grid>
                                     <Button Grid.Column="2" Content="Full HP" Command="{Binding RefillHpCommand}" HorizontalAlignment="Left" Margin="8,2,0,2"/>
                                     <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
-                                    <TextBox x:Name="EchoesBox" Grid.Row="1" Grid.Column="1" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Margin="0,2"
+                                    <Grid Grid.Row="1" Grid.Column="1" Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="22"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/>
+                                            <RowDefinition/>
+                                        </Grid.RowDefinitions>
+                                        <TextBox x:Name="EchoesBox" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="EchoesBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="EchoesBox_GotFocus" LostKeyboardFocus="EchoesBox_LostFocus" KeyDown="EchoesBox_KeyDown"
                                              ToolTip="Your Blood Echoes right now. Type a new value and press Enter."/>
+                                        <RepeatButton Grid.Column="1" Content="▲" Tag="EchoesBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="EchoesBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                    </Grid>
                                 </Grid>
-                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" Text="Type in a box and press Enter to change the value. Esc cancels."/>
+                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" Text="Arrows or mouse wheel change the value right away (echoes by 1,000; hold Shift for x10). Or type a value and press Enter."/>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                     <TextBlock Text="Set HP hotkey sets HP to" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
                                     <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" Margin="0,0,6,0"

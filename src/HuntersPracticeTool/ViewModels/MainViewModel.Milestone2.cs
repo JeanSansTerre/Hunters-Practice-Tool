@@ -337,6 +337,21 @@ public sealed partial class MainViewModel
         if (!EchoesBoxEditing) EchoesBox = _game.ReadBloodEchoes()?.ToString() ?? "";
     }
 
+    /// <summary>Arrow buttons and mouse wheel: change the game's value by a step, right away.</summary>
+    public void StepHp(int delta)
+    {
+        if (_game.ReadPlayer() is not { Valid: true } p) return;
+        var w = _game.SetHp(p.Hp + delta);
+        if (w > 0) { HpBox = w.ToString(); LastAction = $"HP set to {w}"; }
+    }
+
+    public void StepEchoes(int delta)
+    {
+        if (_game.ReadBloodEchoes() is not { } e) return;
+        var v = Math.Clamp((long)e + delta, 0, 999_999_999);
+        if (_game.WriteBloodEchoes((int)v)) { EchoesBox = v.ToString(); LastAction = $"Blood Echoes set to {v:N0}"; }
+    }
+
     public void ApplyHpBox()
     {
         if (int.TryParse(HpBox.Trim(), out var v) && v >= 1)
