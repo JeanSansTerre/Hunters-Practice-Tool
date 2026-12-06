@@ -99,19 +99,21 @@ public sealed class LiveMoves
         for (var i = 0; i < words.Length; i++)
         {
             if (words[i] is not { } w) continue;
-            if (ReadWord(addr + (ulong)(i * 4)) != w) return false;
+            if ((ReadWord(addr + (ulong)(i * 4)) & 0xFFFFFF) != (w & 0xFFFFFF)) return false;
         }
         return true;
     }
 
-    private bool StillThere() => _hits.Count > 0 && _hits.All(h => Matches(h, Anchor));
+    private bool StillThere() => _hits.Count > 0 && _hits.All(h => Matches(h, Anchor) && Matches(h + BackstepCheckAt, BackstepCheck));
 
     private static string PatternText(uint?[] words, bool bigEndian) => string.Join(" ", words.Select(w =>
     {
         if (w is not { } v) return "?? ?? ?? ??";
-        var b = BitConverter.GetBytes(v);
+        // Low 3 bytes only (operands): the top byte is mostly the opcode, which the VM may specialise at run time.
+        var b = BitConverter.GetBytes(v).Select(x => x.ToString("X2")).ToArray();
+        b[3] = "??";
         if (bigEndian) Array.Reverse(b);
-        return string.Join(" ", b.Select(x => x.ToString("X2")));
+        return string.Join(" ", b);
     }));
 
     /// <summary>Call often (UI tick). Finds the script when needed, in the background. True when it is ready.</summary>
@@ -137,25 +139,30 @@ public sealed class LiveMoves
                     .Where(r => (r.Protect & 0xCC) != 0) // writable: heaps, not code
                     .Where(r => r.End <= image || r.Start >= image + 0x8000000)
                     .ToList();
+                var mb = regions.Sum(r => (double)r.Size) / (1024 * 1024);
                 var sw = System.Diagnostics.Stopwatch.StartNew();
-                foreach (var be in new[] { false, true })
-                {
-                    var hits = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, be)), regions, 8);
-                    _bigEndian = be;
-                    var good = hits.Where(h => Matches(h + BackstepCheckAt, BackstepCheck)).ToList();
-                    if (good.Count == 0) continue;
-                    _hits = good;
-                    LastScanResult = $"found {good.Count} cop{(good.Count == 1 ? "y" : "ies")} of the action script"
-                                     + (be ? " (file order)" : "") + $" in {sw.Elapsed.TotalSeconds:0.0} s";
-                    return;
-                }
+                // The game keeps the loaded script in its own (little-endian) order; a copy in file order (big-endian)
+                // is only the file's bytes and is not what runs, so it is counted but never changed.
+                _bigEndian = true;
+                var fileCopies = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, true)), regions, 64)
+                    .Count(h => Matches(h + BackstepCheckAt, BackstepCheck));
                 _bigEndian = false;
-                LastScanResult = $"action script not found in memory ({regions.Count} regions, {sw.Elapsed.TotalSeconds:0.0} s)";
+                var hits = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, false)), regions, 64);
+                var good = hits.Where(h => Matches(h + BackstepCheckAt, BackstepCheck)).ToList();
+                _hits = good;
+                Diagnostics = $"{good.Count} loaded cop{(good.Count == 1 ? "y" : "ies")}"
+                              + (good.Count > 0 ? " at " + string.Join(", ", good.Take(4).Select(h => "0x" + h.ToString("X"))) : "")
+                              + $", {hits.Count - good.Count} partial, {fileCopies} file cop{(fileCopies == 1 ? "y" : "ies")}"
+                              + $"; {regions.Count} regions, {mb:N0} MB, {sw.Elapsed.TotalSeconds:0.0} s";
+                LastScanResult = good.Count > 0 ? null : "action script not found in memory (" + Diagnostics + ")";
             }
-            catch (Exception ex) { LastScanResult = "search failed: " + ex.Message; }
+            catch (Exception ex) { LastScanResult = "search failed: " + ex.Message; Diagnostics = LastScanResult; }
         });
         return false;
     }
+
+    /// <summary>What the last search found, for test reports.</summary>
+    public string Diagnostics { get; private set; } = "";
 
     public bool? L3Jump => _hits.Count == 0 ? null : ReadWord(_hits[0] + L3At) == LoadK10;
     public bool? NoEvade => _hits.Count == 0 ? null : ReadWord(_hits[0] + RollAt) == LoadK10;
@@ -171,10 +178,10 @@ public sealed class LiveMoves
         if (on)
         {
             _originals[addr] = cur;
-            return WritePair(addr, LoadK10, add);
+            return WritePair(addr, LoadK10, add) && Pair(addr) == (LoadK10, add);
         }
         var orig = _originals.TryGetValue(addr, out var o) ? o : restore;
-        return WritePair(addr, orig.Item1, orig.Item2);
+        return WritePair(addr, orig.Item1, orig.Item2) && Pair(addr) == orig;
     }
 
     public bool SetL3Jump(bool on)

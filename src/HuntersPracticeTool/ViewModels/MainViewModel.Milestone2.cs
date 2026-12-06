@@ -308,7 +308,7 @@ public sealed partial class MainViewModel
         if (!IsAttached) { MovesStatus = "Applies when the game is running."; return; }
         if (!_moves.Found) { TickMoves(); return; }
         var ok = _moves.SetNoEvade(_noEvade) & _moves.SetL3Jump(_l3Jump);
-        MovesStatus = ok ? MovesOnText() : "Couldn't write to the action script.";
+        MovesStatus = MovesLine(ok);
         LastAction = ok ? MovesOnText() : MovesStatus;
     }
 
@@ -319,6 +319,9 @@ public sealed partial class MainViewModel
         (false, true) => "L3 jumps; B rolls, dashes and backsteps.",
         _ => "Moves as in the game.",
     };
+
+    private string MovesLine(bool ok) =>
+        (ok ? MovesOnText() : "Couldn't write to the action script.") + "\nScript: " + _moves.Diagnostics;
 
     private void TickMoves()
     {
@@ -334,7 +337,7 @@ public sealed partial class MainViewModel
             // First time this session: keep a jump-on-L3 script file as it is, unless the box was set before.
             if (!wasFound && Settings.L3Jump is null && _moves.L3Jump == true) { _l3Jump = true; OnPropertyChanged(nameof(L3Jump)); }
             var ok = _moves.SetNoEvade(_noEvade) & _moves.SetL3Jump(_l3Jump);
-            MovesStatus = ok ? MovesOnText() : "Couldn't write to the action script.";
+            MovesStatus = MovesLine(ok);
         }
     }
 
