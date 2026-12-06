@@ -111,7 +111,8 @@ public sealed class LiveMoves
         if (w is not { } v) return "?? ?? ?? ??";
         // Low 3 bytes only (operands): the top byte is mostly the opcode, which the VM may specialise at run time.
         var b = BitConverter.GetBytes(v).Select(x => x.ToString("X2")).ToArray();
-        b[3] = "??";
+        if (v >> 25 != 25) b[3] = "??"; // LOADK stays LOADK; it also gives the search a longer fixed run
+
         if (bigEndian) Array.Reverse(b);
         return string.Join(" ", b);
     }));
@@ -130,25 +131,28 @@ public sealed class LiveMoves
         if (DateTime.UtcNow < _nextScan || _game.IsLoading()) return false;
         _nextScan = DateTime.UtcNow.AddSeconds(10);
         var memory = _game.Memory!;
-        var image = _game.ImageBase;
         _scan = Task.Run(() =>
         {
             try
             {
-                var regions = memory.EnumerateRegions()
-                    .Where(r => (r.Protect & 0xCC) != 0) // writable: heaps, not code
-                    .Where(r => r.End <= image || r.Start >= image + 0x8000000)
-                    .ToList();
+                // Every readable region except code: the port may keep game memory read-only (to track writes),
+                // and WriteProcessMemory can still write there.
+                var regions = memory.EnumerateRegions().Where(r => !r.IsExecutable).ToList();
                 var mb = regions.Sum(r => (double)r.Size) / (1024 * 1024);
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 // The game keeps the loaded script in its own (little-endian) order; a copy in file order (big-endian)
                 // is only the file's bytes and is not what runs, so it is counted but never changed.
-                _bigEndian = true;
-                var fileCopies = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, true)), regions, 64)
-                    .Count(h => Matches(h + BackstepCheckAt, BackstepCheck));
                 _bigEndian = false;
                 var hits = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, false)), regions, 64);
                 var good = hits.Where(h => Matches(h + BackstepCheckAt, BackstepCheck)).ToList();
+                var fileCopies = 0;
+                if (good.Count == 0)
+                {
+                    _bigEndian = true;
+                    fileCopies = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, true)), regions, 64)
+                        .Count(h => Matches(h + BackstepCheckAt, BackstepCheck));
+                    _bigEndian = false;
+                }
                 _hits = good;
                 Diagnostics = $"{good.Count} loaded cop{(good.Count == 1 ? "y" : "ies")}"
                               + (good.Count > 0 ? " at " + string.Join(", ", good.Take(4).Select(h => "0x" + h.ToString("X"))) : "")
