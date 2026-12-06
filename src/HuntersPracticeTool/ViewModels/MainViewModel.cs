@@ -57,6 +57,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
         // Hotkey actions. No default keys: the user binds what they want.
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
+        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
@@ -77,6 +78,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         OpenTokenPageCommand = new RelayCommand(() =>
             Process.Start(new ProcessStartInfo("https://github.com/settings/personal-access-tokens/new") { UseShellExecute = true }));
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
+        SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
         AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
         CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
         QuitoutCommand = new RelayCommand(() => DoQuitout(), () => IsAttached);
@@ -130,6 +132,17 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand InstallUpdateCommand { get; }
     public RelayCommand OpenTokenPageCommand { get; }
     public RelayCommand RefillHpCommand { get; }
+    public RelayCommand SetHpCommand { get; }
+
+    public string SetHpValue
+    {
+        get => Settings.SetHpValue.ToString();
+        set
+        {
+            if (int.TryParse(value, out var v) && v >= 1 && v <= 9999) { Settings.SetHpValue = v; Settings.Save(); }
+            OnPropertyChanged();
+        }
+    }
     public RelayCommand AllFlagsOffCommand { get; }
     public RelayCommand CloseGameCommand { get; }
     public RelayCommand QuitoutCommand { get; }
@@ -306,6 +319,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         foreach (var f in AllFlags) if (f.IsChecked) f.IsChecked = false;
         InfiniteItemsOn = false;
         LastAction = "Every cheat turned off";
+    }
+
+    private void SetHp()
+    {
+        var v = _game.SetHp(Settings.SetHpValue);
+        LastAction = v > 0 ? $"HP set to {v}" : "Could not set HP (no character loaded?)";
     }
 
     private bool RefillHp()

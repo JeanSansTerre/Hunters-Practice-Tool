@@ -21,6 +21,8 @@ public sealed class AppSettings
     /// <summary>GitHub token for updates, encrypted for this Windows user (DPAPI).</summary>
     public string? GitHubTokenProtected { get; set; }
     public bool CheckUpdatesAtStartup { get; set; } = true;
+    /// <summary>HP value used by "Set HP" (button and hotkey).</summary>
+    public int SetHpValue { get; set; } = 1;
     /// <summary>Back + Start on an Xbox-type controller asks to close the game (A yes, B no).</summary>
     public bool GamepadCloseCombo { get; set; } = true;
     public bool AlwaysOnTop { get; set; } = true;

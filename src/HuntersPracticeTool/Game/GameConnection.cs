@@ -163,6 +163,16 @@ public sealed class GameConnection : IDisposable
         return new PlayerSnapshot(true, hp, maxHp, st, maxSt, x, y, z, hasPos);
     }
 
+    /// <summary>Sets player HP to a value, clamped to 1..max HP. Returns the value written, or -1.</summary>
+    public int SetHp(int value)
+    {
+        var modules = PlayerModules();
+        if (modules == 0 || !Memory!.TryRead(modules + Offsets.Modules_Data, out ulong data) || data == 0) return -1;
+        if (!Memory.TryRead(data + Offsets.Data_MaxHp, out int maxHp) || maxHp <= 0 || maxHp > 10000) return -1;
+        var v = Math.Clamp(value, 1, maxHp);
+        return Memory.TryWrite(data + Offsets.Data_Hp, v) ? v : -1;
+    }
+
     /// <summary>Sets player HP to its max value. Refuses if the max value doesn't look sane.</summary>
     public bool RefillHp()
     {
