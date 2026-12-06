@@ -42,7 +42,7 @@
         <TextBlock DockPanel.Dock="Bottom" Text="{Binding LastAction}" Foreground="{StaticResource Muted}"
                    TextWrapping="Wrap" Margin="2,6,0,0"/>
 
-        <TabControl Background="{StaticResource Bg}" BorderBrush="#3A3842">
+        <TabControl>
 
             <!-- Player -->
             <TabItem Header="Player">
@@ -52,7 +52,7 @@
                             <StackPanel>
                                 <Grid Margin="0,2">
                                     <ProgressBar Height="18" Minimum="0" Maximum="1" Value="{Binding HpFraction, Mode=OneWay}"
-                                                 Foreground="{StaticResource Blood}" Background="#2E2C34" BorderThickness="0"/>
+                                                 Foreground="{StaticResource Blood}" Background="{StaticResource Disabled}" BorderThickness="0"/>
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold">
                                         <Run Text="HP"/> <Run Text="{Binding HpText, Mode=OneWay}"/>
                                     </TextBlock>
