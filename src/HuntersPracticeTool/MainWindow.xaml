@@ -31,10 +31,13 @@
                 <TextBlock Margin="16,2,0,0" Foreground="{StaticResource Muted}">
                     <Run Text="Game image base:"/> <Run Text="{Binding ImageBaseText, Mode=OneWay}"/>
                 </TextBlock>
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="Start game" Command="{Binding StartGameCommand}"/>
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>
+                    <Button Content="Start launcher" Command="{Binding StartLauncherCommand}" Margin="0,0,10,4"/>
                     <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}" VerticalAlignment="Center"/>
-                </StackPanel>
+                </WrapPanel>
+                <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" HorizontalAlignment="Left"
+                        Margin="0,6,0,0" Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </Border>
 
@@ -64,19 +67,23 @@
                                     <Run Text="Position (?):" Foreground="{StaticResource Muted}"/> <Run Text="{Binding PositionText, Mode=OneWay}"/>
                                 </TextBlock>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <Button Content="Refill HP" Command="{Binding RefillHpCommand}"/>
+                                    <Button Content="Full HP" Command="{Binding RefillHpCommand}"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Cheats">
-                            <ItemsControl ItemsSource="{Binding PlayerFlags}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                                  IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding PlayerFlags}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                                      IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <CheckBox Content="Infinite items (?)" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}"
+                                          ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first. Not confirmed yet."/>
+                            </StackPanel>
                         </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
@@ -86,7 +93,17 @@
             <TabItem Header="Enemies">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,8">
-                        <GroupBox Header="All enemies and bosses">
+                        <GroupBox Header="Everyone (you and enemies)">
+                            <ItemsControl ItemsSource="{Binding EveryoneFlags}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
+                                                  IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </GroupBox>
+                        <GroupBox Header="Enemies and bosses">
                             <ItemsControl ItemsSource="{Binding EnemyFlags}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -96,8 +113,6 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </GroupBox>
-                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap"
-                                   Text="(?) means not confirmed in Bloodborne yet. Hover a box to see its debug name."/>
                         <Button Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}"
                                 HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     </StackPanel>
@@ -110,7 +125,6 @@
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
                         <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
-                        <CheckBox Content="Play a sound when a hotkey toggles a cheat" IsChecked="{Binding SoundOnHotkey}"/>
                         <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                                    Text="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use."/>
                     </StackPanel>
@@ -144,12 +158,45 @@
 
             <!-- Settings -->
             <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="4,8">
                     <GroupBox Header="Game">
                         <StackPanel>
-                            <TextBlock Text="Program started by the Start game button:" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="Start game runs (LanternEngine: Bloodborne.exe):" Foreground="{StaticResource Muted}"/>
                             <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                             <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
+                            <TextBlock Text="Start launcher runs (LanternEngine: Lantern Engine.exe):" Foreground="{StaticResource Muted}" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                            <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </GroupBox>
+                    <GroupBox Header="Updates">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                                       Text="The tool updates itself from GitHub. Because the project is private, it needs a read-only GitHub token, pasted once. It's stored encrypted for your Windows account."/>
+                            <TextBlock Text="{Binding TokenStatus}" Margin="0,6,0,0"/>
+                            <DockPanel Margin="0,4,0,0">
+                                <Button DockPanel.Dock="Right" Content="Save token" Margin="6,0,0,0"
+                                        Command="{Binding SaveTokenCommand}" CommandParameter="{Binding ElementName=TokenBox}"/>
+                                <PasswordBox x:Name="TokenBox" Padding="4,3" Background="{StaticResource Panel}" Foreground="{StaticResource Fg}"
+                                             BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" VerticalContentAlignment="Center"/>
+                            </DockPanel>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0,0,6,4"/>
+                                <Button Content="Install update" Command="{Binding InstallUpdateCommand}" Margin="0,0,6,4"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"/>
+                            <CheckBox Content="Check for updates when the tool starts" IsChecked="{Binding CheckUpdatesAtStartup}"/>
+                            <Expander Header="How to get a token (2 minutes)" Foreground="{StaticResource Fg}" Margin="0,6,0,0">
+                                <StackPanel Margin="4,4,0,0">
+                                    <TextBlock TextWrapping="Wrap" Text="1. Click the button below (opens GitHub's new token page; sign in if asked)."/>
+                                    <Button Content="Open GitHub token page" Command="{Binding OpenTokenPageCommand}" HorizontalAlignment="Left" Margin="0,4"/>
+                                    <TextBlock TextWrapping="Wrap" Text="2. Token name: Hunter's Practice Tool. Expiration: 1 year (or No expiration)."/>
+                                    <TextBlock TextWrapping="Wrap" Text="3. Repository access: Only select repositories, then pick Hunters-Practice-Tool."/>
+                                    <TextBlock TextWrapping="Wrap" Text="4. Permissions: Repository permissions, Contents, set to Read-only. Leave everything else as is."/>
+                                    <TextBlock TextWrapping="Wrap" Text="5. Click Generate token, copy it, paste it in the box above and click Save token."/>
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </GroupBox>
                     <GroupBox Header="Files">
@@ -163,6 +210,7 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="2,4,0,0"
                                Text="For offline practice only. Don't use it while playing online."/>
                 </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </DockPanel>

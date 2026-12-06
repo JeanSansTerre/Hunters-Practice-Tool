@@ -11,12 +11,15 @@ Target: game **CUSA03173 v1.09**, tested on **LanternEngine 0.9.43**, Windows 10
 
 - Attaches to the game process (`bb-probe.exe`, also `bb-probe-seamless.exe` and `bbhost.exe`) automatically, and again after a restart.
 - Finds the game image by signature scan, so it doesn't depend on a fixed address.
-- Live player HP (with bar), stamina and position, and a **Refill HP** button.
-- The game's debug flags as checkboxes, kept in sync with the in-game debug menu:
-  - Player: No death, Stealth, Silent (confirmed); One-hit kills, No stamina use, No bullet use, and more (not confirmed yet, marked `(?)`).
-  - Enemies: Enemies can't die (confirmed); no damage, no hit, no attack, no move, freeze AI (marked `(?)`).
-- Global hotkeys for every action, with no default keys. Keys still reach the game. Optional "only while the game is focused" and a sound on toggle.
-- **Start game** button that remembers which program to launch.
+- Live player HP (with bar), stamina and position, and a **Full HP** button.
+- The game's debug flags as checkboxes, kept in sync with the in-game debug menu (all confirmed on LanternEngine):
+  - Player: No death, One-hit kills, No stamina use, No bullet use, Stealth, Silent.
+  - Everyone (you and enemies): All No Death, All No Damage, All No Hit.
+  - Enemies: don't attack, don't move, freeze AI.
+- **Infinite items** (Blood Vials and tools), by editing the item table like LanternEngine's own cheat.
+- Global hotkeys for every action, with no default keys. Keys still reach the game. Optional "only while the game is focused".
+- **Start game** and **Start launcher** buttons.
+- **Update** button: the tool downloads the newest build and restarts (needs a read-only GitHub token while the repo is private; stored with Windows DPAPI).
 - Always-on-top window; settings saved in `HuntersPracticeTool.settings.json` next to the exe.
 
 ## Download

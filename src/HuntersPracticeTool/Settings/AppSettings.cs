@@ -14,11 +14,16 @@ public sealed class HotkeyBinding
 
 public sealed class AppSettings
 {
+    /// <summary>Starts the game directly (LanternEngine: Bloodborne.exe).</summary>
     public string? GameExePath { get; set; }
+    /// <summary>The port's launcher (LanternEngine: "Lantern Engine.exe").</summary>
+    public string? LauncherExePath { get; set; }
+    /// <summary>GitHub token for updates, encrypted for this Windows user (DPAPI).</summary>
+    public string? GitHubTokenProtected { get; set; }
+    public bool CheckUpdatesAtStartup { get; set; } = true;
     public bool AlwaysOnTop { get; set; } = true;
     public bool HotkeysOnlyWhenGameFocused { get; set; } = true;
     public bool HotkeysEnabled { get; set; } = true;
-    public bool SoundOnHotkey { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
 
