@@ -26,7 +26,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     /// <summary>The tab the action belongs to, for grouping the Hotkeys tab.</summary>
     public string Category => Id switch
     {
-        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" => "Player",
+        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" => "Player",
         _ when Id.StartsWith("Toggle.Player") => "Player",
         _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") => "Enemies and bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",

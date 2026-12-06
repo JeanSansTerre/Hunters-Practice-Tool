@@ -30,16 +30,16 @@ public sealed class BossWindow : Window
     {
         Title = "Boss HP";
         WindowStyle = WindowStyle.None;
-        ResizeMode = ResizeMode.CanResizeWithGrip;
+        // The height always fits the content; only the width is dragged (corner grip), which sets the text size.
+        ResizeMode = ResizeMode.NoResize;
+        SizeToContent = SizeToContent.Height;
         MinWidth = 160;
-        MinHeight = 80;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         Topmost = true;
         ShowActivated = false;
         ShowInTaskbar = false;
         Width = 360;
-        Height = 120;
         WindowStartupLocation = WindowStartupLocation.Manual;
 
         _empty = new TextBlock { Text = "No boss bar", Foreground = Res("Muted"), FontSize = 13 };
@@ -55,24 +55,27 @@ public sealed class BossWindow : Window
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
         _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0F, 0x14, 0x11));
-        Content = new Border
+        var frame = new Border
         {
             Background = _bg,
             BorderBrush = Res("Line"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(5),
             Padding = new Thickness(12, 8, 12, 10),
-            ClipToBounds = true,
             Child = body,
         };
-        // The width sets the text size; the height always fits the content.
-        SizeChanged += (_, e) =>
+        var grip = new Thumb
         {
-            if (!e.WidthChanged) return;
-            var k = Math.Max(0.4, (ActualWidth - 26) / 316.0);
-            _scale.ScaleX = _scale.ScaleY = k;
-            FitHeight();
+            Width = 14,
+            Height = 14,
+            Cursor = Cursors.SizeNWSE,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Template = GripTemplate(),
         };
+        grip.DragDelta += (_, e) => SetWidth(Width + e.HorizontalChange);
+        Content = new Grid { Children = { frame, grip } };
+        SetWidth(Width);
         _list.Children.Add(_empty);
 
         MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
@@ -92,16 +95,28 @@ public sealed class BossWindow : Window
         set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0F, 0x14, 0x11);
     }
 
-    private void FitHeight()
+    /// <summary>Sets the width and scales the text with it; the height follows the content by itself.</summary>
+    public void SetWidth(double w)
     {
-        Dispatcher.BeginInvoke(() =>
-        {
-            if (Content is not FrameworkElement c) return;
-            var w = ActualWidth > 0 ? ActualWidth : Width;
-            c.Measure(new Size(w, double.PositiveInfinity));
-            var h = Math.Ceiling(c.DesiredSize.Height);
-            if (h > 40 && Math.Abs(h - Height) > 1) Height = h;
-        }, System.Windows.Threading.DispatcherPriority.Loaded);
+        w = Math.Clamp(w, MinWidth, 2000);
+        Width = w;
+        var k = Math.Max(0.4, (w - 26) / 316.0);
+        _scale.ScaleX = _scale.ScaleY = k;
+    }
+
+    private static ControlTemplate GripTemplate()
+    {
+        // Three small diagonal dots, like a resize grip.
+        var t = new ControlTemplate(typeof(Thumb));
+        var g = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path));
+        g.SetValue(System.Windows.Shapes.Path.DataProperty, Geometry.Parse("M12,2 L2,12 M12,6 L6,12 M12,10 L10,12"));
+        g.SetValue(System.Windows.Shapes.Shape.StrokeProperty, Res("Muted"));
+        g.SetValue(System.Windows.Shapes.Shape.StrokeThicknessProperty, 1.2);
+        var bg = new FrameworkElementFactory(typeof(Border));
+        bg.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        bg.AppendChild(g);
+        t.VisualTree = bg;
+        return t;
     }
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
@@ -116,7 +131,6 @@ public sealed class BossWindow : Window
         _lastKey = key;
 
         _list.Children.Clear();
-        FitHeight();
         if (bosses.Count == 0) { _list.Children.Add(_empty); return; }
 
         // Same order as on the game's screen: Bar 1 is the top bar.

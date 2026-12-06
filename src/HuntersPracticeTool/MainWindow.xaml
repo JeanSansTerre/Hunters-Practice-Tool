@@ -130,15 +130,11 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Moves (changes the game's files: restart the game after)">
+                        <GroupBox Header="Moves (live, like No death)">
                             <StackPanel>
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
                                 <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
-                                <DockPanel Margin="0,6,0,0">
-                                    <Button DockPanel.Dock="Right" Content="Game folder..." Command="{Binding BrowseGameFolderCommand}" Margin="6,0,0,0"/>
-                                    <TextBlock Text="{Binding GameFolderText}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                </DockPanel>
-                                <TextBlock Text="{Binding MovesStatus}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding MovesStatus}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Cheats">

@@ -39,6 +39,9 @@ public sealed class AppSettings
     public string? ActionScriptPath { get; set; }
     /// <summary>The game folder (CUSA03173, holding dvdroot_ps4).</summary>
     public string? GameFolder { get; set; }
+    public bool NoEvade { get; set; }
+    /// <summary>Null until the user sets it: then the tool keeps what the game's script already does.</summary>
+    public bool? L3Jump { get; set; }
     /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
     public double BossWindowOpacity { get; set; } = 0.6;
     /// <summary>Only show the boss HP window while a boss bar is up.</summary>
