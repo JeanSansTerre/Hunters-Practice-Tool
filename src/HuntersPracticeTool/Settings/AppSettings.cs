@@ -1,0 +1,52 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace HuntersPracticeTool.Settings;
+
+public sealed class HotkeyBinding
+{
+    public int Key { get; set; }          // Windows virtual-key code
+    public bool Ctrl { get; set; }
+    public bool Alt { get; set; }
+    public bool Shift { get; set; }
+}
+
+public sealed class AppSettings
+{
+    public string? GameExePath { get; set; }
+    public bool AlwaysOnTop { get; set; } = true;
+    public bool HotkeysOnlyWhenGameFocused { get; set; } = true;
+    public bool HotkeysEnabled { get; set; } = true;
+    public bool SoundOnHotkey { get; set; } = true;
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+
+    /// <summary>Action id -> key. No defaults: the user picks every key.</summary>
+    public Dictionary<string, HotkeyBinding> Hotkeys { get; set; } = new();
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "HuntersPracticeTool.settings.json");
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new();
+        }
+        catch { /* corrupt file: start fresh */ }
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions)); }
+        catch { /* read-only folder etc.; settings just won't persist */ }
+    }
+}
