@@ -200,7 +200,8 @@
                                     <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25"/>
                                     <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0"/>
                                 </WrapPanel>
-                                <CheckBox Content="Bosses can't die (only the boss, not other enemies)" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"/>
+                                <CheckBox Content="Bosses can't die (HP stays at 20% or more; only bosses)" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
+                                          ToolTip="Every phase change still comes (they are all at 30% or above). Some fights end at 1 HP (Gascoigne), so the HP is kept higher."/>
                                 <CheckBox Content="Boss HP back after every hit (also stops scripted deaths, like Gascoigne's)" IsChecked="{Binding BossesRefillHp}" IsEnabled="{Binding IsAttached}"
                                           ToolTip="The HP stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
                                 <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>

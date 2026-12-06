@@ -202,6 +202,7 @@ public static class BossNames
     {
         [500000] = "Cleric Beast",
         [271000] = "Father Gascoigne",
+        [272000] = "Father Gascoigne", // beast form
         [209000] = "Blood-starved Beast",
         [502000] = "Vicar Amelia",
         [210000] = "Witch of Hemwick",

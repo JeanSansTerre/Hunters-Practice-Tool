@@ -125,6 +125,7 @@ public sealed partial class MainViewModel
         }
     }
 
+    private const double CantDieFloor = 0.20;
     private bool _bossesRefillHp;
     private readonly Dictionary<(int Slot, int NameId), int> _hpHold = new();
 
@@ -221,6 +222,14 @@ public sealed partial class MainViewModel
     {
         var bosses = _game.ReadBossBars();
         if (_bossesCantDie && bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
+        // No Dead stops a boss at 1 HP, but some fights end on that (Gascoigne's human form: the victory, the key
+        // and the lamp). So the HP is also kept at 20% or more: every phase change (all at 30% or above) still comes.
+        if (_bossesCantDie && !_bossesRefillHp)
+            foreach (var b in bosses)
+            {
+                var floor = (int)Math.Ceiling(b.MaxHp * CantDieFloor);
+                if (b.Hp > 0 && b.MaxHp > 0 && b.Hp < floor) _game.WriteBossHp(b.Slot, floor);
+            }
         TickRefillHp(bosses);
         if (Settings.ShowBossWindow)
         {
