@@ -88,7 +88,7 @@ internal static unsafe class NativeMethods
 
 internal static class XInput
 {
-    public const ushort Start = 0x0010, Back = 0x0020, A = 0x1000, B = 0x2000;
+    public const ushort Start = 0x0010, Back = 0x0020, A = 0x1000, B = 0x2000, X = 0x4000;
 
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
     public struct State

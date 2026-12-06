@@ -23,6 +23,14 @@ public static class Offsets
     public const ulong EventFlagMan = 0x553B100;
     public const ulong GameDataMan = 0x553B130;
 
+    // Quitout: what the in-game "Quit Game" Yes does (eboot BN 0x200d050, image 0x1c0d050).
+    public const ulong QuitMan = 0x5562878;       // manager holding the quit request (also holds the boss bar)
+    public const ulong QuitNetMan = 0x5556678;    // session flags touched on quit
+    public const ulong QuitNetCount = 0x5578a38;  // dword
+    public const int QuitMan_Busy = 0x84, QuitMan_SaveRequest = 0x25C, QuitMan_QuitRequest = 0x250;
+    public const int QuitNet_Block = 0x1544, QuitNet_Active = 0x1578, QuitNet_Flag1547 = 0x1547,
+        QuitNet_Flag1548 = 0x1548, QuitNet_Flag1549 = 0x1549, QuitNet_Slot = 0x1490;
+
     // WorldChrMan -> player ChrIns
     public const int WorldChrMan_PlayerChr = 0x60;
     // ChrIns -> module bag

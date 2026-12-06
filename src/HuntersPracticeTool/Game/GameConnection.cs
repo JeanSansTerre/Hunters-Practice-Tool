@@ -173,6 +173,37 @@ public sealed class GameConnection : IDisposable
     }
 
     /// <summary>
+    /// Quits to the title screen, doing the same writes as the game's own Quit Game "Yes".
+    /// </summary>
+    public bool Quitout()
+    {
+        if (!IsAttached) return false;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.QuitMan), out ulong man) || man == 0) return false;
+        m.TryRead(Abs(Offsets.QuitNetMan), out ulong net);
+        m.TryRead(Abs(Offsets.GameDataMan), out ulong gdm);
+
+        var hasPlayer = gdm != 0 && m.TryRead(gdm + 8, out ulong player) && player != 0;
+        m.TryRead(man + Offsets.QuitMan_Busy, out int busy);
+        byte block = 1;
+        if (net != 0) m.TryRead(net + Offsets.QuitNet_Block, out block);
+
+        if (hasPlayer && busy == 0 && net != 0 && block == 0)
+        {
+            m.TryWrite(man + Offsets.QuitMan_SaveRequest, 1);
+            if (m.TryRead(net + Offsets.QuitNet_Active, out byte active) && active != 0)
+            {
+                m.TryWrite(net + Offsets.QuitNet_Flag1548, (byte)1);
+                m.TryRead(Abs(Offsets.QuitNetCount), out int count);
+                m.TryRead(net + Offsets.QuitNet_Slot, out int slot);
+                m.TryWrite(net + Offsets.QuitNet_Flag1547, (byte)(count > 0 && slot == -1 ? 0 : 1));
+                m.TryWrite(net + Offsets.QuitNet_Flag1549, (byte)0);
+            }
+        }
+        return m.TryWrite(man + Offsets.QuitMan_QuitRequest, 1);
+    }
+
+    /// <summary>
     /// Closes the game like clicking its window's X. If it is still running after the wait, it is ended.
     /// Returns false if the game wasn't found.
     /// </summary>

@@ -59,6 +59,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
+        HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
         HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
@@ -78,6 +79,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
         CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
+        QuitoutCommand = new RelayCommand(() => DoQuitout(), () => IsAttached);
         RecordHotkeyCommand = new RelayCommand(p => StartRecording(p as HotkeyActionViewModel));
         ClearHotkeyCommand = new RelayCommand(p => ClearHotkey(p as HotkeyActionViewModel));
         OpenSettingsFolderCommand = new RelayCommand(() =>
@@ -130,6 +132,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand RefillHpCommand { get; }
     public RelayCommand AllFlagsOffCommand { get; }
     public RelayCommand CloseGameCommand { get; }
+    public RelayCommand QuitoutCommand { get; }
     public RelayCommand RecordHotkeyCommand { get; }
     public RelayCommand ClearHotkeyCommand { get; }
     public RelayCommand OpenSettingsFolderCommand { get; }
@@ -447,6 +450,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         if (CloseHotkeyText.Length > 0) keys.Add(CloseHotkeyText + " again");
         if (GamepadCloseCombo) keys.Add("A");
         var how = keys.Count > 0 ? "Press " + string.Join(" or ", keys) + " to close it." : "";
+        if (GamepadCloseCombo) how += " X: quitout to the title screen.";
         var cancel = GamepadCloseCombo ? "B or wait 5 s to cancel." : "Wait 5 s to cancel.";
         _popup ??= new ConfirmPopup();
         _popup.Ask("Close the game?", (how + " " + cancel).Trim());
@@ -475,6 +479,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         finally { _closing = false; CommandManagerInvalidate(); }
     }
 
+    private void DoQuitout()
+    {
+        CancelClose();
+        LastAction = _game.Quitout() ? "Quitout: back to the title screen." : "Quitout failed (no game loaded?)";
+    }
+
     private void OnCloseGameHotkey()
     {
         if (_closeConfirmUntil is not null) ConfirmClose();
@@ -497,6 +507,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         if (_closeConfirmUntil is not null)
         {
             if (Pressed(XInput.A)) ConfirmClose();
+            else if (Pressed(XInput.X)) DoQuitout();
             else if (Pressed(XInput.B)) CancelClose();
         }
         else if (Pressed(combo))

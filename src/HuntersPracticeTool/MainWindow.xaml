@@ -34,6 +34,7 @@
                 <WrapPanel Margin="0,8,0,0">
                     <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>
                     <Button Content="Start launcher" Command="{Binding StartLauncherCommand}" Margin="0,0,6,4"/>
+                    <Button Content="Quitout" Command="{Binding QuitoutCommand}" Margin="0,0,6,4"/>
                     <Button Content="Close game" Command="{Binding CloseGameCommand}" Margin="0,0,10,4"/>
                     <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}" VerticalAlignment="Center"/>
                 </WrapPanel>
@@ -126,7 +127,7 @@
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
                         <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
-                        <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
+                        <CheckBox Content="Controller: Back + Start opens a box: A = close game, X = quitout, B = cancel" IsChecked="{Binding GamepadCloseCombo}"/>
                         <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
                                    Text="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use."/>
                     </StackPanel>
