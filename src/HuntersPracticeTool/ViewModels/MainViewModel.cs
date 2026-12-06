@@ -68,6 +68,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var a in HotkeyActions)
             if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
 
+        HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
+        HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.CategoryOrder), System.ComponentModel.ListSortDirection.Ascending));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+
         MigrateStartPaths();
         StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
         StartLauncherCommand = new RelayCommand(() => Start(launcher: true)); // usable while the game runs
@@ -125,6 +130,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
     public List<FlagViewModel> AllFlags { get; } = new();
     public ObservableCollection<HotkeyActionViewModel> HotkeyActions { get; } = new();
+    public System.Windows.Data.ListCollectionView HotkeyView { get; }
 
     public RelayCommand StartGameCommand { get; }
     public RelayCommand BrowseGameCommand { get; }

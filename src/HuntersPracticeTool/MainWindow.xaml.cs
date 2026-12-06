@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Input;
 using HuntersPracticeTool.ViewModels;
 
 namespace HuntersPracticeTool;
@@ -33,6 +34,28 @@ public partial class MainWindow : Window
     private void BossList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (_vm.WarpBossCommand.CanExecute(null)) _vm.WarpBossCommand.Execute(null);
+    }
+
+    private void CustomList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpCustomCommand.CanExecute(null)) _vm.WarpCustomCommand.Execute(null);
+    }
+
+    private void HpBox_GotFocus(object sender, RoutedEventArgs e) => _vm.HpBoxEditing = true;
+    private void HpBox_LostFocus(object sender, RoutedEventArgs e) => _vm.HpBoxEditing = false;
+    private void EchoesBox_GotFocus(object sender, RoutedEventArgs e) => _vm.EchoesBoxEditing = true;
+    private void EchoesBox_LostFocus(object sender, RoutedEventArgs e) => _vm.EchoesBoxEditing = false;
+
+    private void HpBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { _vm.ApplyHpBox(); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == System.Windows.Input.Key.Escape) { _vm.HpBoxEditing = false; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
+    private void EchoesBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { _vm.ApplyEchoesBox(); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == System.Windows.Input.Key.Escape) { _vm.EchoesBoxEditing = false; Keyboard.ClearFocus(); e.Handled = true; }
     }
 
     protected override void OnClosing(CancelEventArgs e)

@@ -27,7 +27,6 @@ public sealed partial class MainViewModel
         public required uint TargetMap;
         public required float X, Y, Z, Yaw;
         public required string Name;
-        public required ulong ChrBefore;
         public DateTime Started = DateTime.UtcNow;
         public bool SawLoad;
         public DateTime? ArrivedAt;
@@ -47,6 +46,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("SavePosition", "Save position", SavePosition));
         HotkeyActions.Add(new HotkeyActionViewModel("LoadPosition", "Load position", LoadPosition));
+        HotkeyActions.Add(new HotkeyActionViewModel("WarpCustom", "Warp to the selected custom spot", () => WarpToCustom(SelectedCustom)));
         HotkeyActions.Add(new HotkeyActionViewModel("WarpLastBoss", "Warp to the selected boss's fog gate", () => WarpToBoss(SelectedBoss)));
     }
 
@@ -56,13 +56,17 @@ public sealed partial class MainViewModel
         SetEchoesCommand = new RelayCommand(SetEchoes, () => IsAttached);
         WarpLampCommand = new RelayCommand(p => WarpToLamp(p as LampWarpInfo ?? SelectedLamp), _ => IsAttached);
         WarpBossCommand = new RelayCommand(p => WarpToBoss(p as BossWarp ?? SelectedBoss), _ => IsAttached);
+        WarpCustomCommand = new RelayCommand(p => WarpToCustom(p as CustomWarp ?? SelectedCustom), _ => IsAttached && SelectedCustom is not null);
+        AddCustomCommand = new RelayCommand(AddCustomWarp, () => IsAttached);
+        DeleteCustomCommand = new RelayCommand(DeleteCustomWarp, () => SelectedCustom is not null);
+        foreach (var w in Settings.CustomWarps) CustomWarps.Add(w);
         SavePositionCommand = new RelayCommand(SavePosition, () => IsAttached);
         LoadPositionCommand = new RelayCommand(LoadPosition, () => IsAttached && _savedPosition is not null);
         RecordInputCommand = new RelayCommand(p => _ = RecordInputAsync(p as string ?? "rolls"), _ => IsAttached && !_recordingInput);
         CopyInputReportCommand = new RelayCommand(() => { if (InputReport.Length > 0) Clipboard.SetText(InputReport); });
         SelectedArea = WarpAreas[0];
         SelectedBoss = BossWarps[0];
-        if (Settings.ShowBossWindow) OpenBossWindow();
+        if (Settings.ShowBossWindow && !Settings.BossWindowOnlyInFights) OpenBossWindow();
     }
 
     // ---------- Bindable ----------
@@ -72,6 +76,9 @@ public sealed partial class MainViewModel
     public RelayCommand WarpLampCommand { get; private set; } = null!;
     public RelayCommand WarpBossCommand { get; private set; } = null!;
     public RelayCommand SavePositionCommand { get; private set; } = null!;
+    public RelayCommand WarpCustomCommand { get; private set; } = null!;
+    public RelayCommand AddCustomCommand { get; private set; } = null!;
+    public RelayCommand DeleteCustomCommand { get; private set; } = null!;
     public RelayCommand LoadPositionCommand { get; private set; } = null!;
     public RelayCommand RecordInputCommand { get; private set; } = null!;
     public RelayCommand CopyInputReportCommand { get; private set; } = null!;
@@ -119,7 +126,20 @@ public sealed partial class MainViewModel
         {
             Settings.ShowBossWindow = value;
             Settings.Save();
-            if (value) OpenBossWindow(); else CloseBossWindow();
+            if (value && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+            if (!value) CloseBossWindow();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool BossWindowOnlyInFights
+    {
+        get => Settings.BossWindowOnlyInFights;
+        set
+        {
+            Settings.BossWindowOnlyInFights = value;
+            Settings.Save();
+            if (!value && Settings.ShowBossWindow) OpenBossWindow();
             OnPropertyChanged();
         }
     }
@@ -142,6 +162,12 @@ public sealed partial class MainViewModel
     {
         var bosses = _game.ReadBossBars();
         if (_bossesCantDie && bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
+        if (Settings.ShowBossWindow)
+        {
+            var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
+            if (want && _bossWindow is null) OpenBossWindow();
+            else if (!want && _bossWindow is not null) CloseBossWindow();
+        }
         _bossWindow?.Update(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"));
@@ -150,12 +176,14 @@ public sealed partial class MainViewModel
         EchoesText = echoes?.ToString("N0") ?? "-";
 
         TickPendingTeleport();
+        TickLiveBoxes();
     }
 
     private void DetachMilestone2()
     {
         _pending = null;
         _bossWindow?.Update([]);
+        if (Settings.BossWindowOnlyInFights) CloseBossWindow();
         BossSummary = "No boss bar";
         EchoesText = "-";
         if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
@@ -208,12 +236,48 @@ public sealed partial class MainViewModel
         _bossWindow = null;
     }
 
+    public string[] BossBarTargets { get; } = ["All bars", "Bar 1", "Bar 2", "Bar 3"];
+    private int _bossBarTarget;
+    public int BossBarTarget { get => _bossBarTarget; set => Set(ref _bossBarTarget, value); }
+
     private void SetBossHp(double fraction)
     {
         if (!IsAttached) return;
-        var n = _game.SetBossHp(fraction);
+        var n = _game.SetBossHp(fraction, BossBarTarget - 1);
         var what = fraction <= 0 ? "killed" : fraction >= 1 ? "set to full HP" : $"set to {fraction:P0} HP";
         LastAction = n > 0 ? $"Boss {what}" : "No boss bar on screen";
+    }
+
+    // ---------- Live boxes (show the game's value; type a new one and press Enter) ----------
+
+    private string _hpBox = "", _echoesBox = "";
+    public string HpBox { get => _hpBox; set => Set(ref _hpBox, value); }
+    public string EchoesBox { get => _echoesBox; set => Set(ref _echoesBox, value); }
+    public bool HpBoxEditing { get; set; }
+    public bool EchoesBoxEditing { get; set; }
+
+    private void TickLiveBoxes()
+    {
+        if (!HpBoxEditing) HpBox = _game.ReadPlayer() is { Valid: true } p ? p.Hp.ToString() : "";
+        if (!EchoesBoxEditing) EchoesBox = _game.ReadBloodEchoes()?.ToString() ?? "";
+    }
+
+    public void ApplyHpBox()
+    {
+        if (int.TryParse(HpBox.Trim(), out var v) && v >= 1)
+        {
+            var w = _game.SetHp(v);
+            LastAction = w > 0 ? $"HP set to {w}" : "Could not set HP (no character loaded?)";
+        }
+        HpBoxEditing = false;
+    }
+
+    public void ApplyEchoesBox()
+    {
+        var text = EchoesBox.Replace(",", "").Replace(" ", "").Replace(".", "").Trim();
+        if (int.TryParse(text, out var v) && v >= 0)
+            LastAction = _game.WriteBloodEchoes(v) ? $"Blood Echoes set to {Math.Min(v, 999_999_999):N0}" : "Could not set Blood Echoes (no character loaded?)";
+        EchoesBoxEditing = false;
     }
 
     // ---------- Blood Echoes ----------
@@ -238,46 +302,99 @@ public sealed partial class MainViewModel
     private void WarpToBoss(BossWarp? boss)
     {
         if (boss is null || !IsAttached) return;
-        var chrBefore = _game.PlayerChrAddress;
-        var target = _game.LampWarp(boss.ReturnPoint, out var error);
-        if (target is null) { LastAction = $"Warp to {boss.Name} failed: {error}"; return; }
         var (x, y, z, yaw) = boss.StandSpot();
-        _pending = new PendingTeleport { TargetMap = target.Value, X = x, Y = y, Z = z, Yaw = yaw, Name = boss.Name, ChrBefore = chrBefore };
-        LastAction = $"Warping to {boss.Name}: loading the lamp first...";
+        WarpAndMove(boss.ReturnPoint, x, y, z, yaw, boss.Name + "'s fog gate");
+    }
+
+    private void WarpToCustom(CustomWarp? w)
+    {
+        if (w is null || !IsAttached) return;
+        var block = _game.PlayerBlock();
+        if (block is null) { LastAction = "No character loaded"; return; }
+        if (GameConnection.MapOf(block.Value) == GameConnection.MapOf(w.Block))
+        {
+            _pending = null;
+            LastAction = _game.Teleport(w.X, w.Y, w.Z, w.Yaw) ? $"Moved to {w.Name}" : "Could not move you";
+            return;
+        }
+        var lamp = WarpTable.LampInMap(w.Block);
+        if (lamp is null) { LastAction = $"{w.Name} is in a map ({w.MapText}) the tool has no lamp for"; return; }
+        WarpAndMove(lamp.ReturnPoint, w.X, w.Y, w.Z, w.Yaw, w.Name);
+    }
+
+    /// <summary>Lamp travel, then, once the load is over, a move inside the new map.</summary>
+    private void WarpAndMove(int returnPoint, float x, float y, float z, float yaw, string name)
+    {
+        var target = _game.LampWarp(returnPoint, out var error);
+        if (target is null) { LastAction = $"Warp to {name} failed: {error}"; return; }
+        _pending = new PendingTeleport { TargetMap = target.Value, X = x, Y = y, Z = z, Yaw = yaw, Name = name };
+        LastAction = $"Warping to {name}: loading...";
     }
 
     private void TickPendingTeleport()
     {
         if (_pending is not { } p) return;
         var now = DateTime.UtcNow;
-        if (now - p.Started > TimeSpan.FromSeconds(90))
+        if (now - p.Started > TimeSpan.FromSeconds(120))
         {
             _pending = null;
             LastAction = $"Warp to {p.Name}: the load took too long, stopped.";
             return;
         }
 
-        var chr = _game.PlayerChrAddress;
+        var loading = _game.IsLoading() || _game.StageRequestPending();
         if (!p.SawLoad)
         {
-            // The load replaces the player character; wait for that before moving it.
-            if (chr == 0 || chr != p.ChrBefore) p.SawLoad = true;
+            if (loading || _game.PlayerChrAddress == 0) p.SawLoad = true;
+            else if (now - p.Started > TimeSpan.FromSeconds(10)) p.SawLoad = true; // never saw the loading screen: go on anyway
             return;
         }
         var block = _game.PlayerBlock();
-        if (chr == 0 || block is null || GameConnection.MapOf(block.Value) != p.TargetMap) { p.ArrivedAt = null; return; }
+        if (loading || block is null || GameConnection.MapOf(block.Value) != p.TargetMap) { p.ArrivedAt = null; return; }
         p.ArrivedAt ??= now;
-        if (now - p.ArrivedAt < TimeSpan.FromSeconds(1.5 + p.Tries * 0.5)) return;
+        if (now - p.ArrivedAt < TimeSpan.FromSeconds(2 + p.Tries)) return;
 
         _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
         p.Tries++;
         var pos = _game.ReadPosition();
-        var close = pos is { } q && MathF.Abs(q.X - p.X) < 2 && MathF.Abs(q.Z - p.Z) < 2;
+        var close = pos is { } q && MathF.Abs(q.X - p.X) < 2 && MathF.Abs(q.Z - p.Z) < 2 && MathF.Abs(q.Y - p.Y) < 4;
         if (close || p.Tries >= 4)
         {
             _pending = null;
-            LastAction = close ? $"At {p.Name}'s fog gate." : $"Warp to {p.Name}: arrived at the lamp, but moving to the fog gate didn't stick.";
+            LastAction = close ? $"At {p.Name}." : $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
         }
+    }
+
+    // ---------- Custom warps ----------
+
+    public ObservableCollection<CustomWarp> CustomWarps { get; } = new();
+    private CustomWarp? _selectedCustom;
+    private string _customName = "";
+    public CustomWarp? SelectedCustom { get => _selectedCustom; set => Set(ref _selectedCustom, value); }
+    public string CustomName { get => _customName; set => Set(ref _customName, value); }
+
+    private void AddCustomWarp()
+    {
+        var pos = _game.ReadPosition();
+        if (pos is null) { LastAction = "Could not read your position (no character loaded?)"; return; }
+        var name = CustomName.Trim();
+        if (name.Length == 0) name = $"Spot {CustomWarps.Count + 1}";
+        var w = new CustomWarp { Name = name, Block = pos.Value.Block, X = pos.Value.X, Y = pos.Value.Y, Z = pos.Value.Z, Yaw = pos.Value.Yaw };
+        CustomWarps.Add(w);
+        Settings.CustomWarps = CustomWarps.ToList();
+        Settings.Save();
+        SelectedCustom = w;
+        CustomName = "";
+        LastAction = $"Saved {name} ({w.MapText}: {w.X:F1}, {w.Y:F1}, {w.Z:F1})";
+    }
+
+    private void DeleteCustomWarp()
+    {
+        if (SelectedCustom is not { } w) return;
+        CustomWarps.Remove(w);
+        Settings.CustomWarps = CustomWarps.ToList();
+        Settings.Save();
+        LastAction = $"Deleted {w.Name}";
     }
 
     private void SavePosition()

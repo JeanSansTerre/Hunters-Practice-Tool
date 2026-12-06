@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -21,6 +22,7 @@ public sealed class BossWindow : Window
     private readonly StackPanel _list = new();
     private readonly TextBlock _empty;
     private string _lastKey = "";
+    private readonly ScaleTransform _scale;
 
     public bool ShowDetails { get; set; } = true;
 
@@ -48,8 +50,10 @@ public sealed class BossWindow : Window
             FontSize = 11,
             Margin = new Thickness(0, 0, 0, 4),
         };
-        // Everything scales with the window's width (text included); the height just shows more or less.
+        // Text scales with the window's width only; a taller window just shows more.
         var body = new StackPanel { Width = 316, Children = { header, _list } };
+        _scale = new ScaleTransform(1, 1);
+        body.LayoutTransform = _scale;
         Content = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x0F, 0x14, 0x11)),
@@ -57,7 +61,13 @@ public sealed class BossWindow : Window
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(5),
             Padding = new Thickness(12, 8, 12, 10),
-            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.Both, VerticalAlignment = VerticalAlignment.Top, Child = body },
+            ClipToBounds = true,
+            Child = body,
+        };
+        SizeChanged += (_, _) =>
+        {
+            var k = Math.Max(0.4, (ActualWidth - 26) / 316.0);
+            _scale.ScaleX = _scale.ScaleY = k;
         };
         _list.Children.Add(_empty);
 
@@ -111,18 +121,27 @@ public sealed class BossWindow : Window
 
             if (ShowDetails)
             {
-                var lines = new List<string>();
                 if (b.MaxPoise > 0 || b.Poise > 0)
-                    lines.Add($"Poise {b.Poise:F0} / {b.MaxPoise:F0}" + (b.PoiseTimer > 0 ? $"  (recovers in {b.PoiseTimer:F1} s)" : ""));
+                    panel.Children.Add(new TextBlock
+                    {
+                        Text = $"Poise {b.Poise:F0} / {b.MaxPoise:F0}" + (b.PoiseTimer > 0 ? $"  (back in {b.PoiseTimer:F1} s)" : ""),
+                        Foreground = Res("Muted"), FontSize = 12, Margin = new Thickness(0, 4, 0, 0),
+                    });
+                // Two columns. The game counts each resistance down from its limit; shown here as buildup / limit.
+                var grid = new UniformGrid { Columns = 2, Margin = new Thickness(0, 2, 0, 0) };
                 foreach (var g in b.Gauges)
-                    lines.Add($"{g.Name} {g.Current} / {g.Limit}");
-                panel.Children.Add(new TextBlock
                 {
-                    Text = string.Join("\n", lines),
-                    Foreground = Res("Muted"),
-                    FontSize = 12,
-                    Margin = new Thickness(0, 4, 0, 0),
-                });
+                    var immune = g.Limit >= 999;
+                    var built = Math.Clamp(g.Limit - g.Current, 0, Math.Max(g.Limit, 0));
+                    grid.Children.Add(new TextBlock
+                    {
+                        Text = immune ? $"{g.Name}: immune" : $"{g.Name} {built}/{g.Limit}",
+                        Foreground = built > 0 && !immune ? Res("Accent") : Res("Muted"),
+                        FontSize = 12,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                    });
+                }
+                panel.Children.Add(grid);
             }
             _list.Children.Add(panel);
         }

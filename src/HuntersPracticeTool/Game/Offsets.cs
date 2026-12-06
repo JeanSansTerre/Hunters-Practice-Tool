@@ -76,6 +76,11 @@ public static class Offsets
     public const int Gsm_ReturnPoint = 0x153C;   // u64: lamp row dword +4 | dword +8 << 32
     public const int LampParamSlot = 50;         // ParamRepository slot of the lamp / return point param
 
+    // Loading screen (LanternEngine loading.cpp): loading = byte [LoadAsked] != 0 and the world isn't shown
+    // ([[NowLoadingHelper]+0x50] and +0x51 both 0).
+    public const ulong LoadAsked = 0x556286B;
+    public const ulong NowLoadingHelper = 0x553E8B8;
+
     // PlayerGameData = [GameDataMan + 8]
     public const int PlayerGameData_BloodEchoes = 0x94;
 

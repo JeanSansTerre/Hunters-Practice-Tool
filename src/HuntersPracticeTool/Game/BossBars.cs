@@ -71,7 +71,7 @@ public sealed partial class GameConnection
         }
     }
 
-    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
+    private static readonly string[] GaugeNames = ["Poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
 
     /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
     public List<BossInfo> ReadBossBars()
@@ -128,7 +128,7 @@ public sealed partial class GameConnection
     }
 
     /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>
-    public int SetBossHp(double fraction)
+    public int SetBossHp(double fraction, int onlySlot = -1)
     {
         if (!IsAttached) return 0;
         var m = Memory!;
@@ -136,6 +136,7 @@ public sealed partial class GameConnection
         var done = 0;
         for (var slot = 0; slot < 3; slot++)
         {
+            if (onlySlot >= 0 && slot != onlySlot) continue;
             var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
             if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle) || nameId <= 0 || handle is -1 or 0) continue;
             var chr = FindChrByHandle(handle);
@@ -183,6 +184,8 @@ public static class BossNames
         [210000] = "Witch of Hemwick",
         [508000] = "Darkbeast Paarl",
         [212010] = "Shadow of Yharnam",
+        [212020] = "Shadow of Yharnam",
+        [212030] = "Shadow of Yharnam",
         [510000] = "Rom, the Vacuous Spider",
         [507000] = "The One Reborn",
         [232000] = "Martyr Logarius",

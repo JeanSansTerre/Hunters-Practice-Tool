@@ -11,6 +11,20 @@ public sealed record BossWarp(string Name, int ReturnPoint, float X, float Y, fl
     }
 }
 
+/// <summary>A position the user saved by name (Warps > Custom). Kept in the settings file.</summary>
+public sealed class CustomWarp
+{
+    public string Name { get; set; } = "";
+    public uint Block { get; set; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+    public float Yaw { get; set; }
+
+    public string MapText => $"m{Block >> 24}_{(Block >> 16) & 0xFF:00}";
+    public override string ToString() => Name;
+}
+
 public readonly record struct SavedPosition(uint Block, float X, float Y, float Z, float Yaw);
 
 public sealed record LampWarpInfo(string Name, int Lamp)
@@ -24,6 +38,14 @@ public sealed record WarpArea(string Name, LampWarpInfo[] Lamps);
 public static class WarpTable
 {
     public const int HuntersDream = 2102950;
+
+    /// <summary>A lamp in the map of a block, to load that map before moving inside it. Null if none is known.</summary>
+    public static LampWarpInfo? LampInMap(uint block)
+    {
+        var area = (int)(block >> 24);
+        var b = (int)((block >> 16) & 0xFF);
+        return Areas.SelectMany(a => a.Lamps).FirstOrDefault(l => l.Lamp / 100000 == area && l.Lamp / 10000 % 10 == b);
+    }
 
     // Lamp entities per map from droogie/bbhost src/engine/world_chr.cpp (GPL-3.0); names in the in-game order
     // (assumed to follow the entity numbers within a map: to be confirmed in game).
@@ -92,6 +114,28 @@ public sealed partial class GameConnection
     }
 
     public static uint MapOf(uint block) => block & 0xFFFF0000;
+
+    /// <summary>True while a loading screen is up.</summary>
+    public bool IsLoading()
+    {
+        if (!IsAttached) return false;
+        var m = Memory!;
+        if (!m.TryRead(Abs(Offsets.LoadAsked), out byte asked) || asked == 0) return false;
+        var helper = m.ResolvePointerChain(Abs(Offsets.NowLoadingHelper));
+        if (helper == 0) return true;
+        m.TryRead(helper + 0x50, out byte a);
+        m.TryRead(helper + 0x51, out byte b);
+        return a == 0 && b == 0;
+    }
+
+    /// <summary>True when a stage change was asked and not yet taken by the game.</summary>
+    public bool StageRequestPending()
+    {
+        if (!IsAttached) return false;
+        var m = Memory!;
+        return m.TryRead(Abs(Offsets.GameStateMan), out ulong gsm) && gsm != 0
+               && m.TryRead(gsm + Offsets.Gsm_StageRequest, out byte b) && b != 0;
+    }
 
     /// <summary>
     /// Starts lamp travel to a return point, with the same writes as the game's own lamp warp (eboot BN 0x17cdf30).
