@@ -35,6 +35,8 @@ public sealed class AppSettings
     public bool BossWindowDetails { get; set; } = true;
     public double? BossWindowLeft { get; set; }
     public double? BossWindowTop { get; set; }
+    /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>
+    public string? ActionScriptPath { get; set; }
     /// <summary>Only show the boss HP window while a boss bar is up.</summary>
     public bool BossWindowOnlyInFights { get; set; } = true;
     public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();

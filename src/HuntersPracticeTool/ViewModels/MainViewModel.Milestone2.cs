@@ -67,6 +67,7 @@ public sealed partial class MainViewModel
         SelectedArea = WarpAreas[0];
         SelectedBoss = BossWarps[0];
         if (Settings.ShowBossWindow && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+        InitMoves();
     }
 
     // ---------- Bindable ----------
@@ -246,6 +247,80 @@ public sealed partial class MainViewModel
         var n = _game.SetBossHp(fraction, BossBarTarget - 1);
         var what = fraction <= 0 ? "killed" : fraction >= 1 ? "set to full HP" : $"set to {fraction:P0} HP";
         LastAction = n > 0 ? $"Boss {what}" : "No boss bar on screen";
+    }
+
+    // ---------- Move tweaks (action script) ----------
+
+    private bool _noEvade, _l3Jump;
+    private string _movesStatus = "";
+    public bool NoEvade { get => _noEvade; set => Set(ref _noEvade, value); }
+    public bool L3Jump { get => _l3Jump; set => Set(ref _l3Jump, value); }
+    public string MovesStatus { get => _movesStatus; private set => Set(ref _movesStatus, value); }
+    public string ActionScriptPathText => Settings.ActionScriptPath ?? "(not chosen yet)";
+    public RelayCommand ApplyMovesCommand { get; private set; } = null!;
+    public RelayCommand BrowseActionScriptCommand { get; private set; } = null!;
+
+    private void InitMoves()
+    {
+        ApplyMovesCommand = new RelayCommand(ApplyMoves);
+        BrowseActionScriptCommand = new RelayCommand(() => BrowseActionScript());
+        RefreshMovesState();
+    }
+
+    private void RefreshMovesState()
+    {
+        var path = Settings.ActionScriptPath;
+        switch (ActionScript.Inspect(path))
+        {
+            case ActionScript.Kind.Missing:
+                MovesStatus = "Choose your c0000.hks first.";
+                break;
+            case ActionScript.Kind.Compiled:
+                MovesStatus = "This c0000.hks is the game's original (compiled) script: the tool can only change the readable version mods use, like the L3 jump mod.";
+                break;
+            default:
+                var (ne, l3) = ActionScript.ReadState(path!);
+                NoEvade = ne;
+                L3Jump = l3;
+                var text = System.IO.File.ReadAllText(path!);
+                MovesStatus = (ActionScript.HasL3Jump(text) ? "This script already jumps on L3. " : "")
+                              + (ne || l3 ? "Tweaks are in the script." : "No tweaks in the script.");
+                break;
+        }
+    }
+
+    private bool BrowseActionScript()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Pick c0000.hks (in your game files: dvdroot_ps4\\action\\script)",
+            Filter = "Action script (c0000.hks)|c0000.hks|All files (*.*)|*.*",
+            FileName = "c0000.hks",
+        };
+        if (dlg.ShowDialog() != true) return false;
+        Settings.ActionScriptPath = dlg.FileName;
+        Settings.Save();
+        OnPropertyChanged(nameof(ActionScriptPathText));
+        RefreshMovesState();
+        return true;
+    }
+
+    private void ApplyMoves()
+    {
+        if (ActionScript.Inspect(Settings.ActionScriptPath) == ActionScript.Kind.Missing && !BrowseActionScript()) return;
+        try
+        {
+            var error = ActionScript.Apply(Settings.ActionScriptPath!, NoEvade, L3Jump);
+            if (error is not null) { MovesStatus = "Not changed: " + error; LastAction = MovesStatus; return; }
+            RefreshMovesState();
+            LastAction = "Moves saved in c0000.hks. Restart the game for them to take effect.";
+            MovesStatus += " Restart the game to use them.";
+        }
+        catch (Exception ex)
+        {
+            MovesStatus = "Could not write c0000.hks: " + ex.Message;
+            LastAction = MovesStatus;
+        }
     }
 
     // ---------- Live boxes (show the game's value; type a new one and press Enter) ----------

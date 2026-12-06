@@ -106,6 +106,18 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Moves (changes the game's action script, needs a game restart)">
+                            <StackPanel>
+                                <CheckBox Content="No roll / dash / backstep (B still runs, and jumps while sprinting)" IsChecked="{Binding NoEvade}"/>
+                                <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Content="Save to the game" Command="{Binding ApplyMovesCommand}"/>
+                                    <Button Content="Choose c0000.hks..." Command="{Binding BrowseActionScriptCommand}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ActionScriptPathText}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding MovesStatus}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
                         <GroupBox Header="Cheats">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding PlayerFlags}">
@@ -151,9 +163,18 @@
                         <GroupBox Header="Boss on screen">
                             <StackPanel>
                                 <TextBlock Text="{Binding BossSummary}" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="Buttons change:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ListBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}"
+                                             ToolTip="Which boss bar the buttons change (bar 1 is the top one)">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                    </ListBox>
+                                </StackPanel>
                                 <WrapPanel Margin="0,6,0,0">
-                                    <ComboBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}" Width="90" Margin="0,0,8,4" VerticalAlignment="Center"
-                                              ToolTip="Which boss bar the buttons change (bar 1 is the top one)"/>
                                     <Button Content="Full" Command="{Binding SetBossHpCommand}" CommandParameter="1"/>
                                     <Button Content="75%" Command="{Binding SetBossHpCommand}" CommandParameter="0.75"/>
                                     <Button Content="50%" Command="{Binding SetBossHpCommand}" CommandParameter="0.5"/>
