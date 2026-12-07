@@ -55,7 +55,8 @@ public sealed partial class MainViewModel
         set { if (Set(ref _itemCategory, value)) { FilterItems(); OnPropertyChanged(nameof(IsWeapon)); } }
     }
 
-    public bool IsWeapon => _itemCategory == ItemCategory.Weapon;
+    // The upgrade box follows the selected item (a search can list any category).
+    public bool IsWeapon => (_selectedItem?.Category ?? _itemCategory) == ItemCategory.Weapon;
 
     public string ItemSearch
     {
@@ -63,7 +64,11 @@ public sealed partial class MainViewModel
         set { if (Set(ref _itemSearch, value)) FilterItems(); }
     }
 
-    public ItemEntry? SelectedItem { get => _selectedItem; set => Set(ref _selectedItem, value); }
+    public ItemEntry? SelectedItem
+    {
+        get => _selectedItem;
+        set { if (Set(ref _selectedItem, value)) OnPropertyChanged(nameof(IsWeapon)); }
+    }
     public int ItemCount { get => _itemCount; set => Set(ref _itemCount, Math.Clamp(value, 1, 999)); }
     public int ItemLevel { get => _itemLevel; set => Set(ref _itemLevel, Math.Clamp(value, 0, 10)); }
     public string ItemStatus { get => _itemStatus; private set => Set(ref _itemStatus, value); }
@@ -74,11 +79,21 @@ public sealed partial class MainViewModel
     private void FilterItems()
     {
         ItemList.Clear();
-        if (!_catalog.TryGetValue(_itemCategory, out var list)) return;
+        if (!_catalog.TryGetValue(_itemCategory, out var list)) list = [];
         var q = _itemSearch.Trim();
-        foreach (var e in list)
-            if (q.Length == 0 || e.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || e.Id.ToString().Contains(q))
-                ItemList.Add(e);
+        var number = int.TryParse(q, out _);
+        if (q.Length > 0 && !number)
+        {
+            // A name search looks in every category (Romain), the current one first.
+            foreach (var cat in ItemCategories.OrderBy(c => c == _itemCategory ? 0 : 1))
+                if (_catalog.TryGetValue(cat, out var l))
+                    foreach (var e in l)
+                        if (e.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ItemList.Add(e);
+        }
+        else
+            foreach (var e in list)
+                if (q.Length == 0 || e.Id.ToString().Contains(q))
+                    ItemList.Add(e);
         // A typed number that isn't in the list can still be given.
         if (int.TryParse(q, out var id) && id > 0 && !list.Any(e => e.Id == id))
             ItemList.Insert(0, new ItemEntry(_itemCategory, id, "Item id " + id));

@@ -7,7 +7,12 @@ namespace HuntersPracticeTool.Game;
 
 public sealed record ItemEntry(ItemCategory Category, int Id, string Name)
 {
-    public override string ToString() => $"{Name}  ({Id})";
+    public override string ToString() => Category switch
+    {
+        ItemCategory.Weapon => $"{Name}  (weapon, {Id})",
+        ItemCategory.Armor => $"{Name}  (armor, {Id})",
+        _ => $"{Name}  ({Id})",
+    };
 }
 
 /// <summary>
