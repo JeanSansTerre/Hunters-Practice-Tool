@@ -265,7 +265,7 @@ public sealed partial class MainViewModel
         _bossWindow?.Update(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"))
-              + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected (bars and hidden forms): {_linkedCache.Count}" : "");
+              + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
         var echoes = _game.ReadBloodEchoes();
         EchoesText = echoes?.ToString("N0") ?? "-";
