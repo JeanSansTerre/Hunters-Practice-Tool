@@ -133,6 +133,13 @@ public sealed class BossWindow : Window
         [(510000, 3200)] = "Head",
         [(510000, 3201)] = "Right side",
         [(510000, 3202)] = "Left side",
+        // The One Reborn
+        [(507000, 2801)] = "Right arm",
+        [(507000, 2802)] = "Left arm",
+        [(507000, 2803)] = "Tail",
+        [(507000, 2804)] = "Left leg",
+        [(507000, 2805)] = "Right leg",
+        [(507000, 2806)] = "Middle limb",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
