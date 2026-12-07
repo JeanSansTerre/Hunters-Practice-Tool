@@ -311,19 +311,32 @@ public sealed partial class MainViewModel
     /// <summary>During a boss fight, parts the tool couldn't match to a character are shown under the top boss
     /// (they're nearly always that boss's).</summary>
     private readonly HashSet<int> _damagedParts = new();
+    private readonly Dictionary<int, (int Hp, int Max)> _partsBaseline = new();
+    private int _partsPhaseNameId;
 
     private List<BossInfo> AttachUnmatchedParts(List<BossInfo> bosses)
     {
-        if (bosses.Count == 0) { _damagedParts.Clear(); return bosses; }
+        if (bosses.Count == 0) { _damagedParts.Clear(); _partsBaseline.Clear(); _partsPhaseNameId = 0; return bosses; }
         if (bosses.Any(b => b.Parts.Length > 0)) return bosses;
         var all = _game.ReadAllParts();
         if (all.Count == 0) return bosses;
-        // Not every part is a limb (Gascoigne and the Blood-starved Beast have parts that never change): show a part
-        // when it's a known limb of this boss, or once it has taken damage.
-        foreach (var (p, _) in all)
-            if (p.Broken || p.Hp < p.MaxHp) _damagedParts.Add(p.EventId);
         var copy = new List<BossInfo>(bosses);
         var top = copy[0];
+        // A new top bar (new boss or new phase, like Ludwig 451000 -> 451005): forget the parts seen so far and
+        // take every part's current state as this phase's baseline, so leftovers from phase 1 stay hidden.
+        if (top.NameId != _partsPhaseNameId)
+        {
+            _partsPhaseNameId = top.NameId;
+            _damagedParts.Clear();
+            _partsBaseline.Clear();
+        }
+        // Not every part is a limb (Gascoigne and the Blood-starved Beast have parts that never change): show a part
+        // when it's a known limb of this boss, or once its HP changed during this phase.
+        foreach (var (p, _) in all)
+        {
+            if (!_partsBaseline.TryGetValue(p.EventId, out var b)) { _partsBaseline[p.EventId] = (p.Hp, p.MaxHp); continue; }
+            if (b.Hp != p.Hp || b.Max != p.MaxHp) _damagedParts.Add(p.EventId);
+        }
         var parts = GameConnection.Dedupe(all.Select(x => x.Part)
             .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || _damagedParts.Contains(p.EventId)));
         copy[0] = top with { Parts = parts };
