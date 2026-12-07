@@ -163,6 +163,12 @@ public sealed class BossWindow : Window
         [(251000, 2422)] = "Left arm",
         [(251000, 2423)] = "Right leg",
         [(251000, 2424)] = "Left leg",
+        // Cleric Beast
+        [(500000, 2410)] = "Head",
+        [(500000, 2411)] = "Right arm",
+        [(500000, 2412)] = "Left arm",
+        [(500000, 2413)] = "Right leg",
+        [(500000, 2414)] = "Left leg",
         // Ludwig, the Holy Blade (phase 1)
         [(451000, 3400)] = "Head",
         [(451000, 3401)] = "Left limbs",
