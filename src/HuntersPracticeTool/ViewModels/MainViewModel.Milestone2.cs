@@ -693,7 +693,7 @@ public sealed partial class MainViewModel
             _pending = null;
             LastAction = $"At {p.Name}.";
         }
-        else if (now - p.ArrivedAt > TimeSpan.FromSeconds(5))
+        else if (now - p.ArrivedAt > TimeSpan.FromSeconds(15))
         {
             _pending = null;
             LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
