@@ -157,6 +157,12 @@ public sealed class BossWindow : Window
         [(512000, 3308)] = "Tail",
         [(512000, 3309)] = "Left leg",
         [(512000, 3310)] = "Right leg",
+        // Ebrietas, Daughter of the Cosmos
+        [(251000, 2420)] = "Head",
+        [(251000, 2421)] = "Right arm",
+        [(251000, 2422)] = "Left arm",
+        [(251000, 2423)] = "Right leg",
+        [(251000, 2424)] = "Left leg",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
