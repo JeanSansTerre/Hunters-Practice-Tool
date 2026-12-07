@@ -67,8 +67,17 @@ public sealed partial class GameConnection
         var all = ReadAllParts();
         if (all.Count == 0) return [];
         Memory!.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle);
-        // The owner is the character's map entity id (Ludwig: 0x33E460 = 3400800 in phase 1, 3400850 in phase 2).
+        // The owner is the character's map entity id (Ludwig: 0x33E460 = 3400800). The handle -> entity lists don't
+        // always have the boss, so look for the owner values inside the character itself (its entity id is a field).
         var entity = EntityOfHandle(chrHandle);
+        var body = new byte[0x1000];
+        var owners = all.Select(x => x.Owner).Where(o => o > 0).ToHashSet();
+        if (entity <= 0 && Memory.Read(chr, body))
+            for (var o = 0; o + 4 <= body.Length; o += 4)
+            {
+                var v = BitConverter.ToInt32(body, o);
+                if (owners.Contains(v)) { entity = v; break; }
+            }
         var exact = all.Where(x => x.Owner == chrHandle || (entity > 0 && x.Owner == entity)).ToList();
         // A boss's later phase can carry its parts on a second map entity of the same group (Ludwig: phase 1 parts
         // on 3400800, phase 2 parts on 3400850, while the bar stays on 3400800). When the bar shows a phase name
@@ -83,6 +92,7 @@ public sealed partial class GameConnection
                 if (newest > entity) exact = group.Where(x => x.Owner == newest).ToList();
             }
         }
+        LastPartsEntity = entity;
         return Dedupe(exact.Select(x => x.Part));
     }
 
@@ -99,6 +109,9 @@ public sealed partial class GameConnection
         }
         return list.ToArray();
     }
+
+    /// <summary>Entity the last ReadParts call matched (for the status line).</summary>
+    public int LastPartsEntity { get; private set; }
 
     private Dictionary<int, int> _entityByHandle = new();
     private DateTime _entityMapAt;
@@ -147,7 +160,7 @@ public sealed partial class GameConnection
         if (all.Count == 0) return "Breakable parts in the game right now: 0";
         var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
         foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, base {p.BaseMax}, done {p.Done}, group {p.Group})");
-        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}, entity {EntityOfHandle(b.Handle):X8}");
+        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}, entity {EntityOfHandle(b.Handle):X8}, parts owner {LastPartsEntity:X8}");
         return sb.ToString();
     }
 
