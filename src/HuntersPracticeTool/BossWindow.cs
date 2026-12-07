@@ -140,6 +140,12 @@ public sealed class BossWindow : Window
         [(507000, 2804)] = "Left leg",
         [(507000, 2805)] = "Right leg",
         [(507000, 2806)] = "Main body",
+        // Darkbeast Paarl
+        [(508000, 2300)] = "Head",
+        [(508000, 2301)] = "Right arm",
+        [(508000, 2302)] = "Left arm", // assumed: Romain listed 2301 twice
+        [(508000, 2303)] = "Right leg",
+        [(508000, 2304)] = "Left leg",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
