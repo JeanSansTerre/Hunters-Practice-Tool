@@ -51,7 +51,9 @@
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
             <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}"
                     VerticalAlignment="Top" Margin="0,0,10,0"/>
-            <TextBlock Text="{Binding LastAction}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding LastAction, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"
+                     Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     ToolTip="Select and Ctrl+C to copy"/>
         </DockPanel>
 
         <TabControl>
