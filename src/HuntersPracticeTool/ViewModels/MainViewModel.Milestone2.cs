@@ -263,6 +263,7 @@ public sealed partial class MainViewModel
             }
         TickRefillHp(bosses);
         bosses = AttachUnmatchedParts(bosses);
+        bosses = HideLaurenceLegs(bosses);
         bosses = bosses.Select(b => b.Parts.Any(p => BossWindow.PartOfOtherPhase(b.NameId, p.EventId))
             ? b with { Parts = b.Parts.Where(p => !BossWindow.PartOfOtherPhase(b.NameId, p.EventId)).ToArray() } : b).ToList();
         if (Settings.ShowBossWindow)
@@ -318,6 +319,20 @@ public sealed partial class MainViewModel
     private readonly HashSet<int> _damagedParts = new();
     private readonly Dictionary<int, (int Hp, int Max)> _partsBaseline = new();
     private int _partsPhaseNameId;
+
+    /// <summary>
+    /// Laurence keeps the same bar in his crawling phase 2, and the game re-adds all five limbs (the phase 1 ones are
+    /// left "finished", max HP below 0). He has no legs then, so their bars go (Romain). Phase 2 = a finished limb exists.
+    /// </summary>
+    private List<BossInfo> HideLaurenceLegs(List<BossInfo> bosses)
+    {
+        const int Laurence = 450000;
+        if (!bosses.Any(b => b.NameId == Laurence && b.Parts.Any(p => p.EventId is 3453 or 3454))) return bosses;
+        var phase2 = _game.ReadAllParts().Any(x => x.Part.EventId is >= 3450 and <= 3454 && x.Part.MaxHp < 0);
+        if (!phase2) return bosses;
+        return bosses.Select(b => b.NameId == Laurence
+            ? b with { Parts = b.Parts.Where(p => p.EventId is not (3453 or 3454)).ToArray() } : b).ToList();
+    }
 
     private List<BossInfo> AttachUnmatchedParts(List<BossInfo> bosses)
     {
