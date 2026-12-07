@@ -17,8 +17,8 @@ public sealed record ItemEntry(ItemCategory Category, int Id, string Name)
 
 /// <summary>
 /// The item lists for the Items tab. Names come from the game's own text (dvdroot_ps4/msg/engus/item.msgbnd.dcx in the
-/// game folder, read only) when it can be read; otherwise from the community's internal names (soulsmods Paramdex,
-/// rough translations of the developers' names).
+/// game folder, read only) when it can be read; otherwise from the same English names built in (taken from the game's item names; the
+/// game folder is only needed for another language or version).
 /// </summary>
 public static class ItemCatalog
 {
@@ -32,7 +32,7 @@ public static class ItemCatalog
             [ItemCategory.Weapon] = Embedded("weapons.txt", ItemCategory.Weapon),
             [ItemCategory.Armor] = Embedded("armor.txt", ItemCategory.Armor),
         };
-        Source = "Names: internal names (set the game folder in Settings for the game's own names).";
+        Source = "Names: built-in English names.";
         if (gameFolder is null) return lists;
         try
         {
@@ -59,7 +59,7 @@ public static class ItemCatalog
         }
         catch (Exception e)
         {
-            Source = "Names: internal names (couldn't read the game's names: " + e.Message + ")";
+            Source = "Names: built-in English names (couldn't read the game's names: " + e.Message + ")";
         }
         return lists;
     }

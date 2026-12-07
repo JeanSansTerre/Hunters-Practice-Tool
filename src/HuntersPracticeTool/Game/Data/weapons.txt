@@ -1,141 +1,95 @@
-900000	Nun's Dagger
-1000000	bare hands
-1090000	Wandering Fist
-2000000	Japanese sword
-2010000	Japanese sword
-2020000	Japanese sword
-2090000	Wandering Sword
-4000000	Dual Swords
-4010000	Dual Swords
-4020000	Dual Swords
-4090000	Wandering Dual Swords
-5000000	Axe pole
-5010000	Axe pole
-5020000	Axe pole
-5090000	Wandering Axe
-5100000	Sickle and sword
-5110000	Sickle and sword
-5120000	Sickle and sword
-5190000	Wandering Sword Scythe
-6000000	Workshop Long Gun
-6090000	Wandering Workshop Long Gun
-6100000	Church gun
-6180000	[ NPC Exclusive] Church Gun (Blood Paste)
-6190000	Wandering Church Gun
-7000000	Nokonata
-7010000	Nokonata
-7020000	Nokonata
-7090000	Wandering Nokonata
+1000000	Bare Fists
+2000000	Chikage
+2010000	Uncanny Chikage
+2020000	Lost Chikage
+4000000	Blade of Mercy
+4010000	Uncanny Blade of Mercy
+4020000	Lost Blade of Mercy
+5000000	Hunter Axe
+5010000	Uncanny Hunter Axe
+5020000	Lost Hunter Axe
+5100000	Burial Blade
+5110000	Uncanny Burial Blade
+5120000	Lost Burial Blade
+6000000	Hunter Blunderbuss
+6100000	Ludwig's Rifle
+7000000	Saw Cleaver
+7010000	Uncanny Saw Cleaver
+7020000	Lost Saw Cleaver
 7100000	Saw Spear
-7110000	Saw Spear
-7120000	Saw Spear
-7190000	Wandering Saw Spear
-8000000	Sword Hammer
-8010000	Sword Hammer
-8020000	Sword Hammer
-8090000	Wandering Sword Hammer
-8100000	Sword Great Sword
-8110000	Sword Great Sword
-8120000	Sword Great Sword
-8190000	Wandering Sword Great Sword
-9000000	Fist Beast
-9010000	Fist Beast
-9020000	Fist Beast
-9090000	Wandering Fist Beast
-10000000	Gunlance
-10010000	Gunlance
-10020000	Gunlance
-10090000	Prowling Gunlance
-10100000	bayonet
-10110000	bayonet
-10120000	bayonet
-10190000	Wandering Bayonet
-11000000	Pile Bunker
-11010000	Pile Bunker
-11020000	Pile Bunker
-11090000	Wandering Pile Bunker
-12000000	wheel
-12010000	wheel
-12020000	wheel
-12080000	[ NPC Exclusive] Wheel (blood paste)
-12090000	Wandering Wheel
-13000000	Explosive Hammer
-13010000	Explosive Hammer
-13020000	Explosive Hammer
-13090000	Wandering Explosive Hammer
-14000000	Workshop pistol
-14090000	Wandering Workshop Pistol
-14100000	Vampire Pistol
-14190000	Wandering Vampire Pistol
-14200000	Church pistol
-14290000	Wandering Church Pistol
-15000000	Large canister
-15090000	Wandering Cannon
-18000000	Sprayer
-18090000	Wandering Sprayer
-18100000	Sprayer _ Flamethrower
-18190000	Wandering Sprayer _ Flamethrower
-19000000	shield
-19090000	Wandering Shield
-19100000	Elemental Shield
-19190000	Wandering Attribute Shield
+7110000	Uncanny Saw Spear
+7120000	Lost Saw Spear
+8000000	Kirkhammer
+8010000	Uncanny Kirkhammer
+8020000	Lost Kirkhammer
+8100000	Ludwig's Holy Blade
+8110000	Ludwig's Uncanny Holy Blade
+8120000	Ludwig's Lost Holy Blade
+9000000	Beast Claw
+9010000	Uncanny Beast Claw
+9020000	Lost Beast Claw
+10000000	Rifle Spear
+10010000	Uncanny Rifle Spear
+10020000	Lost Rifle Spear
+10100000	Reiterpallasch
+10110000	Uncanny Reiterpallasch
+10120000	Lost Reiterpallasch
+11000000	Stake Driver
+11010000	Uncanny Stake Driver
+11020000	Lost Stake Driver
+12000000	Logarius' Wheel
+12010000	Logarius' Uncanny Wheel
+12020000	Logarius' Lost Wheel
+13000000	Tonitrus
+13010000	Uncanny Tonitrus
+13020000	Lost Tonitrus
+14000000	Hunter Pistol
+14100000	Evelyn
+14200000	Repeating Pistol
+15000000	Cannon
+18000000	Rosmarinus
+18100000	Flamesprayer
+19000000	Wooden Shield
+19100000	Loch Shield
 20000000	Hunter's Torch
-20090000	Wandering Hunter Torch
-20100000	Just a torch
-22000000	Cane Whip
-22010000	Cane Whip
-22020000	Cane Whip
-22090000	Wandering Stick Whip
-23000000	Sawtooth Curved Sword
-23010000	Sawtooth Curved Sword
-23020000	Sawtooth Curved Sword
-23090000	Wandering Saw Curved Sword
-24000000	Saw Whip
-24010000	Saw Whip
-24020000	Saw Whip
-24090000	Wandering Saw Whip
-25000000	Articulated
-25010000	Articulated
-25020000	Articulated
-25090000	Wandering Multi-jointed
-26000000	Moonlight Sword
-26010000	Moonlight Sword
-26020000	Moonlight Sword
-26090000	Wandering Moonlight Sword
-27000000	Double Blade
-27010000	Double Blade
-27020000	Double Blade
-27090000	Wandering Double Blade
-28000000	Gunhammer
-28010000	Gunhammer
-28020000	Gunhammer
-28090000	Wandering Gunhamma
-29000000	Cross Mace
-29010000	Cross Mace
-29020000	Cross Mace
-29090000	Wandering Cross Mace
-30000000	War Pick
-30010000	War Pick
-30020000	War Pick
-30090000	Wandering Warpick
-31000000	Circular saw chainsaw
-31010000	Circular saw chainsaw
-31020000	Circular saw chainsaw
-31090000	Wandering circular saw chainsaw
-32000000	Transformed Bow
-32010000	Transformed Bow
-32020000	Transformed Bow
-32090000	Wandering Transform Bow
-33000000	Gatling
-33090000	Wandering Gatling
-34000000	knuckle
-34090000	Wandering Knuckle
-35000000	Grenade Launcher
-35090000	Loitering Grenade Launcher
-36000000	Piercing gun
-36090000	Wandering Piercing Gun
-37000000	Beast (with Caryll Rune)
-38000000	Slug (without Karel rune)
-38010000	Slug (without Karel rune)
-38020000	Slug (without Karel rune)
-38090000	Wandering Slug (No Karelian Rune)
+20100000	Torch
+22000000	Threaded Cane
+22010000	Uncanny Threaded Cane
+22020000	Lost Threaded Cane
+23000000	Beasthunter Saif
+23010000	Uncanny Beasthunter Saif
+23020000	Lost Beasthunter Saif
+24000000	Beast Cutter
+24010000	Uncanny Beast Cutter
+24020000	Lost Beast Cutter
+25000000	Amygdalan Arm
+25010000	Uncanny Amygdalan Arm
+25020000	Lost Amygdalan Arm
+26000000	Holy Moonlight Sword
+26010000	Uncanny Holy Moonlight Sword
+26020000	Lost Holy Moonlight Sword
+27000000	Rakuyo
+27010000	Uncanny Rakuyo
+27020000	Lost Rakuyo
+28000000	Boom Hammer
+28010000	Uncanny Boom Hammer
+28020000	Lost Boom Hammer
+29000000	Bloodletter
+29010000	Uncanny Bloodletter
+29020000	Lost Bloodletter
+30000000	Church Pick
+30010000	Uncanny Church Pick
+30020000	Lost Church Pick
+31000000	Whirligig Saw
+31010000	Uncanny Whirligig Saw
+31020000	Lost Whirligig Saw
+32000000	Simon's Bowblade
+32010000	Uncanny Bowblade
+32020000	Lost Bowblade
+33000000	Gatling Gun
+34000000	Fist of Gratia
+35000000	Church Cannon
+36000000	Piercing Rifle
+38000000	Kos Parasite
+38010000	Uncanny Parasite
+38020000	Lost Parasite

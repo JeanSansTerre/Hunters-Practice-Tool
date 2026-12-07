@@ -1,210 +1,241 @@
-700	Gascoigne's Music Box
-701	Whore's Blood
-702	Captive Nun's Blood
-703	Female doctor's medicine
-704	Bloody Baby
-705	Queen's Blood
-706	Clock Tower Doctor's Blood
-900	bullet【 PG Direct specification】
-901	Temporary Bullet PG Direct specification】
-910	Bullet Recovery
-999	E3 Reset item for version
-1000	HP recovery【 PG Direct specification】
-1100	Poison/bleeding recovery potion
-1101	Madness/Beast Transformation Recovery Potion
-1110	Beastification Potion
-1120	Stone Hat
-1200	Flame Pot
-1201	Timed Explosion Bottle
+100	Hunter's Mark
+111	Silencing Blank
+120	Notebook
+130	Vileblood Register
+131	League Staff
+200	Beckoning Bell
+205	Small Resonant Bell
+225	Sinister Resonant Bell
+700	Tiny Music Box
+701	Blood of Arianna
+702	Blood of Adella
+703	Iosefka's Blood Vial
+704	Blood Dreg
+705	Queenly Blood
+706	Blood of Adeline
+900	Quicksilver Bullets
+901	Blood Bullets
+1000	Blood Vial
+1020	Quicksilver Bullets
+1100	Antidote
+1101	Sedative
+1110	Beast Blood Pellet
+1120	Blue Elixir
+1200	Molotov Cocktail
+1201	Delayed Molotov
 1210	Poison Knife
-1220	Oil bottle
-1230	Stone
+1220	Oil Urn
+1230	Pebble
 1240	Throwing Knife
-1250	Rear Flame Pot
-1251	Timed explosion bottle behind
-1260	Beast Seduction
-1270	HP Unrecoverable
-1300	Enchantment [Fire]
-1310	Enchantment [Magic]
-1320	Enchantment [Lightning]
-1330	Gun power up
-1400	Return
-1410	Signpost
-1411	telescope
-1412	lanthanum
-1500	SAN Value Recovery + 1
-1501	SAN Value Recovery + 2
-1600	BJ The rough diamond of "clockwise perversion"
-1601	BJ The rough diamond of "counterclockwise perversion"
-1602	BJ The raw stone of "Communion"
-1603	BJ The raw stone of "Odon's Fellowship"
-1604	BJ The "Lake" Gemstone
-1605	BJ Deep Sea Gemstones
-1606	BJ The raw material of the "Destroyer"
-1607	BJ The raw material of the "Reveler"
-1608	BJ The raw material of "the one who interacts"
-1609	BJ The raw material of the "successor"
-1610	BJ The Beast's Gemstone
-1611	BJ The Moon's Gemstone
-1612	BJThe raw stone of "eyes"
-1650	Radiation Magic Stone Ore Level 1
-1651	Radiation Magic Stone Ore Level 2
-1652	Radiation Magic Stone Ore Level 3
-1653	Radiation Magic Stone Ore Level 4
-1654	Radiation Magic Stone Ore Level 5
-1655	Radiation Magic Stone Ore Level 6
-1656	Radiation Magic Stone Ore Level 7
-1657	Triangular Magic Stone Ore Level 1
-1658	Triangular Magic Stone Ore Level 2
-1659	Triangular Magic Stone Ore Level 3
-1660	Triangular Magic Stone Ore Level 4
-1661	Triangular Magic Stone Ore Level 5
-1662	Triangular Magic Stone Ore Level 6
-1663	Triangular Magic Stone Ore Level 7
-1664	Defective Magic Stone Ore Level 1
-1665	Defective Magic Stone Ore Level 2
-1666	Defective Magic Stone Ore Level 3
-1667	Defective Magic Stone Ore Level 4
-1668	Defective Magic Stone Ore Level 5
-1669	Defective Magic Stone Ore Level 6
-1670	Defective Magic Stone Ore Level 7
-1671	Round Magic Stone Ore Level 1
-1672	Round Magic Stone Ore Level 2
-1673	Round Magic Stone Ore Level 3
-1674	Round Magic Stone Ore Level 4
-1675	Round Magic Stone Ore Level 5
-1676	Round Magic Stone Ore Level 6
-1677	Round Magic Stone Ore Level 7
-1678	Droplet-shaped Magic Stone Ore Level 1
-1679	Droplet-shaped Magic Stone Ore Level 2
-1680	Droplet-shaped Magic Stone Ore Level 3
-1681	Droplet-shaped Magic Stone Ore Level 4
-1682	Droplet-shaped Magic Stone Ore Level 5
-1683	Droplet-shaped Magic Stone Ore Level 6
-1684	Droplet-shaped Magic Stone Ore Level 7
-1700	Stagnation of blood
-2000	Tentacle Summoning
-2010	Space Summoning
-2020	Reflect Wall
-2030	Slippery
-2050	Area Recovery
-2060	acceleration
-2070	Cain's Impact
-2080	Guided missile
-2090	Friendly Fire
-2110	Messenger Mimicry
-2120	Cosmic Arrow
-2130	Ghost Bullet
-2140	Snake Summoning
-3000	Weapon Enhancement Material [Common]
-3010	Weapon upgrade material [Uncommon]
-3020	Weapon strengthening material [Rare]
-3030	Weapon strengthening material S rare】
-4000	Cathedral Quarter B Key
-4001	Gold pendants
-4003	Invitation to the Castle
-4006	Cathedral Quarter C Orphanage 1F Key
-4009	Evil Eye Bridge Key
-4010	Cathedral Quarter C Key to
-4011	Keys to the Old Town
-4012	Nightmare Classroom Key
-4013	Veranda key
-4014	Parishioner Ω Startup Items
-4015	Clock Tower: Dungeon Key
-4016	Observation Board Key
-4017	Altar elevator activation item
-4018	Normal Dungeon Door Key
-4019	Clock Tower Door Key
-4020	Clock Tower Hunter Room (Boss Room) Key
-4021	Clock Face Activation Item
-4102	Weapon Enhancement Unlocking Items
-4103	Magic stone removal unlock item
-4104	Body gem removable items
-4105	Quick Dungeon Unlocking Items
-4110	Shop Opening Workshop Shop A
-4111	Shop Opening Workshop Shop D
-4112	Shop Opening Workshop Shop B
-4113	Shop Opening Workshop Shop C
-4114	Shop Opening Church Shop A
-4115	Shop Opening Church Shop B
-4116	Shop Opening Church Shop C
-4117	Shop Opening Vampire
-4118	Shop Opening Workshop Shop E
-4119	Shop Opening Church Shop D
-4120	Shop Unlocked Old Hunter Badge
-4121	Shop Unlocked: Clock Tower Hunter Badge
-4300	Things related to dolls
-4301	Doll's Tears
-4304	Engagement Rings
-4305	Pink meat
-4306	Bright red brooch
-4308	Invitation to an Old Castle (Anonymous)
-4310	An item that allows you to warp back to your hometown by throwing the evil god.
-4311	[ DLC 】Cathedral Ward with Evil God Throw D Items that can warp to
-4312	[ DLC 】 NPCSummoning Items
-4313	[ DLC 】Federation Staff
-4320	3 The umbilical cord of the real thing A
-4321	3 The umbilical cord of the real thing B
-4322	3 The umbilical cord of the real thing A
-4323	3 The umbilical cord of the real thing B
-4330	The Final Holy Grail of the Deep Beyond
-4340	Brain fluid A
-4341	Brain fluid B
-4342	Brain fluid C
-4900	Messenger equipment (hat A )
-4901	Messenger equipment (hat B )
-4902	Messenger equipment (bandages)
-4903	Messenger equipment (white ribbon)
-4904	Messenger Gear (White Ribbon Covered in Guts)
-4905	Messenger Gear (Messenger's Solid Top (Not Frayed Top Hat))
-4906	Messenger equipment (Messenger Church Hat)
-4907	Messenger equipment (messenger's bloody bandages)
-4908	Messenger Equipment (Messenger Pot Festival)
-6100	Automatically generated chalice [Level 1 】Thumel
-6109	Fixed Grail [Level 1 】Thumel
-6200	Automatically generated chalice [Level 2】Thumel
-6209	Fixed Grail [Level 2 】Thumel
-6210	Automatically generated chalice [Level 2 】 Remote Grave
-6219	Fixed Grail [Level 2 】 Remote Grave
-6300	Automatically generated chalice [Level 3 】Thumel
-6302	Automatically generated chalice [Level 3 】Thumel _ Multi
-6309	Fixed Grail [Level 3 】Thumel
-6310	Automatically generated chalice [Level 3 】 Remote Grave
-6312	Automatically generated chalice [Level 3 】 Remote Grave _ Multi
-6319	Fixed Grail [Level 3 】 Remote Grave
-6401	Automatically generated chalice [Level 4 】Thumel _ curse
-6409	Fixed Grail [Level 4 】Thumel _ curse
-6420	Automatically generated chalice [Level 4 】 Laurent
-6429	Fixed Grail [Level 4 】 Laurent
-6500	Automatically generated chalice [Level 5 】Thumel
-6502	Automatically generated chalice [Level 5】Thumel _ Multi
-6509	Fixed Grail [Level 5 】Thumel
-6520	Automatically generated chalice [Level 5 】 Laurent
-6522	Automatically generated chalice [Level 5 】 Laurent _ Multi
-6529	Fixed Grail [Level 5 】 Laurent
-6530	Automatically generated chalice [Level 5 】Is
-6532	Automatically generated chalice [Level 5 】Is _ Multi
-6539	Fixed Grail [Level 5 】Is
-7000	Ritual Materials [Common A 】level 1
-7001	Ritual Materials [Common A 】level 2
-7002	Ritual Materials [Common A 】level 3
-7003	Ritual Materials [Common A 】level 4
-7004	Ritual Materials [Common A 】level 5
-7012	Ritual Materials [Common B 】level 3
-7013	Ritual Materials [Common B 】level 4
-7014	Ritual Materials [Common B】level 5
-7020	Ritual Materials [Common C 】level 1
-7021	Ritual Materials [Common C 】level 2
-7022	Ritual Materials [Common C 】level 3
-7023	Ritual Materials [Common C 】level 4
-7024	Ritual Materials [Common C 】level 5
-7050	Ritual Material Fragment
-7100	Ritual Materials [Uncommon A 】level 1
-7110	Ritual Materials [Uncommon B 】level 1
-7120	Ritual Materials [Uncommon C 】level 1
-7121	Ritual Materials [Uncommon C 】level 2
-7130	Ritual Materials [Uncommon D 】level 1
-7131	Ritual Materials [Uncommon D 】level 2
-7140	Ritual Materials [Uncommon E 】level 1
-7150	Ritual Materials [Uncommon F 】level 1
-7200	Ritual materials A5 rock】
+1250	Rope Molotov Cocktail
+1251	Delayed Rope Molotov
+1260	Pungent Blood Cocktail
+1270	Numbing Mist
+1300	Fire Paper
+1310	Empty Phantasm Shell
+1320	Bolt Paper
+1330	Bone Marrow Ash
+1400	Bold Hunter's Mark
+1410	Shining Coins
+1411	Monocular
+1412	Hand Lantern
+1500	Madman's Knowledge
+1501	Great One's Wisdom
+1510	Coldblood Dew (1)
+1511	Coldblood Dew (2)
+1512	Coldblood Dew (3)
+1513	Thick Coldblood (4)
+1514	Thick Coldblood (5)
+1515	Thick Coldblood (6)
+1516	Frenzied Coldblood (7)
+1517	Frenzied Coldblood (8)
+1518	Frenzied Coldblood (9)
+1519	Kin Coldblood (10)
+1590	Kin Coldblood (11)
+1591	Kin Coldblood (12)
+1592	Great One Coldblood
+1593	Old Great One Coldblood
+1594	Revered Great One Coldblood
+1600	Caryll Rune: "Clockwise Metamorphosis"
+1601	Caryll Rune: "Anti-Clockwise Metamorphosis"
+1602	Caryll Rune: "Communion"
+1603	Caryll Rune: "Oedon Liaison"
+1604	Caryll Rune: "Lake"
+1605	Caryll Rune: "Deep Sea"
+1606	Caryll Rune: "Destroyer"
+1607	Caryll Rune: "Reveler"
+1608	Caryll Rune: "Liaison"
+1609	Caryll Rune: "Heir"
+1610	Caryll Rune: "Beast"
+1611	Caryll Rune: "Moon"
+1612	Caryll Rune: "Eye"
+1650	Petrified Blood Gem (1)
+1651	Petrified Blood Gem (2)
+1652	Petrified Blood Gem (3)
+1653	Petrified Blood Gem (4)
+1654	Petrified Blood Gem (5)
+1655	Petrified Blood Gem (6)
+1656	Petrified Abyssal Blood Gem
+1657	Petrified Blood Gem (1)
+1658	Petrified Blood Gem (2)
+1659	Petrified Blood Gem (3)
+1660	Petrified Blood Gem (4)
+1661	Petrified Blood Gem (5)
+1662	Petrified Blood Gem (6)
+1663	Petrified Abyssal Blood Gem
+1664	Petrified Blood Gem (1)
+1665	Petrified Blood Gem (2)
+1666	Petrified Blood Gem (3)
+1667	Petrified Blood Gem (4)
+1668	Petrified Blood Gem (5)
+1669	Petrified Blood Gem (6)
+1670	Petrified Abyssal Blood Gem
+1671	Petrified Blood Gem (1)
+1672	Petrified Blood Gem (2)
+1673	Petrified Blood Gem (3)
+1674	Petrified Blood Gem (4)
+1675	Petrified Blood Gem (5)
+1676	Petrified Blood Gem (6)
+1677	Petrified Abyssal Blood Gem
+1678	Petrified Blood Gem (1)
+1679	Petrified Blood Gem (2)
+1680	Petrified Blood Gem (3)
+1681	Petrified Blood Gem (4)
+1682	Petrified Blood Gem (5)
+1683	Petrified Blood Gem (6)
+1684	Petrified Abyssal Blood Gem
+1700	Vermin
+2000	Augur of Ebrietas
+2010	A Call Beyond
+2020	Beast Roar
+2030	Lead Elixir
+2050	Choir Bell
+2060	Old Hunter Bone
+2070	Tiny Tonitrus
+2080	Executioner's Gloves
+2090	Shaman Bone Blade
+2110	Messenger's Gift
+2120	Blacksky Eye
+2130	Accursed Brew
+2140	Madaras Whistle
+3000	Blood Stone Shard
+3010	Twin Blood Stone Shards
+3020	Blood Stone Chunk
+3030	Blood Rock
+4000	Oedon Tomb Key
+4001	Gold Pendant
+4003	Cainhurst Summons
+4006	Orphanage Key
+4009	Iron Door Key
+4010	Upper Cathedral Key
+4011	Hunter Chief Emblem
+4012	Lecture Theatre Key
+4013	Lunarium Key
+4014	Laurence's Skull
+4015	Underground Cell Inner Chamber Key
+4017	Eye Pendant
+4018	Underground Cell Key
+4019	Balcony Key
+4020	Astral Clocktower Key
+4021	Celestial Dial
+4102	Workshop Haze Extractor
+4103	Blood Gem Workshop Tool
+4104	Rune Workshop Tool
+4105	Short Ritual Root Chalice
+4110	Saw Hunter Badge
+4111	Crow Hunter Badge
+4112	Powder Keg Hunter Badge
+4113	Old Hunter Badge
+4114	Sword Hunter Badge
+4115	Radiant Sword Hunter Badge
+4116	Wheel Hunter Badge
+4117	Cainhurst Badge
+4118	Spark Hunter Badge
+4119	Cosmic Eye Watcher Badge
+4120	Firing Hammer Badge
+4300	Small Hair Ornament
+4301	Tear Stone
+4304	Ring of Betrothal
+4305	Queenly Flesh
+4306	Red Jeweled Brooch
+4308	Unopened Summons
+4310	Tonsil Stone
+4311	Eye of a Blood-drunk Hunter
+4312	Old Hunter Bell
+4320	One Third of Umbilical Cord
+4321	One Third of Umbilical Cord
+4322	One Third of Umbilical Cord
+4323	One Third of Umbilical Cord
+4330	Yharnam Stone
+4340	Brain Fluid
+4341	Brain Fluid
+4342	Brain Fluid
+4900	Yharnam Messenger Hat
+4901	Worn Messenger Top Hat
+4902	Messenger Head Bandage
+4903	White Messenger Ribbon
+4904	Red Messenger Ribbon
+4905	Messenger Top Hat
+4906	Black Messenger Hat
+4907	Bloody Messenger Head Bandage
+4908	Messenger Urn Festival
+6100	Pthumeru Root Chalice
+6109	Pthumeru Chalice
+6200	Central Pthumeru Root Chalice
+6209	Central Pthumeru Chalice
+6210	Hintertomb Root Chalice
+6219	Hintertomb Chalice
+6300	Lower Pthumeru Root Chalice
+6302	Sinister Lower Pthumeru Root Chalice
+6309	Lower Pthumeru Chalice
+6310	Lower Hintertomb Root Chalice
+6312	Sinister Hintertomb Root Chalice
+6319	Lower Hintertomb Chalice
+6401	Cursed and Defiled Root Chalice
+6409	Defiled Chalice
+6420	Ailing Loran Root Chalice
+6429	Ailing Loran Chalice
+6500	Pthumeru Ihyll Root Chalice
+6502	Sinister Pthumeru Ihyll Root Chalice
+6509	Great Pthumeru Ihyll Chalice
+6520	Lower Ailing Loran Root Chalice
+6522	Sinister Lower Loran Root Chalice
+6529	Lower Loran Chalice
+6530	Isz Root Chalice
+6532	Sinister Isz Root Chalice
+6539	Great Isz Chalice
+7000	Ritual Blood (1)
+7001	Ritual Blood (2)
+7002	Ritual Blood (3)
+7003	Ritual Blood (4)
+7004	Ritual Blood (5)
+7005	Ritual Vestige (6)
+7006	Perfect Ritual Vestige
+7010	Coldblood Flowerbud (1)
+7011	Coldblood Flowerbud (2)
+7012	Coldblood Flowerbud
+7013	Coldblood Flower Bulb
+7014	Blooming Coldblood Flower
+7015	Coldblood Flower Bulb (6)
+7016	Blooming Coldblood Flower
+7020	Tomb Mold (1)
+7021	Tomb Mold (2)
+7022	Tomb Mold (3)
+7023	Tomb Mold (4)
+7024	Tomb Mold (5)
+7025	Tomb Mold Spore (6)
+7026	Soaring Tomb Mold
+7050	Arcane Haze
+7100	Pearl Slug
+7101	Hidden Incoagulable Blood
+7102	Cursed Incoagulable Blood
+7110	Red Jelly
+7111	Vermiculum (not needed)
+7112	Radiant Eelworm (not needed)
+7120	Sage's Wrist
+7121	Sage's Hair
+7130	Inflicted Organ
+7131	Yellow Backbone
+7140	Bastard of Loran
+7150	Bloodshot Eyeball
+7200	Living String
