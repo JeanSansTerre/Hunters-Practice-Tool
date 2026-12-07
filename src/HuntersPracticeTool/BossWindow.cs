@@ -175,6 +175,12 @@ public sealed class BossWindow : Window
         [(451000, 3400)] = "Head",
         [(451000, 3401)] = "Left limbs",
         [(451000, 3402)] = "Right limbs",
+        // Laurence, the First Vicar (phase 1)
+        [(450000, 3450)] = "Head",
+        [(450000, 3451)] = "Right arm",
+        [(450000, 3452)] = "Left arm",
+        [(450000, 3453)] = "Right leg",
+        [(450000, 3454)] = "Left leg",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
