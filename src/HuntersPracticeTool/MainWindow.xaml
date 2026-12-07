@@ -304,7 +304,13 @@
                 <DockPanel Margin="4,8">
                     <StackPanel DockPanel.Dock="Top">
                         <StackPanel Orientation="Horizontal">
-                            <ComboBox ItemsSource="{Binding ItemCategories}" SelectedItem="{Binding ItemCategory}" Width="130" Margin="0,0,8,0"/>
+                            <ListBox ItemsSource="{Binding ItemCategories}" SelectedItem="{Binding ItemCategory}" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
                                      Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
                                      ToolTip="Type part of a name, or an item id"/>
