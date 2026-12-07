@@ -267,7 +267,7 @@ public sealed partial class MainViewModel
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
         _bossWindow?.Update(bosses);
-        TickTargetWindow();
+        TickTargetWindow(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
               + "\n" + _game.PartsDiagnostics(bosses)
@@ -349,7 +349,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private void TickTargetWindow()
+    private void TickTargetWindow(IReadOnlyList<BossInfo> bosses)
     {
         var target = _game.ReadLockOnTarget();
         if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
@@ -357,6 +357,8 @@ public sealed partial class MainViewModel
         TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
+        // A boss with its bar up is already in the boss window: no second window for it.
+        if (target is not null && target.Handle != 0 && bosses.Any(b => b.Handle == target.Handle)) target = null;
         if (target is not null)
         {
             _targetSeen = DateTime.UtcNow;
