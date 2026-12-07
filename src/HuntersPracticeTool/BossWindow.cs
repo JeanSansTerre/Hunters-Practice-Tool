@@ -222,7 +222,7 @@ public sealed class BossWindow : Window
                     });
                     row.Children.Add(new TextBlock
                     {
-                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId}; {p.Hp}/{p.MaxHp})",
+                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId})",
                         Foreground = Brushes.White,
                         FontSize = 11,
                         HorizontalAlignment = HorizontalAlignment.Center,

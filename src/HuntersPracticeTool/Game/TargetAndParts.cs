@@ -5,13 +5,9 @@ namespace HuntersPracticeTool.Game;
 /// what tells one limb from another, since the event id can move between limbs.</summary>
 public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "", int BaseMax = 0, bool Done = false)
 {
-    /// <summary>Set by the reader: this part's max HP is far above the normal one seen for it (after a break the
-    /// game puts a huge HP on the limb until it heals; Romain saw this on Amelia).</summary>
-    public bool Huge { get; init; }
-
-    /// <summary>At 0 HP, flagged finished by the game (+0x116, set 2 updates after HP hits 0, image 0x130F24F),
-    /// or carrying the huge post-break HP.</summary>
-    public bool Broken => Hp <= 0 || Done || Huge;
+    /// <summary>Broken: the game then sets HP and max to ~21,470,000 until she heals it (Romain on Amelia:
+    /// 322/322 -> 21469998/21469998 -> healed 322/322; a finished limb reads 21469443/-2).</summary>
+    public bool Broken => Hp <= 0 || MaxHp <= 0 || MaxHp >= 1_000_000 || Hp >= 1_000_000 || Done;
 }
 
 /// <summary>
@@ -57,10 +53,7 @@ public sealed partial class GameConnection
             }
             var id = BitConverter.ToInt32(head, 0xC);
             var baseMax = BitConverter.ToInt32(head, 0);
-            // The smallest max HP seen for this part id is its normal one.
-            if (max > 0 && (!_normalMax.TryGetValue(id, out var normal) || max < normal)) _normalMax[id] = normal = max;
-            var huge = max > 0 && hp > 2 * _normalMax[id] || max > 2 * _normalMax.GetValueOrDefault(id, max);
-            list.Add((new PartInfo(id, hp, max, string.Join("+", groups), baseMax, head[0x116] != 0) { Huge = huge },
+            list.Add((new PartInfo(id, hp, max, string.Join("+", groups), baseMax, head[0x116] != 0),
                 BitConverter.ToInt32(head, 0x10)));
         }
         return list;
@@ -90,8 +83,6 @@ public sealed partial class GameConnection
         }
         return list.ToArray();
     }
-
-    private readonly Dictionary<int, int> _normalMax = new();
 
     private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();
 
