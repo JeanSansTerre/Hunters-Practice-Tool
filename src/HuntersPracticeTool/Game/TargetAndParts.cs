@@ -69,7 +69,21 @@ public sealed partial class GameConnection
         Memory!.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle);
         // The owner is the character's map entity id (Ludwig: 0x33E460 = 3400800 in phase 1, 3400850 in phase 2).
         var entity = EntityOfHandle(chrHandle);
-        return Dedupe(all.Where(x => x.Owner == chrHandle || (entity > 0 && x.Owner == entity)).Select(x => x.Part));
+        var exact = all.Where(x => x.Owner == chrHandle || (entity > 0 && x.Owner == entity)).ToList();
+        // A boss's later phase can carry its parts on a second map entity of the same group (Ludwig: phase 1 parts
+        // on 3400800, phase 2 parts on 3400850, while the bar stays on 3400800). When the bar shows a phase name
+        // (NpcName id not ending in 0, e.g. 451005), use the newest entity of the group that has parts.
+        var nameId = NpcNameId(chr);
+        if (entity > 0 && nameId > 0 && nameId % 10 != 0)
+        {
+            var group = all.Where(x => x.Owner / 100 == entity / 100 && x.Owner != entity).ToList();
+            if (group.Count > 0)
+            {
+                var newest = group.Max(x => x.Owner);
+                if (newest > entity) exact = group.Where(x => x.Owner == newest).ToList();
+            }
+        }
+        return Dedupe(exact.Select(x => x.Part));
     }
 
     /// <summary>When a boss heals a limb the game adds that part again (same id) and the broken one can linger:
