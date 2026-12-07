@@ -322,13 +322,15 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Laurence keeps the same bar in his crawling phase 2, and the game re-adds all five limbs (the phase 1 ones are
-    /// left "finished", max HP below 0). He has no legs then, so their bars go (Romain). Phase 2 = a finished limb exists.
+    /// left broken or finished). He has no legs then, so their bars go (Romain). Phase 2 = a limb id is there twice.
     /// </summary>
     private List<BossInfo> HideLaurenceLegs(List<BossInfo> bosses)
     {
         const int Laurence = 450000;
         if (!bosses.Any(b => b.NameId == Laurence && b.Parts.Any(p => p.EventId is 3453 or 3454))) return bosses;
-        var phase2 = _game.ReadAllParts().Any(x => x.Part.EventId is >= 3450 and <= 3454 && x.Part.MaxHp < 0);
+        // Phase 2 adds a second part for each limb id (the phase 1 one stays, broken or finished).
+        var phase2 = _game.ReadAllParts().Where(x => x.Part.EventId is >= 3450 and <= 3454)
+            .GroupBy(x => x.Part.EventId).Any(g => g.Count() > 1);
         if (!phase2) return bosses;
         return bosses.Select(b => b.NameId == Laurence
             ? b with { Parts = b.Parts.Where(p => p.EventId is not (3453 or 3454)).ToArray() } : b).ToList();
