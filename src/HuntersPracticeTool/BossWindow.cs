@@ -123,7 +123,12 @@ public sealed class BossWindow : Window
     /// game by Romain).</summary>
     private static readonly Dictionary<(int NameId, int EventId), string> PartNames = new()
     {
-        [(502000, 2401)] = "Right arm", // Vicar Amelia
+        // Vicar Amelia
+        [(502000, 2400)] = "Head",
+        [(502000, 2401)] = "Right arm",
+        [(502000, 2402)] = "Left arm",
+        [(502000, 2403)] = "Right leg",
+        [(502000, 2404)] = "Left leg",
     };
 
     private static string PartName(int nameId, int eventId, int n) =>
