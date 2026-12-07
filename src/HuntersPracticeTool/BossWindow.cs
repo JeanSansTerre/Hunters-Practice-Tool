@@ -209,12 +209,12 @@ public sealed class BossWindow : Window
                 foreach (var p in b.Parts.OrderBy(x => x.EventId))
                 {
                     n++;
-                    var pf = p.MaxHp > 0 ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
+                    var pf = p.Broken ? 1 : p.MaxHp > 0 ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
                     var row = new Grid { Height = 14, Margin = new Thickness(0, 3, 0, 0) };
                     row.Children.Add(new Border { Background = Res("Panel"), BorderBrush = Res("Line"), BorderThickness = new Thickness(1) });
                     row.Children.Add(new Border
                     {
-                        Background = p.Hp <= 0 ? Res("Muted") : Res("Accent"),
+                        Background = p.Broken ? Res("Muted") : Res("Accent"),
                         Opacity = 0.7,
                         HorizontalAlignment = HorizontalAlignment.Left,
                         Width = 314 * pf,
@@ -222,7 +222,7 @@ public sealed class BossWindow : Window
                     });
                     row.Children.Add(new TextBlock
                     {
-                        Text = (p.Hp <= 0 ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId}" + (p.Group.Length > 0 ? $", group {p.Group})" : ")"),
+                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId}" + (p.Group.Length > 0 ? $", group {p.Group})" : ")"),
                         Foreground = Brushes.White,
                         FontSize = 11,
                         HorizontalAlignment = HorizontalAlignment.Center,

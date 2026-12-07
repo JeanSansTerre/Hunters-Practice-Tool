@@ -3,7 +3,12 @@ namespace HuntersPracticeTool.Game;
 /// <summary>One breakable part of a character (a limb, the head...), with its own HP.</summary>
 /// <summary>Group = the body-part indexes the part covers (its "Parts[n] index" entries in the game's debug view):
 /// what tells one limb from another, since the event id can move between limbs.</summary>
-public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "");
+public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "")
+{
+    /// <summary>At 0 HP, or once broken: the game then gives the part a huge HP above its max (Romain saw this on
+    /// Amelia) so it can't break again until healed.</summary>
+    public bool Broken => Hp <= 0 || Hp > MaxHp;
+}
 
 /// <summary>
 /// Breakable parts and the locked-on enemy.
@@ -71,7 +76,7 @@ public sealed partial class GameConnection
         {
             var i = list.FindIndex(x => x.EventId == p.EventId);
             if (i < 0) list.Add(p);
-            else if (list[i].Hp <= 0 && p.Hp > 0) list[i] = p;
+            else if (list[i].Broken && !p.Broken) list[i] = p;
         }
         return list.ToArray();
     }
