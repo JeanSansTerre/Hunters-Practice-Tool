@@ -181,7 +181,7 @@
                         </GroupBox>
                         <GroupBox Header="Boss on screen">
                             <StackPanel>
-                                <TextBlock Text="{Binding BossSummary}" TextWrapping="Wrap"/>
+                                <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Buttons change:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ListBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}"
