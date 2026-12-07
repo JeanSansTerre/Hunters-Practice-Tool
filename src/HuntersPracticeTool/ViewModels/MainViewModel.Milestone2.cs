@@ -43,7 +43,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Boss HP back after every hit", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "Toggle: No roll / dash / backstep", () => NoEvade = !NoEvade));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Toggle: Jump on L3", () => L3Jump = !L3Jump));
@@ -141,7 +141,7 @@ public sealed partial class MainViewModel
             _bossesRefillHp = value;
             _hpHold.Clear();
             if (!value && !_bossesCantDie) _game.SetBossesCantDie(false);
-            LastAction = "Boss HP back after every hit: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses take no damage: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }

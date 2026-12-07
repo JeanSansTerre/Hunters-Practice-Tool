@@ -59,8 +59,10 @@ public sealed partial class GameConnection
     public (int Lit, int Already, int Missing) UnlockAllLamps()
     {
         int lit = 0, already = 0, missing = 0;
-        foreach (var (_, flagBase) in WarpTable.LampFlags)
+        foreach (var (lamp, flagBase) in WarpTable.LampFlags)
         {
+            // Vileblood Queen's Chamber: its area only loads after Logarius's crown event; lit early, it warps into the void.
+            if (lamp == 2501951) continue;
             var id = (uint)(flagBase + 10);
             var cur = ReadEventFlag(id);
             if (cur is null) { missing++; continue; }
