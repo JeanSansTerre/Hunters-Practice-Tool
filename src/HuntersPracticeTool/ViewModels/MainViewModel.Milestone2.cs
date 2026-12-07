@@ -33,6 +33,7 @@ public sealed partial class MainViewModel
         public int Tries;
         public DateTime? LastAsk;
         public int Asks;
+        public int GameWarps;
     }
 
     // ---------- Setup ----------
@@ -700,12 +701,14 @@ public sealed partial class MainViewModel
         {
             p.LastAsk = now;
             p.Asks++;
-            if (!_items.RequestWarp(block.Value, p.X, p.Y, p.Z, p.Yaw)) _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
+            if (_items.RequestWarp(block.Value, p.X, p.Y, p.Z, p.Yaw)) p.GameWarps++;
+            else _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
         }
         if (now - p.ArrivedAt > TimeSpan.FromSeconds(15))
         {
             _pending = null;
-            LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick ({p.Asks} tries).";
+            LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick ({p.Asks} tries, {p.GameWarps} game warps, "
+                + $"block {block.Value:X8}, at {pos?.X:F1} {pos?.Y:F1} {pos?.Z:F1}, wanted {p.X:F1} {p.Y:F1} {p.Z:F1}; helper: {_items.Status})";
         }
     }
 
