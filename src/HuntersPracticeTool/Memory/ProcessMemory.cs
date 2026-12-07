@@ -79,6 +79,10 @@ public sealed unsafe class ProcessMemory : IDisposable
         return 0;
     }
 
+    /// <summary>Allocates executable memory anywhere in the game. Returns 0 on failure.</summary>
+    public ulong AllocExecutable(int size) =>
+        VirtualAllocEx(_handle, 0, (nuint)size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+
     public void FlushCode(ulong address, int size) => FlushInstructionCache(_handle, address, (nuint)size);
 
     public bool TryRead<T>(ulong address, out T value) where T : unmanaged

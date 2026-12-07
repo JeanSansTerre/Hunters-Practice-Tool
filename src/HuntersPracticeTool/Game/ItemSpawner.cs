@@ -28,6 +28,10 @@ public sealed class ItemSpawner
     // const vec4* rot), WorldRes = [image+0x553B148]. Moves the player inside a map the way the game's own warps do.
     private const ulong PreparePlayerWarpFn = 0x154B110;
     private const ulong WorldResPtr = 0x553B148;
+    // LanternEngine reserves the address space around the game, so memory within 2 GB of its code may not be free
+    // (Romain: "couldn't get memory near the game's code"). Then the call goes through a 14-byte jump placed in the
+    // zero padding after the end of the game's code segment (code ends at image 0x50D96DC, its page at 0x50DA000).
+    private const ulong Trampoline = 0x50D9F00;
 
     // push rdi; call [orig]; pop rdi; inc [frames];
     // if [flag]: add item (SysV args, 7th on the stack); flag = 0;
@@ -81,12 +85,32 @@ public sealed class ItemSpawner
         if (target == pacer || legacy)
         {
             var cave = m.AllocExecutableNear(site, CaveSize);
-            if (cave == 0) { Status = "Couldn't get memory near the game's code."; return false; }
+            var jump = 0UL;
+            if (cave == 0)
+            {
+                cave = m.AllocExecutable(CaveSize);
+                if (cave == 0) { Status = "Couldn't get memory in the game for the helper."; return false; }
+                jump = _game.Abs(Trampoline);
+                var pad = new byte[14];
+                if (!m.Read(jump, pad)) { Status = "The game's code padding can't be read (other version or port?)."; return false; }
+                if (pad.Any(b => b != 0) && !IsOurJump(pad)) { Status = "The game's code padding isn't empty (other version or port?)."; return false; }
+            }
             if (!m.Write(cave, Stub) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
                 || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn)))
             { Status = "Couldn't write the helper."; return false; }
             m.FlushCode(cave, Stub.Length);
-            var rel = (long)cave - (long)(site + 5);
+            var dest = cave;
+            if (jump != 0)
+            {
+                // jmp [rip+0]; dq cave
+                var code = new byte[14];
+                code[0] = 0xFF; code[1] = 0x25;
+                BitConverter.TryWriteBytes(code.AsSpan(6), cave);
+                if (!m.Write(jump, code)) { Status = "Couldn't write the jump to the helper."; return false; }
+                m.FlushCode(jump, code.Length);
+                dest = jump;
+            }
+            var rel = (long)dest - (long)(site + 5);
             if (rel is < int.MinValue or > int.MaxValue) { Status = "Helper memory too far from the game's code."; return false; }
             if (!m.TryWrite(site + 1, (int)rel)) { Status = "Couldn't redirect the frame call."; return false; }
             m.FlushCode(site, 5);
@@ -95,12 +119,19 @@ public sealed class ItemSpawner
         else
         {
             // Already redirected (the tool was restarted): reuse the helper if it's ours.
+            if (readable && IsOurJump(current))
+            {
+                target = BitConverter.ToUInt64(current, 6);
+                readable = m.Read(target, current);
+            }
             if (!readable || !current.AsSpan().SequenceEqual(Stub)) { Status = "Another program changed this part of the game's code; items are off."; return false; }
             _cave = target;
         }
         Status = "Ready.";
         return true;
     }
+
+    private static bool IsOurJump(byte[] b) => b.Length >= 14 && b[0] == 0xFF && b[1] == 0x25 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0;
 
     /// <summary>Puts the frame call back (the helper memory stays, unused).</summary>
     public void Uninstall()
