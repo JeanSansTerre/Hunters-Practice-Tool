@@ -129,6 +129,10 @@ public sealed class BossWindow : Window
         [(502000, 2402)] = "Left arm",
         [(502000, 2403)] = "Right leg",
         [(502000, 2404)] = "Left leg",
+        // Rom, the Vacuous Spider
+        [(510000, 3200)] = "Head",
+        [(510000, 3201)] = "Right side",
+        [(510000, 3202)] = "Left side",
     };
 
     private static string PartName(int nameId, int eventId, int n) =>
