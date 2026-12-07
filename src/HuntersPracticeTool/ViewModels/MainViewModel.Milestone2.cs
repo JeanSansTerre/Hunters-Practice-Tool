@@ -680,17 +680,23 @@ public sealed partial class MainViewModel
             _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
             return;
         }
+        // Load over. The game may still put the character back at the lamp for a moment (Amelia's fog gate is far
+        // from the Cathedral Ward lamp, and the lamp showed first): move again on every tick, with no wait, until
+        // the character has stayed at the spot for a few ticks.
         p.ArrivedAt ??= now;
-        if (now - p.ArrivedAt < TimeSpan.FromMilliseconds(300 + 700 * p.Tries)) return;
-
         var pos = _game.ReadPosition();
         var close = pos is { } q && MathF.Abs(q.X - p.X) < 2 && MathF.Abs(q.Z - p.Z) < 2 && MathF.Abs(q.Y - p.Y) < 4;
-        if (!close) _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
-        p.Tries++;
-        if (close || p.Tries >= 5)
+        if (!close) { _game.Teleport(p.X, p.Y, p.Z, p.Yaw); p.Tries = 0; }
+        else p.Tries++;
+        if (p.Tries >= 5)
         {
             _pending = null;
-            LastAction = close ? $"At {p.Name}." : $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
+            LastAction = $"At {p.Name}.";
+        }
+        else if (now - p.ArrivedAt > TimeSpan.FromSeconds(5))
+        {
+            _pending = null;
+            LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
         }
     }
 
