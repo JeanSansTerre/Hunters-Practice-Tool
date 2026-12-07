@@ -47,23 +47,23 @@ public static class WarpTable
         return Areas.SelectMany(a => a.Lamps).FirstOrDefault(l => l.Lamp / 100000 == area && l.Lamp / 10000 % 10 == b);
     }
 
-    // Lamp entities per map from droogie/bbhost src/engine/world_chr.cpp (GPL-3.0); names in the in-game order
-    // (assumed to follow the entity numbers within a map: to be confirmed in game).
+    // Lamp entities per map from droogie/bbhost src/engine/world_chr.cpp (GPL-3.0); names checked against the
+    // Hunter's Dream headstones by Romain (2026-12-07).
     public static readonly WarpArea[] Areas =
     [
         new("Hunter's Dream", [new("Hunter's Dream", 2101950)]),
         new("Central Yharnam", [new("1st Floor Sickroom", 2411950), new("Central Yharnam", 2411951), new("Great Bridge", 2411952), new("Tomb of Oedon", 2411953)]),
         new("Cathedral Ward", [new("Cathedral Ward", 2401950), new("Grand Cathedral", 2401951)]),
-        new("Upper Cathedral Ward", [new("Upper Cathedral Ward", 2421950), new("Lumenflower Gardens", 2421951), new("Altar of Despair", 2421952)]),
+        new("Upper Cathedral Ward", [new("Upper Cathedral Ward", 2421950), new("Altar of Despair", 2421951), new("Lumenflower Gardens", 2421952)]),
         new("Old Yharnam", [new("Old Yharnam", 2301950), new("Church of the Good Chalice", 2301951), new("Graveyard of the Darkbeast", 2301952)]),
         new("Hemwick Charnel Lane", [new("Hemwick Charnel Lane", 2201950), new("Witch's Abode", 2201951)]),
         new("Forbidden Woods", [new("Forbidden Woods", 2701950), new("Forbidden Grave", 2701951)]),
-        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Moonside Lake", 3201951), new("Lecture Building", 3201952), new("Lecture Building 2nd Floor", 3201953)]),
-        new("Yahar'gul, Unseen Village", [new("Yahar'gul, Unseen Village", 2801950), new("Yahar'gul Chapel", 2801951), new("Advent Plaza", 2801952), new("Hypogean Gaol", 2801953)]),
-        new("Forsaken Castle Cainhurst", [new("Forsaken Castle Cainhurst", 2501950), new("Logarius' Seat", 2501951), new("Vileblood Queen's Chamber", 2501952)]),
+        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Lecture Building", 3201951), new("Moonside Lake", 3201952), new("Lecture Building 2nd Floor", 3201953)]),
+        new("Yahar'gul, Unseen Village", [new("Yahar'gul, Unseen Village", 2801950), new("Advent Plaza", 2801951), new("Hypogean Gaol", 2801952), new("Yahar'gul Chapel", 2801953)]),
+        new("Forsaken Castle Cainhurst", [new("Forsaken Castle Cainhurst", 2501950), new("Vileblood Queen's Chamber", 2501951), new("Logarius' Seat", 2501952)]),
         new("Abandoned Old Workshop", [new("Abandoned Old Workshop", 2111950)]),
         new("Nightmare Frontier", [new("Nightmare Frontier", 3301950), new("Amygdala's Chamber", 3301951)]),
-        new("Nightmare of Mensis", [new("Nightmare of Mensis", 2601950), new("Mergo's Loft: Base", 2601951), new("Mergo's Loft: Middle", 2601952), new("Wet Nurse's Lunarium", 2601953)]),
+        new("Nightmare of Mensis", [new("Nightmare of Mensis", 2601950), new("Wet Nurse's Lunarium", 2601951), new("Mergo's Loft: Middle", 2601952), new("Mergo's Loft: Base", 2601953)]),
         new("Hunter's Nightmare (DLC)", [new("Hunter's Nightmare", 3401950), new("Nightmare Church", 3401951), new("Underground Corpse Pile", 3401952), new("Nightmare Grand Cathedral", 3401953)]),
         new("Research Hall (DLC)", [new("Research Hall", 3501950), new("Lumenwood Garden", 3501951), new("Astral Clocktower", 3501952)]),
         new("Fishing Hamlet (DLC)", [new("Fishing Hamlet", 3601950), new("Lighthouse Hut", 3601951), new("Coast", 3601952)]),
