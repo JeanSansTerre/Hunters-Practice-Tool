@@ -26,9 +26,9 @@ public sealed class BossWindow : Window
 
     public bool ShowDetails { get; set; } = true;
 
-    public BossWindow()
+    public BossWindow(string title = "Boss HP", string empty = "No boss bar")
     {
-        Title = "Boss HP";
+        Title = title;
         WindowStyle = WindowStyle.None;
         // The height always fits the content; only the width is dragged (corner grip), which sets the text size.
         ResizeMode = ResizeMode.NoResize;
@@ -42,10 +42,10 @@ public sealed class BossWindow : Window
         Width = 360;
         WindowStartupLocation = WindowStartupLocation.Manual;
 
-        _empty = new TextBlock { Text = "No boss bar", Foreground = Res("Muted"), FontSize = 13 };
+        _empty = new TextBlock { Text = empty, Foreground = Res("Muted"), FontSize = 13 };
         var header = new TextBlock
         {
-            Text = "Boss HP  (drag to move, corner to resize)",
+            Text = title + "  (drag to move, corner to resize)",
             Foreground = Res("Accent"),
             FontSize = 11,
             Margin = new Thickness(0, 0, 0, 4),
@@ -125,7 +125,7 @@ public sealed class BossWindow : Window
     {
         // Rebuild only when something shown changed.
         var key = string.Join("|", bosses.Select(b =>
-            $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}"))
+            $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}:{string.Join(",", b.Parts.Select(p => p.Hp + "/" + p.MaxHp))}"))
             + ShowDetails;
         if (key == _lastKey) return;
         _lastKey = key;
@@ -185,6 +185,35 @@ public sealed class BossWindow : Window
                     });
                 }
                 panel.Children.Add(grid);
+            }
+            // Breakable parts (limbs, head...): each has its own HP; it breaks when that reaches 0.
+            if (b.Parts.Length > 0)
+            {
+                var n = 0;
+                foreach (var p in b.Parts)
+                {
+                    n++;
+                    var pf = p.MaxHp > 0 ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
+                    var row = new Grid { Height = 14, Margin = new Thickness(0, 3, 0, 0) };
+                    row.Children.Add(new Border { Background = Res("Panel"), BorderBrush = Res("Line"), BorderThickness = new Thickness(1) });
+                    row.Children.Add(new Border
+                    {
+                        Background = p.Hp <= 0 ? Res("Muted") : Res("Accent"),
+                        Opacity = 0.7,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Width = 314 * pf,
+                        Margin = new Thickness(1),
+                    });
+                    row.Children.Add(new TextBlock
+                    {
+                        Text = (p.Hp <= 0 ? $"Part {n}: broken" : $"Part {n}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId})",
+                        Foreground = Brushes.White,
+                        FontSize = 11,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    });
+                    panel.Children.Add(row);
+                }
             }
             _list.Children.Add(panel);
         }

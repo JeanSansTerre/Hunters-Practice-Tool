@@ -28,7 +28,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     {
         "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" => "Player",
         _ when Id.StartsWith("Toggle.Player") => "Player",
-        _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") => "Enemies and bosses",
+        _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" => "Enemies and bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
         _ => "Game",
     };

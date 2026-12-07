@@ -207,6 +207,9 @@
                                 <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>
                                 <CheckBox Content="Boss HP window: only during boss fights" IsChecked="{Binding BossWindowOnlyInFights}" Margin="20,0,0,0"/>
                                 <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
+                                <CheckBox Content="Show the target window (the enemy you're locked on to) (?)" IsChecked="{Binding ShowTargetWindow}" Margin="0,6,0,0"
+                                          ToolTip="Opens while you're locked on: HP, poise, status buildups and breakable parts of that enemy."/>
+                                <TextBlock Text="{Binding TargetSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
                                 <DockPanel Margin="0,4,0,0">
                                     <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"

@@ -45,6 +45,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "Toggle: No roll / dash / backstep", () => NoEvade = !NoEvade));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Toggle: Jump on L3", () => L3Jump = !L3Jump));
         HotkeyActions.Add(new HotkeyActionViewModel("SavePosition", "Save position", SavePosition));
@@ -208,6 +209,7 @@ public sealed partial class MainViewModel
         {
             Settings.BossWindowOpacity = Math.Clamp(value, 0.1, 1);
             if (_bossWindow is not null) _bossWindow.BackgroundOpacity = Settings.BossWindowOpacity;
+            if (_targetWindow is not null) _targetWindow.BackgroundOpacity = Settings.BossWindowOpacity;
             OnPropertyChanged();
         }
     }
@@ -232,6 +234,7 @@ public sealed partial class MainViewModel
             Settings.BossWindowDetails = value;
             Settings.Save();
             if (_bossWindow is not null) _bossWindow.ShowDetails = value;
+            if (_targetWindow is not null) _targetWindow.ShowDetails = value;
             OnPropertyChanged();
         }
     }
@@ -263,6 +266,7 @@ public sealed partial class MainViewModel
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
         _bossWindow?.Update(bosses);
+        TickTargetWindow();
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"))
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
@@ -282,6 +286,8 @@ public sealed partial class MainViewModel
         _pending = null;
         _bossWindow?.Update([]);
         if (Settings.BossWindowOnlyInFights) CloseBossWindow();
+        CloseTargetWindow();
+        TargetSummary = "Not locked on";
         BossSummary = "No boss bar";
         EchoesText = "-";
         if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
@@ -290,6 +296,7 @@ public sealed partial class MainViewModel
 
     private void DisposeMilestone2()
     {
+        CloseTargetWindow();
         if (_bossWindow is not null)
         {
             RememberBossWindow();
@@ -297,6 +304,67 @@ public sealed partial class MainViewModel
             _bossWindow = null;
         }
         if (_bossesCantDie || _bossesRefillHp) _game.SetBossesCantDie(false);
+    }
+
+    // ---------- Target window (the enemy you're locked on to) ----------
+
+    private BossWindow? _targetWindow;
+    private DateTime _targetSeen;
+    private string _targetSummary = "Not locked on";
+    public string TargetSummary { get => _targetSummary; private set => Set(ref _targetSummary, value); }
+
+    public bool ShowTargetWindow
+    {
+        get => Settings.ShowTargetWindow;
+        set
+        {
+            Settings.ShowTargetWindow = value;
+            Settings.Save();
+            if (!value) CloseTargetWindow();
+            OnPropertyChanged();
+        }
+    }
+
+    private void TickTargetWindow()
+    {
+        var target = _game.ReadLockOnTarget();
+        TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
+            : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
+        if (!Settings.ShowTargetWindow) return;
+        if (target is not null)
+        {
+            _targetSeen = DateTime.UtcNow;
+            if (_targetWindow is null) OpenTargetWindow();
+            _targetWindow!.Update([target]);
+        }
+        // Lock-on can drop for a frame (target switch): close only after a short while.
+        else if (_targetWindow is not null && (DateTime.UtcNow - _targetSeen).TotalMilliseconds > 1500) CloseTargetWindow();
+    }
+
+    private void OpenTargetWindow()
+    {
+        if (_targetWindow is not null) return;
+        _targetWindow = new BossWindow("Target", "Not locked on") { ShowDetails = Settings.BossWindowDetails, BackgroundOpacity = Settings.BossWindowOpacity };
+        var area = SystemParameters.WorkArea;
+        var l = Settings.TargetWindowLeft ?? area.Right - 360;
+        var t = Settings.TargetWindowTop ?? area.Top + 300;
+        if (l < SystemParameters.VirtualScreenLeft || l > SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 50) l = area.Right - 360;
+        if (t < SystemParameters.VirtualScreenTop || t > SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 50) t = area.Top + 300;
+        if (Settings.TargetWindowWidth is > 100 and < 4000) _targetWindow.SetWidth(Settings.TargetWindowWidth.Value);
+        _targetWindow.Left = l;
+        _targetWindow.Top = t;
+        _targetWindow.Show();
+    }
+
+    private void CloseTargetWindow()
+    {
+        if (_targetWindow is null) return;
+        Settings.TargetWindowLeft = _targetWindow.Left;
+        Settings.TargetWindowTop = _targetWindow.Top;
+        Settings.TargetWindowWidth = _targetWindow.ActualWidth;
+        Settings.Save();
+        _targetWindow.Close();
+        _targetWindow = null;
     }
 
     // ---------- Boss window ----------
