@@ -163,6 +163,10 @@ public sealed class BossWindow : Window
         [(251000, 2422)] = "Left arm",
         [(251000, 2423)] = "Right leg",
         [(251000, 2424)] = "Left leg",
+        // Ludwig, the Holy Blade (phase 1)
+        [(451000, 3400)] = "Head",
+        [(451000, 3401)] = "Left limbs",
+        [(451000, 3402)] = "Right limbs",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));

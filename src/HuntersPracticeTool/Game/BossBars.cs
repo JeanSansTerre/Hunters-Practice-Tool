@@ -221,6 +221,7 @@ public static class BossNames
         [251000] = "Ebrietas, Daughter of the Cosmos",
         [551000] = "Mergo's Wet Nurse",
         [451000] = "Ludwig, the Holy Blade",
+        [451005] = "Ludwig, the Holy Blade", // phase 2
         [403000] = "Living Failures",
         [452000] = "Lady Maria",
         [450000] = "Laurence, the First Vicar",

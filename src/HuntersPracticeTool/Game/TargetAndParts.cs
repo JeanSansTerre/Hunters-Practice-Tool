@@ -67,7 +67,9 @@ public sealed partial class GameConnection
         var all = ReadAllParts();
         if (all.Count == 0) return [];
         Memory!.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle);
-        return Dedupe(all.Where(x => x.Owner == chrHandle || OwnerChr(x.Owner) == chr).Select(x => x.Part));
+        // The owner is the character's map entity id (Ludwig: 0x33E460 = 3400800 in phase 1, 3400850 in phase 2).
+        var entity = EntityOfHandle(chrHandle);
+        return Dedupe(all.Where(x => x.Owner == chrHandle || (entity > 0 && x.Owner == entity)).Select(x => x.Part));
     }
 
     /// <summary>When a boss heals a limb the game adds that part again (same id) and the broken one can linger:
@@ -82,6 +84,35 @@ public sealed partial class GameConnection
             else if (list[i].Broken && !p.Broken) list[i] = p;
         }
         return list.ToArray();
+    }
+
+    private Dictionary<int, int> _entityByHandle = new();
+    private DateTime _entityMapAt;
+
+    /// <summary>Map entity id of the character with this handle, from every block's {entity, handle} list
+    /// (WorldBlockChr +0xF0 count, +0xF8 array), rebuilt at most once a second. 0 if it has none.</summary>
+    public int EntityOfHandle(int handle)
+    {
+        if ((DateTime.UtcNow - _entityMapAt).TotalMilliseconds > 1000 || (!_entityByHandle.ContainsKey(handle) && (DateTime.UtcNow - _entityMapAt).TotalMilliseconds > 250))
+        {
+            _entityMapAt = DateTime.UtcNow;
+            var map = new Dictionary<int, int>();
+            var m = Memory!;
+            if (m.TryRead(Abs(Offsets.WorldChrMan), out ulong wcm) && wcm != 0
+                && m.TryRead(wcm + 0x20, out int blockCount) && m.TryRead(wcm + 0x28, out ulong blocks) && blocks != 0
+                && blockCount is > 0 and < 64)
+                for (var b = 0; b < blockCount; b++)
+                {
+                    var block = blocks + (ulong)(b * 0x160);
+                    if (!m.TryRead(block + 0xF0, out int n) || n is <= 0 or > 65536) continue;
+                    if (!m.TryRead(block + 0xF8, out ulong arr) || arr == 0) continue;
+                    var buf = new byte[n * 8];
+                    if (!m.Read(arr, buf)) continue;
+                    for (var i = 0; i < n; i++) map[BitConverter.ToInt32(buf, i * 8 + 4)] = BitConverter.ToInt32(buf, i * 8);
+                }
+            _entityByHandle = map;
+        }
+        return _entityByHandle.GetValueOrDefault(handle);
     }
 
     private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();
@@ -102,7 +133,7 @@ public sealed partial class GameConnection
         if (all.Count == 0) return "Breakable parts in the game right now: 0";
         var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
         foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, base {p.BaseMax}, done {p.Done}, group {p.Group})");
-        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}");
+        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}, entity {EntityOfHandle(b.Handle):X8}");
         return sb.ToString();
     }
 
