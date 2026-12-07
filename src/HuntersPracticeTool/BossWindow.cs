@@ -140,7 +140,7 @@ public sealed class BossWindow : Window
     {
         // Rebuild only when something shown changed.
         var key = string.Join("|", bosses.Select(b =>
-            $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}:{string.Join(",", b.Parts.Select(p => p.Hp + "/" + p.MaxHp + p.Group))}"))
+            $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}:{string.Join(",", b.Parts.Select(p => p.Hp + "/" + p.MaxHp + p.Broken))}"))
             + ShowDetails;
         if (key == _lastKey) return;
         _lastKey = key;
@@ -222,7 +222,7 @@ public sealed class BossWindow : Window
                     });
                     row.Children.Add(new TextBlock
                     {
-                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId}" + (p.Group.Length > 0 ? $", group {p.Group})" : ")"),
+                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId}; {p.Hp}/{p.MaxHp})",
                         Foreground = Brushes.White,
                         FontSize = 11,
                         HorizontalAlignment = HorizontalAlignment.Center,

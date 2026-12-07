@@ -3,11 +3,15 @@ namespace HuntersPracticeTool.Game;
 /// <summary>One breakable part of a character (a limb, the head...), with its own HP.</summary>
 /// <summary>Group = the body-part indexes the part covers (its "Parts[n] index" entries in the game's debug view):
 /// what tells one limb from another, since the event id can move between limbs.</summary>
-public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "")
+public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "", int BaseMax = 0, bool Done = false)
 {
-    /// <summary>At 0 HP, or once broken: the game then gives the part a huge HP above its max (Romain saw this on
-    /// Amelia) so it can't break again until healed.</summary>
-    public bool Broken => Hp <= 0 || Hp > MaxHp;
+    /// <summary>Set by the reader: this part's max HP is far above the normal one seen for it (after a break the
+    /// game puts a huge HP on the limb until it heals; Romain saw this on Amelia).</summary>
+    public bool Huge { get; init; }
+
+    /// <summary>At 0 HP, flagged finished by the game (+0x116, set 2 updates after HP hits 0, image 0x130F24F),
+    /// or carrying the huge post-break HP.</summary>
+    public bool Broken => Hp <= 0 || Done || Huge;
 }
 
 /// <summary>
@@ -51,7 +55,13 @@ public sealed partial class GameConnection
                 var e = BitConverter.ToUInt64(head, 0x18 + k * 8);
                 if (e != 0 && m.TryRead(e, out int idx)) groups.Add(idx);
             }
-            list.Add((new PartInfo(BitConverter.ToInt32(head, 0xC), hp, max, string.Join("+", groups)), BitConverter.ToInt32(head, 0x10)));
+            var id = BitConverter.ToInt32(head, 0xC);
+            var baseMax = BitConverter.ToInt32(head, 0);
+            // The smallest max HP seen for this part id is its normal one.
+            if (max > 0 && (!_normalMax.TryGetValue(id, out var normal) || max < normal)) _normalMax[id] = normal = max;
+            var huge = max > 0 && hp > 2 * _normalMax[id] || max > 2 * _normalMax.GetValueOrDefault(id, max);
+            list.Add((new PartInfo(id, hp, max, string.Join("+", groups), baseMax, head[0x116] != 0) { Huge = huge },
+                BitConverter.ToInt32(head, 0x10)));
         }
         return list;
     }
@@ -81,6 +91,8 @@ public sealed partial class GameConnection
         return list.ToArray();
     }
 
+    private readonly Dictionary<int, int> _normalMax = new();
+
     private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();
 
     private ulong OwnerChr(int entity)
@@ -98,7 +110,7 @@ public sealed partial class GameConnection
         var all = ReadAllParts();
         if (all.Count == 0) return "Breakable parts in the game right now: 0";
         var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
-        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, group {p.Group})");
+        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, base {p.BaseMax}, done {p.Done}, group {p.Group})");
         foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}");
         return sb.ToString();
     }
