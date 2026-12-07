@@ -268,7 +268,8 @@ public sealed partial class MainViewModel
         _bossWindow?.Update(bosses);
         TickTargetWindow();
         BossSummary = bosses.Count == 0 ? "No boss bar"
-            : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"))
+            : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
+              + $"\nBreakable parts in the game right now: {_game.CountAllParts()}"
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
         var echoes = _game.ReadBloodEchoes();

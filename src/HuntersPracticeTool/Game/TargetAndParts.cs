@@ -8,7 +8,8 @@ public readonly record struct PartInfo(int EventId, int Hp, int MaxHp);
 ///
 /// Parts: the game keeps up to 40 "event parts" (Lua/event command AddEventParts) in a manager at
 /// [[image+0x553B108]+0x20], slots at +0x8. Each one (0x150 bytes, constructor image 0x130E2F0) has its own HP:
-/// +0x0 base max HP, +0x4 max HP, +0x8 HP, +0xC event id, +0x10 owner's map entity id (from the game's debug view:
+/// +0x0 base max HP, +0x4 max HP, +0x8 HP, +0xC event id, +0x10 owner's character handle (= ChrIns+8; the add functions
+/// image 0x13DA0C0 / 0x13DA200 resolve it with the handle lookup 0x13C97A0) (from the game's debug view:
 /// "baseMaxHp:[%d] MaxHp:[%d] Hp:[%d]", "OwnerID", "PassDam / PartsDam / RetDam").
 ///
 /// Lock-on: the lock-on manager [image+0x553E860] rebuilds a list of candidates every frame at +0x8 (next +0x80,
@@ -20,8 +21,6 @@ public sealed partial class GameConnection
     private const ulong EventPartsHolder = 0x553B108;
     private const ulong LockOnMan = 0x553E860;
 
-    private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();
-
     /// <summary>The breakable parts of this character that the game is tracking right now.</summary>
     public PartInfo[] ReadParts(ulong chr)
     {
@@ -31,6 +30,7 @@ public sealed partial class GameConnection
         if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return [];
         var slots = new byte[40 * 8];
         if (!m.Read(man + 8, slots)) return [];
+        if (!m.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle)) return [];
         List<PartInfo>? list = null;
         var head = new byte[0x14];
         for (var i = 0; i < 40; i++)
@@ -42,19 +42,24 @@ public sealed partial class GameConnection
             var eventId = BitConverter.ToInt32(head, 0xC);
             var owner = BitConverter.ToInt32(head, 0x10);
             if (max <= 0 || max > 1_000_000) continue;
-            if (OwnerChr(owner) != chr) continue;
+            if (owner != chrHandle) continue;
             (list ??= new()).Add(new PartInfo(eventId, hp, max));
         }
         return list?.ToArray() ?? [];
     }
 
-    private ulong OwnerChr(int entity)
+    /// <summary>All parts the game is tracking now, any owner (for the status line).</summary>
+    public int CountAllParts()
     {
-        if (entity <= 0) return 0;
-        if (_ownerCache.TryGetValue(entity, out var c) && (DateTime.UtcNow - c.At).TotalMilliseconds < 2000) return c.Chr;
-        var chr = FindChrByEntity(entity);
-        _ownerCache[entity] = (chr, DateTime.UtcNow);
-        return chr;
+        if (!IsAttached) return 0;
+        var m = Memory!;
+        if (!m.TryRead(Abs(EventPartsHolder), out ulong holder) || holder == 0) return -1;
+        if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return -1;
+        var slots = new byte[40 * 8];
+        if (!m.Read(man + 8, slots)) return -1;
+        var n = 0;
+        for (var i = 0; i < 40; i++) if (BitConverter.ToUInt64(slots, i * 8) != 0) n++;
+        return n;
     }
 
     public string TargetDiagnostics { get; private set; } = "";
