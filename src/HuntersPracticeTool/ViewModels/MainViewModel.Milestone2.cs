@@ -119,13 +119,13 @@ public sealed partial class MainViewModel
         {
             if (value == _bossesCantDie) return;
             _bossesCantDie = value;
-            if (!value) _game.SetBossesCantDie(false);
+            if (!value && !_bossesRefillHp) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
             LastAction = "Bosses can't die: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }
 
-    private const double CantDieFloor = 0.20;
+    private readonly Dictionary<ulong, int> _linkedHold = new();
     private bool _bossesRefillHp;
     private readonly Dictionary<(int Slot, int NameId), int> _hpHold = new();
 
@@ -139,8 +139,8 @@ public sealed partial class MainViewModel
         {
             if (value == _bossesRefillHp) return;
             _bossesRefillHp = value;
-            _hpHold.Clear();
-            if (!value && !_bossesCantDie) _game.SetBossesCantDie(false);
+            _hpHold.Clear(); _linkedHold.Clear();
+            if (!value && !_bossesCantDie) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
             LastAction = "Bosses take no damage: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
@@ -153,6 +153,12 @@ public sealed partial class MainViewModel
         LastAction = $"Lamps: {lit} lit now, {already} were lit already"
                      + (missing > 0 ? $", {missing} not in this save yet (their area's flags appear once you've been there; try again after visiting)" : "")
                      + ". Rest at a lamp or go to the Hunter's Dream to see them.";
+    }
+
+    private void ClearLinkedNoDead()
+    {
+        if (!IsAttached) return;
+        foreach (var data in _game.LinkedBossData()) _game.SetNoDead(data, false);
     }
 
     private void TickRefillHp(IReadOnlyList<BossInfo> bosses)
@@ -222,13 +228,18 @@ public sealed partial class MainViewModel
     {
         var bosses = _game.ReadBossBars();
         if (_bossesCantDie && bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
-        // No Dead stops a boss at 1 HP, but some fights end on that (Gascoigne's human form: the victory, the key
-        // and the lamp). So the HP is also kept at 20% or more: every phase change (all at 30% or above) still comes.
-        if (_bossesCantDie && !_bossesRefillHp)
-            foreach (var b in bosses)
+        // Bosses with a hidden second form that takes the same damage (Gascoigne's beast...): its death ends the
+        // fight, so it gets the same cheats.
+        if ((_bossesCantDie || _bossesRefillHp) && bosses.Count > 0)
+            foreach (var data in _game.LinkedBossData())
             {
-                var floor = (int)Math.Ceiling(b.MaxHp * CantDieFloor);
-                if (b.Hp > 0 && b.MaxHp > 0 && b.Hp < floor) _game.WriteBossHp(b.Slot, floor);
+                _game.SetNoDead(data, true);
+                var (hp, max) = _game.ReadHp(data);
+                if (max <= 0) continue;
+                if (hp < 1) { _game.WriteHp(data, 1); hp = 1; }
+                if (!_bossesRefillHp) continue;
+                if (!_linkedHold.TryGetValue(data, out var hold)) _linkedHold[data] = hp;
+                else if (hp < hold) _game.WriteHp(data, hold);
             }
         TickRefillHp(bosses);
         if (Settings.ShowBossWindow)
@@ -259,7 +270,7 @@ public sealed partial class MainViewModel
         BossSummary = "No boss bar";
         EchoesText = "-";
         if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
-        if (_bossesRefillHp) { _bossesRefillHp = false; _hpHold.Clear(); OnPropertyChanged(nameof(BossesRefillHp)); }
+        if (_bossesRefillHp) { _bossesRefillHp = false; _hpHold.Clear(); _linkedHold.Clear(); OnPropertyChanged(nameof(BossesRefillHp)); }
     }
 
     private void DisposeMilestone2()
@@ -316,7 +327,7 @@ public sealed partial class MainViewModel
     {
         if (!IsAttached) return;
         var n = _game.SetBossHp(fraction, BossBarTarget - 1);
-        _hpHold.Clear(); // the refill holds the new HP from now on
+        _hpHold.Clear(); _linkedHold.Clear(); // the refill holds the new HP from now on
         var what = fraction <= 0 ? "killed" : fraction >= 1 ? "set to full HP" : $"set to {fraction:P0} HP";
         LastAction = n > 0 ? $"Boss {what}" : "No boss bar on screen";
     }
