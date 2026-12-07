@@ -49,6 +49,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Toggle: Breakable limbs in the boss and target windows", () => BossWindowLimbs = !BossWindowLimbs));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "Toggle: No roll / dash / backstep", () => NoEvade = !NoEvade));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Toggle: Jump on L3", () => L3Jump = !L3Jump));
         HotkeyActions.Add(new HotkeyActionViewModel("SavePosition", "Save position", SavePosition));
@@ -225,6 +226,19 @@ public sealed partial class MainViewModel
             Settings.BossWindowOnlyInFights = value;
             Settings.Save();
             if (!value && Settings.ShowBossWindow) OpenBossWindow();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool BossWindowLimbs
+    {
+        get => Settings.BossWindowLimbs;
+        set
+        {
+            Settings.BossWindowLimbs = value;
+            Settings.Save();
+            if (_bossWindow is not null) _bossWindow.ShowLimbs = value;
+            if (_targetWindow is not null) _targetWindow.ShowLimbs = value;
             OnPropertyChanged();
         }
     }
@@ -412,7 +426,7 @@ public sealed partial class MainViewModel
     private void OpenTargetWindow()
     {
         if (_targetWindow is not null) return;
-        _targetWindow = new BossWindow("Target", "Not locked on") { ShowDetails = Settings.BossWindowDetails, BackgroundOpacity = Settings.BossWindowOpacity };
+        _targetWindow = new BossWindow("Target", "Not locked on") { ShowDetails = Settings.BossWindowDetails, ShowLimbs = Settings.BossWindowLimbs, BackgroundOpacity = Settings.BossWindowOpacity };
         var area = SystemParameters.WorkArea;
         var l = Settings.TargetWindowLeft ?? area.Right - 360;
         var t = Settings.TargetWindowTop ?? area.Top + 300;
@@ -440,7 +454,7 @@ public sealed partial class MainViewModel
     private void OpenBossWindow()
     {
         if (_bossWindow is not null) return;
-        _bossWindow = new BossWindow { ShowDetails = Settings.BossWindowDetails, BackgroundOpacity = Settings.BossWindowOpacity };
+        _bossWindow = new BossWindow { ShowDetails = Settings.BossWindowDetails, ShowLimbs = Settings.BossWindowLimbs, BackgroundOpacity = Settings.BossWindowOpacity };
         var area = SystemParameters.WorkArea;
         var l = Settings.BossWindowLeft ?? area.Right - 360;
         var t = Settings.BossWindowTop ?? area.Top + 40;

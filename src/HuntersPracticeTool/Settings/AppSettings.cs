@@ -37,6 +37,7 @@ public sealed class AppSettings
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }
     public bool BossWindowDetails { get; set; } = true;
+    public bool BossWindowLimbs { get; set; } = true;
     public double? BossWindowLeft { get; set; }
     public double? BossWindowTop { get; set; }
     /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>

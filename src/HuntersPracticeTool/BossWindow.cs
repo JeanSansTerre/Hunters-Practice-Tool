@@ -25,6 +25,7 @@ public sealed class BossWindow : Window
     private readonly ScaleTransform _scale;
 
     public bool ShowDetails { get; set; } = true;
+    public bool ShowLimbs { get; set; } = true;
 
     public BossWindow(string title = "Boss HP", string empty = "No boss bar")
     {
@@ -199,7 +200,7 @@ public sealed class BossWindow : Window
         // Rebuild only when something shown changed.
         var key = string.Join("|", bosses.Select(b =>
             $"{b.NameId}:{b.Hp}:{b.MaxHp}:{b.CantDie}:{b.Poise:F0}:{b.MaxPoise:F0}:{string.Join(",", b.Gauges.Select(g => g.Current + "/" + g.Limit))}:{string.Join(",", b.Parts.Select(p => p.Hp + "/" + p.MaxHp + p.Broken))}"))
-            + ShowDetails;
+            + ShowDetails + ShowLimbs;
         if (key == _lastKey) return;
         _lastKey = key;
 
@@ -260,7 +261,7 @@ public sealed class BossWindow : Window
                 panel.Children.Add(grid);
             }
             // Breakable parts (limbs, head...): each has its own HP; it breaks when that reaches 0.
-            if (b.Parts.Length > 0)
+            if (ShowLimbs && b.Parts.Length > 0)
             {
                 // Sorted by part id, which stays with its limb, so the order doesn't move after a heal or a reload.
                 var n = 0;
@@ -280,7 +281,9 @@ public sealed class BossWindow : Window
                     });
                     row.Children.Add(new TextBlock
                     {
-                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId})",
+                        // The id only helps naming parts the tool doesn't know yet.
+                        Text = (p.Broken ? $"{PartName(b.NameId, p.EventId, n)}: broken" : $"{PartName(b.NameId, p.EventId, n)}: {p.Hp} / {p.MaxHp}")
+                            + (KnownPart(b.NameId, p.EventId) ? "" : $"  (id {p.EventId})"),
                         Foreground = Brushes.White,
                         FontSize = 11,
                         HorizontalAlignment = HorizontalAlignment.Center,
