@@ -21,17 +21,16 @@ public sealed partial class GameConnection
     private const ulong EventPartsHolder = 0x553B108;
     private const ulong LockOnMan = 0x553E860;
 
-    /// <summary>The breakable parts of this character that the game is tracking right now.</summary>
-    public PartInfo[] ReadParts(ulong chr)
+    /// <summary>Every part the game is tracking now: (part, owner value at +0x10).</summary>
+    public List<(PartInfo Part, int Owner)> ReadAllParts()
     {
-        if (!IsAttached || chr == 0) return [];
+        var list = new List<(PartInfo, int)>();
+        if (!IsAttached) return list;
         var m = Memory!;
-        if (!m.TryRead(Abs(EventPartsHolder), out ulong holder) || holder == 0) return [];
-        if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return [];
+        if (!m.TryRead(Abs(EventPartsHolder), out ulong holder) || holder == 0) return list;
+        if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return list;
         var slots = new byte[40 * 8];
-        if (!m.Read(man + 8, slots)) return [];
-        if (!m.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle)) return [];
-        List<PartInfo>? list = null;
+        if (!m.Read(man + 8, slots)) return list;
         var head = new byte[0x14];
         for (var i = 0; i < 40; i++)
         {
@@ -39,27 +38,43 @@ public sealed partial class GameConnection
             if (p == 0 || !m.Read(p, head)) continue;
             var max = BitConverter.ToInt32(head, 4);
             var hp = BitConverter.ToInt32(head, 8);
-            var eventId = BitConverter.ToInt32(head, 0xC);
-            var owner = BitConverter.ToInt32(head, 0x10);
-            if (max <= 0 || max > 1_000_000) continue;
-            if (owner != chrHandle) continue;
-            (list ??= new()).Add(new PartInfo(eventId, hp, max));
+            list.Add((new PartInfo(BitConverter.ToInt32(head, 0xC), hp, max), BitConverter.ToInt32(head, 0x10)));
         }
-        return list?.ToArray() ?? [];
+        return list;
     }
 
-    /// <summary>All parts the game is tracking now, any owner (for the status line).</summary>
-    public int CountAllParts()
+    /// <summary>The breakable parts of this character that the game is tracking right now. The owner field is
+    /// matched against the character's handle and, failing that, against its map entity id.</summary>
+    public PartInfo[] ReadParts(ulong chr)
     {
-        if (!IsAttached) return 0;
-        var m = Memory!;
-        if (!m.TryRead(Abs(EventPartsHolder), out ulong holder) || holder == 0) return -1;
-        if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return -1;
-        var slots = new byte[40 * 8];
-        if (!m.Read(man + 8, slots)) return -1;
-        var n = 0;
-        for (var i = 0; i < 40; i++) if (BitConverter.ToUInt64(slots, i * 8) != 0) n++;
-        return n;
+        if (!IsAttached || chr == 0) return [];
+        var all = ReadAllParts();
+        if (all.Count == 0) return [];
+        Memory!.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle);
+        var mine = all.Where(x => x.Owner == chrHandle || OwnerChr(x.Owner) == chr).Select(x => x.Part).ToArray();
+        return mine;
+    }
+
+    private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();
+
+    private ulong OwnerChr(int entity)
+    {
+        if (entity <= 0 || entity >= 0x10000000) return 0;
+        if (_ownerCache.TryGetValue(entity, out var c) && (DateTime.UtcNow - c.At).TotalMilliseconds < 2000) return c.Chr;
+        var chr = FindChrByEntity(entity);
+        _ownerCache[entity] = (chr, DateTime.UtcNow);
+        return chr;
+    }
+
+    /// <summary>One line per part, for the Enemies tab: owner value, HP. Helps match parts to characters.</summary>
+    public string PartsDiagnostics(IEnumerable<BossInfo> bosses)
+    {
+        var all = ReadAllParts();
+        if (all.Count == 0) return "Breakable parts in the game right now: 0";
+        var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
+        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId})");
+        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}");
+        return sb.ToString();
     }
 
     public string TargetDiagnostics { get; private set; } = "";

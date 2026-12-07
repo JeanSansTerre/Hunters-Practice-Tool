@@ -6,7 +6,10 @@ public readonly record struct StatusGauge(string Name, int Current, int Limit);
 /// <summary>What the tool shows for one boss health bar.</summary>
 public sealed record BossInfo(
     int Slot, int NameId, string Name, int Hp, int MaxHp,
-    StatusGauge[] Gauges, float Poise, float MaxPoise, float PoiseTimer, bool CantDie, PartInfo[] Parts);
+    StatusGauge[] Gauges, float Poise, float MaxPoise, float PoiseTimer, bool CantDie, PartInfo[] Parts)
+{
+    public int Handle { get; init; }
+}
 
 /// <summary>
 /// Reads the boss health bars the game is showing. The bar manager (the same object that holds the quit request)
@@ -126,7 +129,7 @@ public sealed partial class GameConnection
         }
 
         return new BossInfo(slot, nameId, BossNames.Get(nameId), hp, maxHp, gauges, poise, maxPoise, timer,
-            (flags & Offsets.DataFlag_NoDead) != 0, ReadParts(chr));
+            (flags & Offsets.DataFlag_NoDead) != 0, ReadParts(chr)) { Handle = m.TryRead(chr + Offsets.ChrIns_Handle, out int hd) ? hd : 0 };
     }
 
     /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>

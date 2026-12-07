@@ -259,6 +259,7 @@ public sealed partial class MainViewModel
                 else if (hp < hold) _game.WriteHp(data, hold);
             }
         TickRefillHp(bosses);
+        bosses = AttachUnmatchedParts(bosses);
         if (Settings.ShowBossWindow)
         {
             var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
@@ -269,7 +270,7 @@ public sealed partial class MainViewModel
         TickTargetWindow();
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
-              + $"\nBreakable parts in the game right now: {_game.CountAllParts()}"
+              + "\n" + _game.PartsDiagnostics(bosses)
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
         var echoes = _game.ReadBloodEchoes();
@@ -307,6 +308,18 @@ public sealed partial class MainViewModel
         if (_bossesCantDie || _bossesRefillHp) _game.SetBossesCantDie(false);
     }
 
+    /// <summary>During a boss fight, parts the tool couldn't match to a character are shown under the top boss
+    /// (they're nearly always that boss's).</summary>
+    private List<BossInfo> AttachUnmatchedParts(List<BossInfo> bosses)
+    {
+        if (bosses.Count == 0 || bosses.Any(b => b.Parts.Length > 0)) return bosses;
+        var all = _game.ReadAllParts();
+        if (all.Count == 0) return bosses;
+        var copy = new List<BossInfo>(bosses);
+        copy[0] = copy[0] with { Parts = all.Select(x => x.Part).ToArray() };
+        return copy;
+    }
+
     // ---------- Target window (the enemy you're locked on to) ----------
 
     private BossWindow? _targetWindow;
@@ -329,6 +342,8 @@ public sealed partial class MainViewModel
     private void TickTargetWindow()
     {
         var target = _game.ReadLockOnTarget();
+        if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
+            target = AttachUnmatchedParts([target])[0];
         TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
