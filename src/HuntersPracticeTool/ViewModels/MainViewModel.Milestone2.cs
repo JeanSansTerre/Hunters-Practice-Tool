@@ -377,6 +377,8 @@ public sealed partial class MainViewModel
         if (!Settings.ShowTargetWindow) return;
         // A boss with its bar up is already in the boss window: no second window for it.
         if (target is not null && target.Handle != 0 && bosses.Any(b => b.Handle == target.Handle)) target = null;
+        // Bosses never get the target window, even before their fight starts (Rom is targetable before her bar shows).
+        if (target is not null && BossNames.IsBoss(target.NameId)) target = null;
         if (target is not null)
         {
             _targetSeen = DateTime.UtcNow;
