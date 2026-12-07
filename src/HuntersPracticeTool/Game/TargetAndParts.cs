@@ -51,8 +51,21 @@ public sealed partial class GameConnection
         var all = ReadAllParts();
         if (all.Count == 0) return [];
         Memory!.TryRead(chr + Offsets.ChrIns_Handle, out int chrHandle);
-        var mine = all.Where(x => x.Owner == chrHandle || OwnerChr(x.Owner) == chr).Select(x => x.Part).ToArray();
-        return mine;
+        return Dedupe(all.Where(x => x.Owner == chrHandle || OwnerChr(x.Owner) == chr).Select(x => x.Part));
+    }
+
+    /// <summary>When a boss heals a limb the game adds that part again (same id) and the broken one can linger:
+    /// keep one per id, the unbroken one, in first-seen order.</summary>
+    public static PartInfo[] Dedupe(IEnumerable<PartInfo> parts)
+    {
+        var list = new List<PartInfo>();
+        foreach (var p in parts)
+        {
+            var i = list.FindIndex(x => x.EventId == p.EventId);
+            if (i < 0) list.Add(p);
+            else if (list[i].Hp <= 0 && p.Hp > 0) list[i] = p;
+        }
+        return list.ToArray();
     }
 
     private readonly Dictionary<int, (ulong Chr, DateTime At)> _ownerCache = new();

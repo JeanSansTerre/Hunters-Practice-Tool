@@ -122,8 +122,10 @@ public sealed class BossWindow : Window
     /// <summary>Limb names, in the order the game lists the parts (checked in game by Romain).</summary>
     private static readonly Dictionary<int, string[]> PartNames = new()
     {
-        [502000] = ["Left leg", "Right leg", "Left arm", "Head", "Right arm"], // Vicar Amelia
+        [502000] = ["Left leg", "Right leg", "Right arm", "Head", "Left arm"], // Vicar Amelia
     };
+
+    private readonly Dictionary<int, List<int>> _partOrder = new();
 
     private static string PartName(int nameId, int n) =>
         PartNames.TryGetValue(nameId, out var names) && n <= names.Length ? names[n - 1] : $"Part {n}";
@@ -198,10 +200,13 @@ public sealed class BossWindow : Window
             // Breakable parts (limbs, head...): each has its own HP; it breaks when that reaches 0.
             if (b.Parts.Length > 0)
             {
-                var n = 0;
-                foreach (var p in b.Parts)
+                // Remember the order of part ids the first time the boss's parts are seen, so a healed limb (added
+                // back by the game in another slot) keeps its name.
+                if (!_partOrder.TryGetValue(b.NameId, out var order)) _partOrder[b.NameId] = order = new List<int>();
+                foreach (var p in b.Parts) if (!order.Contains(p.EventId)) order.Add(p.EventId);
+                foreach (var p in b.Parts.OrderBy(x => order.IndexOf(x.EventId)))
                 {
-                    n++;
+                    var n = order.IndexOf(p.EventId) + 1;
                     var pf = p.MaxHp > 0 ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
                     var row = new Grid { Height = 14, Margin = new Thickness(0, 3, 0, 0) };
                     row.Children.Add(new Border { Background = Res("Panel"), BorderBrush = Res("Line"), BorderThickness = new Thickness(1) });

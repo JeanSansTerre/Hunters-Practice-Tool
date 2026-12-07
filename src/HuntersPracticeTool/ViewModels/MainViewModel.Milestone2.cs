@@ -316,7 +316,7 @@ public sealed partial class MainViewModel
         var all = _game.ReadAllParts();
         if (all.Count == 0) return bosses;
         var copy = new List<BossInfo>(bosses);
-        copy[0] = copy[0] with { Parts = all.Select(x => x.Part).ToArray() };
+        copy[0] = copy[0] with { Parts = GameConnection.Dedupe(all.Select(x => x.Part)) };
         return copy;
     }
 
