@@ -155,6 +155,20 @@ public sealed partial class MainViewModel
                      + ". Rest at a lamp or go to the Hunter's Dream to see them.";
     }
 
+    private List<ulong> _linkedCache = new();
+    private DateTime _linkedAt;
+
+    /// <summary>The boss characters (bars and hidden forms), looked up at most once a second.</summary>
+    private List<ulong> LinkedCached()
+    {
+        if ((DateTime.UtcNow - _linkedAt).TotalMilliseconds > 1000)
+        {
+            _linkedCache = _game.LinkedBossData();
+            _linkedAt = DateTime.UtcNow;
+        }
+        return _linkedCache;
+    }
+
     private void ClearLinkedNoDead()
     {
         if (!IsAttached) return;
@@ -231,7 +245,7 @@ public sealed partial class MainViewModel
         // Bosses with a hidden second form that takes the same damage (Gascoigne's beast...): its death ends the
         // fight, so it gets the same cheats.
         if ((_bossesCantDie || _bossesRefillHp) && bosses.Count > 0)
-            foreach (var data in _game.LinkedBossData())
+            foreach (var data in LinkedCached())
             {
                 _game.SetNoDead(data, true);
                 var (hp, max) = _game.ReadHp(data);
@@ -250,7 +264,8 @@ public sealed partial class MainViewModel
         }
         _bossWindow?.Update(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
-            : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"));
+            : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}"))
+              + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected (bars and hidden forms): {_linkedCache.Count}" : "");
 
         var echoes = _game.ReadBloodEchoes();
         EchoesText = echoes?.ToString("N0") ?? "-";

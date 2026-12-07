@@ -47,19 +47,37 @@ public sealed partial class GameConnection
         return 0;
     }
 
-    /// <summary>Data modules (HP, flags) of every loaded linked boss character (both forms).</summary>
+    /// <summary>The NpcParam name id of a (non-player) character: NpcIns +0x3C8 -> {id, row}; row +0x8 nameId
+    /// (bbhost plugins.cpp fill_chr, params.hpp). -1 if unknown.</summary>
+    public int NpcNameId(ulong chr)
+    {
+        var m = Memory!;
+        if (!m.TryRead(chr + 0x3C8, out ulong reference) || reference == 0) return -1;
+        if (!m.TryRead(reference + 8, out ulong row) || row == 0) return -1;
+        return m.TryRead(row + 8, out int nameId) ? nameId : -1;
+    }
+
+    /// <summary>Data modules (HP, flags) of every loaded boss character, bar or not: the linked second forms by
+    /// entity, and any character whose NpcParam names a boss (hidden forms carry their boss's name).</summary>
     public List<ulong> LinkedBossData()
     {
         var list = new List<ulong>();
         if (!IsAttached) return list;
+        var chrs = new HashSet<ulong>();
         foreach (var group in LinkedForms)
             foreach (var e in group)
             {
                 var chr = FindChrByEntity(e);
-                if (chr == 0) continue;
-                var data = Memory!.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
-                if (data != 0) list.Add(data);
+                if (chr != 0) chrs.Add(chr);
             }
+        var player = Memory!.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        foreach (var chr in EnumerateChrs())
+            if (chr != player && BossNames.IsBoss(NpcNameId(chr))) chrs.Add(chr);
+        foreach (var chr in chrs)
+        {
+            var data = Memory!.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
+            if (data != 0) list.Add(data);
+        }
         return list;
     }
 

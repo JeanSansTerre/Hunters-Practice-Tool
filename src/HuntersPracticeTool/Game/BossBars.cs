@@ -233,5 +233,7 @@ public static class BossNames
         [306000] = "Yharnam, Pthumerian Queen",
     };
 
+    public static bool IsBoss(int nameId) => nameId > 0 && Names.ContainsKey(nameId);
+
     public static string Get(int nameId) => Names.TryGetValue(nameId, out var n) ? n : $"Boss (name {nameId})";
 }
