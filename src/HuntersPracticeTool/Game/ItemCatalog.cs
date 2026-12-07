@@ -33,18 +33,22 @@ public static class ItemCatalog
         {
             var game = GameNames(gameFolder, out var file);
             if (game is null) return lists;
+            // With the game's names, list exactly what the game names (its own list is the reliable one).
             var used = 0;
-            foreach (var (cat, list) in lists)
+            foreach (var (cat, names) in game)
             {
-                if (!game.TryGetValue(cat, out var names)) continue;
-                for (var i = 0; i < list.Count; i++)
-                    if (names.TryGetValue(list[i].Id, out var n) && !string.IsNullOrWhiteSpace(n)) { list[i] = list[i] with { Name = n }; used++; }
-                // Items the game names that the internal list lacks.
-                var have = list.Select(e => e.Id).ToHashSet();
-                foreach (var (id, n) in names)
-                    if (!have.Contains(id) && !string.IsNullOrWhiteSpace(n) && (cat != ItemCategory.Weapon || id % 100 == 0))
-                    { list.Add(new ItemEntry(cat, id, n)); used++; }
-                list.Sort((a, b) => a.Id.CompareTo(b.Id));
+                var list = new List<ItemEntry>();
+                foreach (var (id, n) in names.OrderBy(x => x.Key))
+                {
+                    if (!Usable(n)) continue;
+                    if (cat == ItemCategory.Consumable && id is >= 800 and < 900) continue; // gestures
+                    if (cat == ItemCategory.Weapon && id % 10000 != 0) continue;           // upgrade levels: chosen apart
+                    if (cat == ItemCategory.Armor && id < 10000) continue;                 // hair styles
+                    list.Add(new ItemEntry(cat, id, n.Trim()));
+                }
+                if (list.Count == 0) continue;
+                lists[cat] = list;
+                used += list.Count;
             }
             Source = $"Names: the game's own ({Path.GetFileName(file)}, {used} names).";
         }
@@ -54,6 +58,10 @@ public static class ItemCatalog
         }
         return lists;
     }
+
+    private static bool Usable(string n) =>
+        !string.IsNullOrWhiteSpace(n) && n != "*" && !n.Contains("NOT NEEDED")
+        && !(n.StartsWith("en") && n.Length > 2 && n[2..].All(char.IsDigit));
 
     private static List<ItemEntry> Embedded(string file, ItemCategory cat)
     {

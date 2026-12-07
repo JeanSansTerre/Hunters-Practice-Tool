@@ -310,13 +310,23 @@ public sealed partial class MainViewModel
 
     /// <summary>During a boss fight, parts the tool couldn't match to a character are shown under the top boss
     /// (they're nearly always that boss's).</summary>
+    private readonly HashSet<int> _damagedParts = new();
+
     private List<BossInfo> AttachUnmatchedParts(List<BossInfo> bosses)
     {
-        if (bosses.Count == 0 || bosses.Any(b => b.Parts.Length > 0)) return bosses;
+        if (bosses.Count == 0) { _damagedParts.Clear(); return bosses; }
+        if (bosses.Any(b => b.Parts.Length > 0)) return bosses;
         var all = _game.ReadAllParts();
         if (all.Count == 0) return bosses;
+        // Not every part is a limb (Gascoigne and the Blood-starved Beast have parts that never change): show a part
+        // when it's a known limb of this boss, or once it has taken damage.
+        foreach (var (p, _) in all)
+            if (p.Broken || p.Hp < p.MaxHp) _damagedParts.Add(p.EventId);
         var copy = new List<BossInfo>(bosses);
-        copy[0] = copy[0] with { Parts = GameConnection.Dedupe(all.Select(x => x.Part)) };
+        var top = copy[0];
+        var parts = GameConnection.Dedupe(all.Select(x => x.Part)
+            .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || _damagedParts.Contains(p.EventId)));
+        copy[0] = top with { Parts = parts };
         return copy;
     }
 

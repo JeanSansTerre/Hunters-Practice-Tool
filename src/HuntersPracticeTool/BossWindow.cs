@@ -135,6 +135,8 @@ public sealed class BossWindow : Window
         [(510000, 3202)] = "Left side",
     };
 
+    public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
+
     private static string PartName(int nameId, int eventId, int n) =>
         PartNames.TryGetValue((nameId, eventId), out var name) ? name : $"Part {n}";
 
