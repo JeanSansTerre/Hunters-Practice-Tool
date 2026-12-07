@@ -1,7 +1,9 @@
 namespace HuntersPracticeTool.Game;
 
 /// <summary>One breakable part of a character (a limb, the head...), with its own HP.</summary>
-public readonly record struct PartInfo(int EventId, int Hp, int MaxHp);
+/// <summary>Group = the body-part indexes the part covers (its "Parts[n] index" entries in the game's debug view):
+/// what tells one limb from another, since the event id can move between limbs.</summary>
+public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "");
 
 /// <summary>
 /// Breakable parts and the locked-on enemy.
@@ -31,14 +33,20 @@ public sealed partial class GameConnection
         if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return list;
         var slots = new byte[40 * 8];
         if (!m.Read(man + 8, slots)) return list;
-        var head = new byte[0x14];
+        var head = new byte[0x150];
         for (var i = 0; i < 40; i++)
         {
             var p = BitConverter.ToUInt64(slots, i * 8);
             if (p == 0 || !m.Read(p, head)) continue;
             var max = BitConverter.ToInt32(head, 4);
             var hp = BitConverter.ToInt32(head, 8);
-            list.Add((new PartInfo(BitConverter.ToInt32(head, 0xC), hp, max), BitConverter.ToInt32(head, 0x10)));
+            var groups = new List<int>();
+            for (var k = 0; k < 30; k++)
+            {
+                var e = BitConverter.ToUInt64(head, 0x18 + k * 8);
+                if (e != 0 && m.TryRead(e, out int idx)) groups.Add(idx);
+            }
+            list.Add((new PartInfo(BitConverter.ToInt32(head, 0xC), hp, max, string.Join("+", groups)), BitConverter.ToInt32(head, 0x10)));
         }
         return list;
     }
@@ -85,7 +93,7 @@ public sealed partial class GameConnection
         var all = ReadAllParts();
         if (all.Count == 0) return "Breakable parts in the game right now: 0";
         var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
-        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId})");
+        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, group {p.Group})");
         foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}");
         return sb.ToString();
     }
