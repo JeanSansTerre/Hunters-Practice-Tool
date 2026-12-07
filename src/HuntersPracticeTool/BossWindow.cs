@@ -171,6 +171,10 @@ public sealed class BossWindow : Window
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
 
+    // A limb named for another phase of the same boss (Ludwig 451000 vs 451005): hide it in this phase.
+    public static bool PartOfOtherPhase(int nameId, int eventId) =>
+        !KnownPart(nameId, eventId) && PartNames.Keys.Any(k => k.Item2 == eventId && k.Item1 != nameId && k.Item1 / 100 == nameId / 100);
+
     private static string PartName(int nameId, int eventId, int n) =>
         PartNames.TryGetValue((nameId, eventId), out var name) ? name : $"Part {n}";
 

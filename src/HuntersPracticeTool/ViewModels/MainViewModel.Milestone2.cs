@@ -260,6 +260,8 @@ public sealed partial class MainViewModel
             }
         TickRefillHp(bosses);
         bosses = AttachUnmatchedParts(bosses);
+        bosses = bosses.Select(b => b.Parts.Any(p => BossWindow.PartOfOtherPhase(b.NameId, p.EventId))
+            ? b with { Parts = b.Parts.Where(p => !BossWindow.PartOfOtherPhase(b.NameId, p.EventId)).ToArray() } : b).ToList();
         if (Settings.ShowBossWindow)
         {
             var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
@@ -335,7 +337,9 @@ public sealed partial class MainViewModel
         foreach (var (p, _) in all)
         {
             if (!_partsBaseline.TryGetValue(p.EventId, out var b)) { _partsBaseline[p.EventId] = (p.Hp, p.MaxHp); continue; }
-            if (b.Hp != p.Hp || b.Max != p.MaxHp) _damagedParts.Add(p.EventId);
+            // Broken limbs hold huge values that drift on their own (Amelia's finished arm): not a hit.
+            bool bothBroken = (b.Hp >= 1_000_000 || b.Max >= 1_000_000 || b.Max <= 0) && p.Broken;
+            if (!bothBroken && (b.Hp != p.Hp || b.Max != p.MaxHp)) _damagedParts.Add(p.EventId);
         }
         var parts = GameConnection.Dedupe(all.Select(x => x.Part)
             .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || _damagedParts.Contains(p.EventId)));
@@ -366,7 +370,8 @@ public sealed partial class MainViewModel
     {
         var target = _game.ReadLockOnTarget();
         if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
-            target = AttachUnmatchedParts([target])[0];
+            target = target with { Parts = GameConnection.Dedupe(_game.ReadAllParts().Select(x => x.Part)
+                .Where(p => BossWindow.KnownPart(target.NameId, p.EventId))) };
         TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
