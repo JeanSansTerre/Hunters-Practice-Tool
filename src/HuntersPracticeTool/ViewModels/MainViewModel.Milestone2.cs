@@ -31,6 +31,8 @@ public sealed partial class MainViewModel
         public bool SawLoad;
         public DateTime? ArrivedAt;
         public int Tries;
+        public DateTime? LastAsk;
+        public int Asks;
     }
 
     // ---------- Setup ----------
@@ -682,23 +684,28 @@ public sealed partial class MainViewModel
             _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
             return;
         }
-        // Load over. The game may still put the character back at the lamp for a moment (Amelia's fog gate is far
-        // from the Cathedral Ward lamp, and the lamp showed first): move again on every tick, with no wait, until
-        // the character has stayed at the spot for a few ticks.
+        // Load over. Move the way the game's own warps do (bbhost's boss rush: PreparePlayerWarp on the game thread,
+        // checked a second later, asked again if needed). Writing the position alone didn't stick at the Witch of
+        // Hemwick's fog gate: the game put the player back at the Hemwick Charnel Lane lamp.
         p.ArrivedAt ??= now;
         var pos = _game.ReadPosition();
         var close = pos is { } q && MathF.Abs(q.X - p.X) < 2 && MathF.Abs(q.Z - p.Z) < 2 && MathF.Abs(q.Y - p.Y) < 4;
-        if (!close) { _game.Teleport(p.X, p.Y, p.Z, p.Yaw); p.Tries = 0; }
-        else p.Tries++;
-        if (p.Tries >= 5)
+        if (close)
         {
-            _pending = null;
-            LastAction = $"At {p.Name}.";
+            if (++p.Tries >= 5) { _pending = null; LastAction = $"At {p.Name}."; }
+            return;
         }
-        else if (now - p.ArrivedAt > TimeSpan.FromSeconds(15))
+        p.Tries = 0;
+        if (p.LastAsk is null || now - p.LastAsk > TimeSpan.FromSeconds(1))
+        {
+            p.LastAsk = now;
+            p.Asks++;
+            if (!_items.RequestWarp(block.Value, p.X, p.Y, p.Z, p.Yaw)) _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
+        }
+        if (now - p.ArrivedAt > TimeSpan.FromSeconds(15))
         {
             _pending = null;
-            LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick.";
+            LastAction = $"Warp to {p.Name}: arrived at the lamp, but the move didn't stick ({p.Asks} tries).";
         }
     }
 

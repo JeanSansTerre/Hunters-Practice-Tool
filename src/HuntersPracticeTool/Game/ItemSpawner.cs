@@ -22,9 +22,16 @@ public sealed class ItemSpawner
     private const ulong PacerUpdate = 0x2034770;
     private const ulong AddItemFn = 0x14CDFD0;
     private const int Flag = 0x100, Equip = 0x108, Category = 0x110, Id = 0x114, Count = 0x118,
-        Orig = 0x120, AddFn = 0x128, Result = 0x130, Frames = 0x138, CaveSize = 0x1000;
+        Orig = 0x120, AddFn = 0x128, Result = 0x130, Frames = 0x138,
+        WarpFlag = 0x140, WarpRes = 0x148, WarpFn = 0x168, WarpBlock = 0x180, WarpPos = 0x190, WarpRot = 0x1A0, CaveSize = 0x1000;
+    // bbhost's player warp (src/engine/world_chr.cpp): PreparePlayerWarp(WorldRes*, const int* block, const vec4* pos,
+    // const vec4* rot), WorldRes = [image+0x553B148]. Moves the player inside a map the way the game's own warps do.
+    private const ulong PreparePlayerWarpFn = 0x154B110;
+    private const ulong WorldResPtr = 0x553B148;
 
-    // push rdi; call [orig]; pop rdi; inc [frames]; if [flag]: add item (SysV args, 7th on the stack); flag = 0; ret
+    // push rdi; call [orig]; pop rdi; inc [frames];
+    // if [flag]: add item (SysV args, 7th on the stack); flag = 0;
+    // if [warpFlag]: PreparePlayerWarp(WorldRes, &block, &pos, &rot); warpFlag = 0; ret   (source: /tmp/stub/stub.asm, nasm)
     private static readonly byte[] Stub =
     [
         0x57, 0xFF, 0x15, 0x19, 0x01, 0x00, 0x00, 0x5F, 0x48, 0xFF, 0x05, 0x29, 0x01, 0x00, 0x00, 0x48, 0x83, 0x3D,
@@ -32,7 +39,22 @@ public sealed class ItemSpawner
         0x00, 0x00, 0x48, 0x8B, 0x3D, 0xDB, 0x00, 0x00, 0x00, 0x8B, 0x35, 0xDD, 0x00, 0x00, 0x00, 0x8B, 0x15, 0xDB,
         0x00, 0x00, 0x00, 0x8B, 0x0D, 0xD9, 0x00, 0x00, 0x00, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x41, 0xB9, 0x01,
         0x00, 0x00, 0x00, 0xFF, 0x15, 0xD7, 0x00, 0x00, 0x00, 0x48, 0x89, 0x05, 0xD8, 0x00, 0x00, 0x00, 0x48, 0x83,
-        0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC3,
+        0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x48, 0x83, 0x3D, 0xD0,
+        0x00, 0x00, 0x00, 0x00, 0x74, 0x35, 0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3D, 0xCB, 0x00, 0x00, 0x00, 0x48,
+        0x8D, 0x35, 0xFC, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x15, 0x05, 0x01, 0x00, 0x00, 0x48, 0x8D, 0x0D, 0x0E, 0x01,
+        0x00, 0x00, 0xFF, 0x15, 0xD0, 0x00, 0x00, 0x00, 0x48, 0x83, 0xC4, 0x08, 0x48, 0xC7, 0x05, 0x99, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0xC3,
+    ];
+
+    // The first helper (0.1.90 to 0.1.123), items only: recognised so a running game can move to the new one.
+    private static readonly byte[] LegacyStub =
+    [
+        0x57, 0xFF, 0x15, 0x19, 0x01, 0x00, 0x00, 0x5F, 0x48, 0xFF, 0x05, 0x29, 0x01, 0x00, 0x00, 0x48, 0x83, 0x3D,
+        0xE9, 0x00, 0x00, 0x00, 0x00, 0x74, 0x4F, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x04, 0x24, 0x00, 0x00,
+        0x00, 0x00, 0x48, 0x8B, 0x3D, 0xDB, 0x00, 0x00, 0x00, 0x8B, 0x35, 0xDD, 0x00, 0x00, 0x00, 0x8B, 0x15, 0xDB,
+        0x00, 0x00, 0x00, 0x8B, 0x0D, 0xD9, 0x00, 0x00, 0x00, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x41, 0xB9, 0x01,
+        0x00, 0x00, 0x00, 0xFF, 0x15, 0xD7, 0x00, 0x00, 0x00, 0x48, 0x89, 0x05, 0xD8, 0x00, 0x00, 0x00, 0x48, 0x83,
+        0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5C, 0x78, 0x43, 0x33,
     ];
 
     private readonly GameConnection _game;
@@ -53,12 +75,15 @@ public sealed class ItemSpawner
         if (!m.Read(site, bytes) || bytes[0] != 0xE8) { Status = "The game's code isn't what the tool expects here (other version or port?)."; return false; }
         var target = site + 5 + (ulong)(long)BitConverter.ToInt32(bytes, 1);
         var pacer = _game.Abs(PacerUpdate);
-        if (target == pacer)
+        var current = new byte[Stub.Length];
+        var readable = m.Read(target, current);
+        bool legacy = readable && current.AsSpan(0, LegacyStub.Length).SequenceEqual(LegacyStub);
+        if (target == pacer || legacy)
         {
             var cave = m.AllocExecutableNear(site, CaveSize);
             if (cave == 0) { Status = "Couldn't get memory near the game's code."; return false; }
             if (!m.Write(cave, Stub) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
-                || !m.TryWrite(cave + Flag, 0UL))
+                || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn)))
             { Status = "Couldn't write the helper."; return false; }
             m.FlushCode(cave, Stub.Length);
             var rel = (long)cave - (long)(site + 5);
@@ -70,8 +95,7 @@ public sealed class ItemSpawner
         else
         {
             // Already redirected (the tool was restarted): reuse the helper if it's ours.
-            var code = new byte[Stub.Length];
-            if (!m.Read(target, code) || !code.AsSpan().SequenceEqual(Stub)) { Status = "Another program changed this part of the game's code; items are off."; return false; }
+            if (!readable || !current.AsSpan().SequenceEqual(Stub)) { Status = "Another program changed this part of the game's code; items are off."; return false; }
             _cave = target;
         }
         Status = "Ready.";
@@ -89,6 +113,28 @@ public sealed class ItemSpawner
         m.TryWrite(site + 1, (int)rel);
         m.FlushCode(site, 5);
         _cave = 0;
+    }
+
+    /// <summary>
+    /// Asks the game to move the player to a spot in the current map, on its own thread, with the function bbhost's
+    /// boss rush uses for its fog gate warps. Returns false when the helper can't be set up or a move is still pending.
+    /// </summary>
+    public bool RequestWarp(uint block, float x, float y, float z, float yaw)
+    {
+        if (_cave == 0 && !Install()) return false;
+        var m = _game.Memory!;
+        if (!m.TryRead(_cave + WarpFlag, out ulong busy)) { _cave = 0; return false; }
+        if (busy != 0) return false;
+        var res = m.ResolvePointerChain(_game.Abs(WorldResPtr));
+        if (res == 0) return false;
+        var data = new byte[0x30];
+        BitConverter.TryWriteBytes(data.AsSpan(0x00), block);
+        BitConverter.TryWriteBytes(data.AsSpan(0x10), x);
+        BitConverter.TryWriteBytes(data.AsSpan(0x14), y);
+        BitConverter.TryWriteBytes(data.AsSpan(0x18), z);
+        BitConverter.TryWriteBytes(data.AsSpan(0x24), yaw);
+        if (!m.Write(_cave + WarpBlock, data) || !m.TryWrite(_cave + WarpRes, res)) return false;
+        return m.TryWrite(_cave + WarpFlag, 1UL);
     }
 
     /// <summary>Gives <paramref name="count"/> of an item. Returns an error message, or null when it worked.</summary>
