@@ -119,6 +119,15 @@ public sealed class BossWindow : Window
         return t;
     }
 
+    /// <summary>Limb names, in the order the game lists the parts (checked in game by Romain).</summary>
+    private static readonly Dictionary<int, string[]> PartNames = new()
+    {
+        [502000] = ["Left leg", "Right leg", "Left arm", "Head", "Right arm"], // Vicar Amelia
+    };
+
+    private static string PartName(int nameId, int n) =>
+        PartNames.TryGetValue(nameId, out var names) && n <= names.Length ? names[n - 1] : $"Part {n}";
+
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 
     public void Update(IReadOnlyList<BossInfo> bosses)
@@ -206,7 +215,7 @@ public sealed class BossWindow : Window
                     });
                     row.Children.Add(new TextBlock
                     {
-                        Text = (p.Hp <= 0 ? $"Part {n}: broken" : $"Part {n}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId})",
+                        Text = (p.Hp <= 0 ? $"{PartName(b.NameId, n)}: broken" : $"{PartName(b.NameId, n)}: {p.Hp} / {p.MaxHp}") + $"  (id {p.EventId})",
                         Foreground = Brushes.White,
                         FontSize = 11,
                         HorizontalAlignment = HorizontalAlignment.Center,
