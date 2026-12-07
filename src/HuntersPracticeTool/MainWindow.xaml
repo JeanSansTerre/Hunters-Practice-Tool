@@ -296,6 +296,54 @@
                 </TabControl>
             </TabItem>
 
+            <!-- Items -->
+            <TabItem Header="Items">
+                <DockPanel Margin="4,8">
+                    <StackPanel DockPanel.Dock="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding ItemCategories}" SelectedItem="{Binding ItemCategory}" Width="130" Margin="0,0,8,0"/>
+                            <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                                     Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
+                                     ToolTip="Type part of a name, or an item id"/>
+                        </StackPanel>
+                        <TextBlock Text="Search by name or id. Any id typed in can be given, even if it isn't listed." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,6"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
+                            <Grid Width="80" Margin="0,2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="How many to give (arrows or mouse wheel; Shift for x10)"/>
+                                    <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                </Grid>
+                            <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{StaticResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
+                            <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
+                                <Grid Width="80" Margin="0,2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="Weapon upgrade level, +0 to +10"/>
+                                    <RepeatButton Grid.Column="1" Content="▲" Tag="ItemLevelBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemLevelBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                </Grid>
+                            </ContentControl>
+                            <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
+                        </StackPanel>
+                        <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <TextBlock Text="Game folder:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding GameFolderText}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+                            <Button Content="Choose..." Command="{Binding PickGameFolderCommand}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ItemNamesSource}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding ItemList}" SelectedItem="{Binding SelectedItem}" MouseDoubleClick="ItemList_DoubleClick"/>
+                </DockPanel>
+            </TabItem>
+
             <!-- Hotkeys -->
             <TabItem Header="Hotkeys">
                 <DockPanel Margin="4,8">

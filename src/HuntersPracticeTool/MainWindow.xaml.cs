@@ -64,6 +64,13 @@ public partial class MainWindow : Window
         var big = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
         if (name == "HpBox") _vm.StepHp(direction * big);
         else if (name == "EchoesBox") _vm.StepEchoes(direction * 1000 * big);
+        else if (name == "ItemCountBox") _vm.StepItemCount(direction * big);
+        else if (name == "ItemLevelBox") _vm.StepItemLevel(direction);
+    }
+
+    private void ItemList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_vm.GiveItemCommand.CanExecute(null)) _vm.GiveItemCommand.Execute(null);
     }
 
     private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);

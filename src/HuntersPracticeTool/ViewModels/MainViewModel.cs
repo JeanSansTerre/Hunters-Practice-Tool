@@ -94,6 +94,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{AppSettings.FilePath}\"") { UseShellExecute = true }));
 
         InitMilestone2();
+        InitItems();
 
         _keyboard = new KeyboardHook();
         _keyboard.KeyPressed += OnKeyPressed;
@@ -306,6 +307,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         HpFraction = 0;
         foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
         DetachMilestone2();
+        DetachItems();
         CommandManagerInvalidate();
     }
 
@@ -613,6 +615,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _cts.Cancel();
         _tick.Stop();
         _popup?.Close();
+        DisposeItems();
         DisposeMilestone2();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
