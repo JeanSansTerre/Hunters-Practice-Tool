@@ -9,9 +9,10 @@ public sealed record ItemEntry(ItemCategory Category, int Id, string Name)
 {
     public override string ToString() => Category switch
     {
-        ItemCategory.Weapon => $"{Name}  (weapon, {Id})",
-        ItemCategory.Armor => $"{Name}  (armor, {Id})",
-        _ => $"{Name}  ({Id})",
+        // Names only (Romain); the tag tells weapons and armor apart in a search over every tab.
+        ItemCategory.Weapon => $"{Name}  (weapon)",
+        ItemCategory.Armor => $"{Name}  (armor)",
+        _ => Name,
     };
 }
 
