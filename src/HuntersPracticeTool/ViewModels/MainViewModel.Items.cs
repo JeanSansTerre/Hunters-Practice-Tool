@@ -136,6 +136,10 @@ public sealed partial class MainViewModel
     public void ReloadItemCatalog()
     {
         _catalog = ItemCatalog.Load(Settings.GameFolder);
+        // Caryll Rune: "Moon" -> Moon (the tab already says they're runes; Romain).
+        if (_catalog.TryGetValue(ItemCategory.Consumable, out var goods))
+            _catalog[ItemCategory.Consumable] = goods.Select(e => e.Name.StartsWith("Caryll Rune:", StringComparison.OrdinalIgnoreCase)
+                ? e with { Name = e.Name["Caryll Rune:".Length..].Trim().Trim('"', '“', '”').Trim() } : e).ToList();
         _weaponIds = _catalog.TryGetValue(ItemCategory.Weapon, out var w) ? w.Select(e => e.Id).ToHashSet() : new();
         OnPropertyChanged(nameof(ItemNamesSource));
         FilterItems();

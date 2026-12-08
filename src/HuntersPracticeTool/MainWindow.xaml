@@ -320,7 +320,6 @@
                                 </TextBox.InputBindings>
                             </TextBox>
                         </StackPanel>
-                        <TextBlock Text="Search by name or id. Any id typed in can be given, even if it isn't listed." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,6"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <StackPanel Orientation="Horizontal">
