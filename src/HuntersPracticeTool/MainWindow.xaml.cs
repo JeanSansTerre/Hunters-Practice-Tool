@@ -76,6 +76,19 @@ public partial class MainWindow : Window
         if (_vm.GiveItemCommand.CanExecute(null)) _vm.GiveItemCommand.Execute(null);
     }
 
+    private static ViewModels.StatRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as ViewModels.StatRow;
+    private void Stat_Up(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, +1); }
+    private void Stat_Down(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, -1); }
+    private void Stat_Wheel(object sender, MouseWheelEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, e.Delta > 0 ? +1 : -1); e.Handled = true; }
+    private void Stat_GotFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = true; }
+    private void Stat_LostFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = false; }
+    private void Stat_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (RowOf(sender) is not { } r) return;
+        if (e.Key == Key.Enter) { _vm.ApplyStatBox(r); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { r.Editing = false; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
     private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);
     private void Spin_Down(object sender, RoutedEventArgs e) => Spin(sender, -1);
 

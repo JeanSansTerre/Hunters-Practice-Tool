@@ -1,0 +1,119 @@
+using System.Collections.ObjectModel;
+using HuntersPracticeTool.Game;
+
+namespace HuntersPracticeTool.ViewModels;
+
+/// <summary>One stat spin box in the Player tab: shows the game's value, arrows/wheel change it right away, Enter applies a typed value.</summary>
+public sealed class StatRow : ViewModelBase
+{
+    public StatRow(string name, int offset, int min, int index) { Name = name; Offset = offset; Min = min; Index = index; }
+    public string Name { get; }
+    public int Offset { get; }     // in PlayerGameData
+    public int Min { get; }
+    public int Index { get; }      // position in the level-up call (0-5), -1 = insight (written directly)
+    private string _box = "";
+    public string Box { get => _box; set => Set(ref _box, value); }
+    public bool Editing { get; set; }
+}
+
+public sealed partial class MainViewModel
+{
+    // PlayerGameData = [[GameDataMan]+8]. Offsets from the debug menu's status page and LanternEngine (engine_state.cpp).
+    private const int LevelOffset = 0x90;
+    public ObservableCollection<StatRow> Stats { get; } =
+    [
+        new("Vitality", 0x40, 1, 0),
+        new("Endurance", 0x48, 1, 1),
+        new("Strength", 0x58, 1, 2),
+        new("Skill", 0x60, 1, 3),
+        new("Bloodtinge", 0x68, 1, 4),
+        new("Arcane", 0x70, 1, 5),
+        new("Insight", 0x84, 0, -1),
+    ];
+
+    private string _levelText = "-", _playerToolStatus = "";
+    public string LevelText { get => _levelText; private set => Set(ref _levelText, value); }
+    public string PlayerToolStatus { get => _playerToolStatus; private set => Set(ref _playerToolStatus, value); }
+    public RelayCommand RepairWeaponCommand { get; private set; } = null!;
+    public RelayCommand BreakWeaponCommand { get; private set; } = null!;
+    private bool _statBusy;
+
+    private void InitPlayerTools()
+    {
+        RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
+        BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
+        HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
+    }
+
+    private async Task WeaponDurabilityAsync(bool repair)
+    {
+        if (!IsAttached) return;
+        var error = await _items.SetRightWeaponDurabilityAsync(repair);
+        PlayerToolStatus = error ?? (repair ? "Right-hand weapon repaired." : "Right-hand weapon broken (durability 0).");
+        LastAction = PlayerToolStatus;
+    }
+
+    private ulong PlayerData() => _game.Memory is { } m && _game.IsAttached ? m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8) : 0;
+
+    private int? ReadPlayerInt(int offset) =>
+        PlayerData() is var p && p != 0 && _game.Memory!.TryRead(p + (ulong)offset, out int v) ? v : null;
+
+    private void TickStats()
+    {
+        LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
+        foreach (var s in Stats)
+            if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
+    }
+
+    /// <summary>Arrows and mouse wheel.</summary>
+    public void StepStat(StatRow row, int delta)
+    {
+        if (ReadPlayerInt(row.Offset) is not { } v) return;
+        _ = SetStatAsync(row, v + delta);
+    }
+
+    /// <summary>Enter in a stat box.</summary>
+    public void ApplyStatBox(StatRow row)
+    {
+        row.Editing = false;
+        if (int.TryParse(row.Box.Trim(), out var v)) _ = SetStatAsync(row, v);
+    }
+
+    private async Task SetStatAsync(StatRow row, int value)
+    {
+        value = Math.Clamp(value, row.Min, 99);
+        var p = PlayerData();
+        if (p == 0) { PlayerToolStatus = "No character loaded."; return; }
+        if (row.Index < 0)
+        {
+            // Insight: a plain number the game reads when needed (the debug menu edits it the same way).
+            PlayerToolStatus = _game.Memory!.TryWrite(p + (ulong)row.Offset, value) ? $"Insight set to {value}." : "Couldn't set Insight.";
+            row.Box = value.ToString();
+            LastAction = PlayerToolStatus;
+            return;
+        }
+        if (_statBusy) return;
+        _statBusy = true;
+        try
+        {
+            var stats = new int[6];
+            foreach (var s in Stats)
+                if (s.Index >= 0)
+                {
+                    if (ReadPlayerInt(s.Offset) is not { } v) { PlayerToolStatus = "Couldn't read your stats."; return; }
+                    stats[s.Index] = v;
+                }
+            if (ReadPlayerInt(LevelOffset) is not { } level) { PlayerToolStatus = "Couldn't read your level."; return; }
+            var old = stats[row.Index];
+            if (old == value) { row.Box = value.ToString(); return; }
+            stats[row.Index] = value;
+            level = Math.Max(1, level + value - old);
+            var error = await _items.ApplyStatsAsync(level, stats);
+            PlayerToolStatus = error ?? $"{row.Name} set to {value} (level {level}).";
+            LastAction = PlayerToolStatus;
+            row.Box = value.ToString();
+        }
+        finally { _statBusy = false; }
+    }
+}

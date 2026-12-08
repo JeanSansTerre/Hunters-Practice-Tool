@@ -298,6 +298,7 @@ public sealed partial class MainViewModel
 
         TickPendingTeleport();
         TickLiveBoxes();
+        TickStats();
         TickMoves();
     }
 

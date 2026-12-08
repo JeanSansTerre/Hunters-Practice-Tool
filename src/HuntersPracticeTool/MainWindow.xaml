@@ -132,6 +132,49 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Stats">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,4">
+                                    <Run Text="Level" Foreground="{StaticResource Muted}"/> <Run Text="{Binding LevelText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding Stats}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2,12,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="80"/>
+                                                    <ColumnDefinition Width="70"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                                <Grid Grid.Column="1">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                                    <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
+                                                             GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
+                                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
+                                                    <RepeatButton Grid.Column="1" Content="▲" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
+                                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap" Text="Changes go through the game's level-up, so level, max HP and stamina follow (Insight is set directly). Arrows or mouse wheel change a stat right away; or type a value and press Enter."/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Weapon and bullets">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <Button Content="Repair right-hand weapon" Command="{Binding RepairWeaponCommand}" Margin="0,2,8,2"/>
+                                    <Button Content="Break right-hand weapon" Command="{Binding BreakWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
+                                    <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,8,2" ToolTip="Give 5 Blood Bullets"/>
+                                </WrapPanel>
+                                <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
+                            </StackPanel>
+                        </GroupBox>
                         <GroupBox Header="Moves">
                             <StackPanel>
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
@@ -352,7 +395,6 @@
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
-                            <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="8,2,0,2" ToolTip="Give 5 Blood Bullets"/>
                         </StackPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                     </StackPanel>

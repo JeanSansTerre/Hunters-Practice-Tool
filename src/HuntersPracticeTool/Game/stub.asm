@@ -63,4 +63,19 @@ gemcode:
     pop rbx
     mov qword [rel $$+0x1B0], 0
 .gdone:
+    jmp callcode
+
+times 0x500-($-$$) db 0
+callcode:
+    cmp qword [rel $$+0x2A0], 0
+    je .cdone
+    sub rsp, 8
+    mov rdi, [rel $$+0x2B0]
+    mov rsi, [rel $$+0x2B8]
+    mov rdx, [rel $$+0x2C0]
+    call [rel $$+0x2A8]
+    mov [rel $$+0x2C8], rax
+    add rsp, 8
+    mov qword [rel $$+0x2A0], 0
+.cdone:
     ret

@@ -108,8 +108,8 @@ public sealed partial class MainViewModel
         try
         {
             var error = await _items.GiveAsync(ItemCategory.Consumable, 901, 5);
-            ItemStatus = error ?? "Gave 5 x Blood Bullets.";
-            LastAction = ItemStatus;
+            PlayerToolStatus = error ?? "Gave 5 x Blood Bullets.";
+            LastAction = PlayerToolStatus;
         }
         finally { _giving = false; }
     }
@@ -138,6 +138,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("GiveItem", "Give the selected item", () => _ = GiveItemAsync()));
         ReloadItemCatalog();
         InitGemMaker();
+        InitPlayerTools();
     }
 
     public void ReloadItemCatalog()

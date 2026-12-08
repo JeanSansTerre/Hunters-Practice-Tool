@@ -27,7 +27,8 @@ public sealed class ItemSpawner
         Orig = 0x120, AddFn = 0x128, Result = 0x130, Frames = 0x138,
         WarpFlag = 0x140, WarpRes = 0x148, WarpFn = 0x168, WarpBlock = 0x180, WarpPos = 0x190, WarpRot = 0x1A0, CaveSize = 0x1000,
         GemFlag = 0x1B0, GemMan = 0x1B8, GemHandle = 0x1C0, GemCreateFn = 0x1C8, GemAddFn = 0x1D0, GemReleaseFn = 0x1D8,
-        GemResult = 0x1E0, GemRecipe = 0x200, GemCode = 0x400;
+        GemResult = 0x1E0, GemRecipe = 0x200, GemCode = 0x400,
+        CallFlag = 0x2A0, CallFn = 0x2A8, CallArgs = 0x2B0, CallResult = 0x2C8, CallBuffer = 0x2E0, CallCode = 0x500;
     // Blood gems (the debug menu's "Get gem", image 0x14D6120): create the gem from a recipe (GemGenParam id and row, shape,
     // up to six GemeffectParam ids and rows) with 0x1A87E20(&handle, G, &recipe), G = [0x553E990]; add it with 0x14CDA70
     // (EquipGameData, 0, &handle, 1, 0, 1, 0); release the handle with 0x1A8BC00.
@@ -62,6 +63,28 @@ public sealed class ItemSpawner
     // At cave + 0x400 (past the data): if [gemFlag]: create(&handle, G, &recipe); add(EquipGameData, 0, &handle, 1, 0, 1, 0);
     // release(&handle); gemFlag = 0; ret   (the same three calls as the debug menu's "Get gem")
     private static readonly byte[] GemStub =
+    [
+        0x48, 0x83, 0x3D, 0xA8, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x7B, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x05,
+        0xA6, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x3D, 0x9F, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35,
+        0x90, 0xFD, 0xFF, 0xFF, 0x48, 0x8D, 0x15, 0xD1, 0xFD, 0xFF, 0xFF, 0xFF, 0x15, 0x93, 0xFD, 0xFF, 0xFF, 0x48,
+        0xC7, 0x04, 0x24, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x3D, 0xC4, 0xFC, 0xFF, 0xFF, 0x31, 0xF6, 0x48, 0x8D,
+        0x15, 0x73, 0xFD, 0xFF, 0xFF, 0xB9, 0x01, 0x00, 0x00, 0x00, 0x45, 0x31, 0xC0, 0x41, 0xB9, 0x01, 0x00, 0x00,
+        0x00, 0xFF, 0x15, 0x6F, 0xFD, 0xFF, 0xFF, 0x48, 0x89, 0x05, 0x78, 0xFD, 0xFF, 0xFF, 0x48, 0x8D, 0x3D, 0x51,
+        0xFD, 0xFF, 0xFF, 0xFF, 0x15, 0x63, 0xFD, 0xFF, 0xFF, 0x48, 0x83, 0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x2B,
+        0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xEB, 0x79,
+    ];
+
+    // At cave + 0x500: if [callFlag]: result = fn(arg0, arg1, arg2); callFlag = 0; ret   (one game function on the game thread)
+    private static readonly byte[] CallStub =
+    [
+        0x48, 0x83, 0x3D, 0x98, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x35, 0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3D, 0x9B,
+        0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35, 0x9C, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x15, 0x9D, 0xFD, 0xFF, 0xFF, 0xFF,
+        0x15, 0x7F, 0xFD, 0xFF, 0xFF, 0x48, 0x89, 0x05, 0x98, 0xFD, 0xFF, 0xFF, 0x48, 0x83, 0xC4, 0x08, 0x48, 0xC7,
+        0x05, 0x61, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xC3,
+    ];
+
+    // The gem part of 0.1.192 to 0.1.204 (ended with ret, no call part): recognised so a running game moves to this one.
+    private static readonly byte[] PreviousGemStub =
     [
         0x48, 0x83, 0x3D, 0xA8, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x7B, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x05,
         0xA6, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x3D, 0x9F, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35,
@@ -127,6 +150,15 @@ public sealed class ItemSpawner
             var old = new byte[PreviousStub.Length];
             if (m.Read(BitConverter.ToUInt64(current, 6), old) && old.AsSpan().SequenceEqual(PreviousStub)) legacy = true;
         }
+        if (!legacy && readable)
+        {
+            // 0.1.192 to 0.1.204: same main part, older gem part.
+            var at = IsOurJump(current) ? BitConverter.ToUInt64(current, 6) : target;
+            var main = new byte[Stub.Length];
+            var gem = new byte[PreviousGemStub.Length];
+            if (m.Read(at, main) && main.AsSpan().SequenceEqual(Stub) && m.Read(at + GemCode, gem) && gem.AsSpan().SequenceEqual(PreviousGemStub))
+                legacy = true;
+        }
         if (target == pacer || legacy)
         {
             var cave = m.AllocExecutableNear(site, CaveSize);
@@ -140,13 +172,14 @@ public sealed class ItemSpawner
                 if (!m.Read(jump, pad)) { Status = "The game's code padding can't be read (other version or port?)."; return false; }
                 if (pad.Any(b => b != 0) && !IsOurJump(pad)) { Status = "The game's code padding isn't empty (other version or port?)."; return false; }
             }
-            if (!m.Write(cave, Stub) || !m.Write(cave + GemCode, GemStub) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
+            if (!m.Write(cave, Stub) || !m.Write(cave + GemCode, GemStub) || !m.Write(cave + CallCode, CallStub) || !m.TryWrite(cave + CallFlag, 0UL) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
                 || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn))
                 || !m.TryWrite(cave + GemFlag, 0UL) || !m.TryWrite(cave + GemCreateFn, _game.Abs(GemCreateFnOff))
                 || !m.TryWrite(cave + GemAddFn, _game.Abs(GemAddFnOff)) || !m.TryWrite(cave + GemReleaseFn, _game.Abs(GemReleaseFnOff)))
             { Status = "Couldn't write the helper."; return false; }
             m.FlushCode(cave, Stub.Length);
             m.FlushCode(cave + GemCode, GemStub.Length);
+            m.FlushCode(cave + CallCode, CallStub.Length);
             var dest = cave;
             if (jump != 0)
             {
@@ -173,7 +206,9 @@ public sealed class ItemSpawner
                 readable = m.Read(target, current);
             }
             var gemPart = new byte[GemStub.Length];
-            if (!readable || !current.AsSpan().SequenceEqual(Stub) || !m.Read(target + GemCode, gemPart) || !gemPart.AsSpan().SequenceEqual(GemStub))
+            var callPart = new byte[CallStub.Length];
+            if (!readable || !current.AsSpan().SequenceEqual(Stub) || !m.Read(target + GemCode, gemPart) || !gemPart.AsSpan().SequenceEqual(GemStub)
+                || !m.Read(target + CallCode, callPart) || !callPart.AsSpan().SequenceEqual(CallStub))
             { Status = "Another program changed this part of the game's code; items are off."; return false; }
             _cave = target;
         }
@@ -308,5 +343,70 @@ public sealed class ItemSpawner
         return frames1 == frames0
             ? "The game isn't running its frames (paused, loading or in a menu?). Nothing was given."
             : "The game didn't take the gem in time.";
+    }
+
+    /// <summary>
+    /// Runs one game function on the game thread (SysV, up to three arguments). Returns an error message, or null when it ran.
+    /// </summary>
+    private async Task<string?> CallAsync(ulong fnOffset, ulong a0, ulong a1, ulong a2)
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var m = _game.Memory!;
+        if (!m.TryRead(_cave + Frames, out ulong frames0)) { _cave = 0; return "Helper lost (game restarted?). Try again."; }
+        for (var i = 0; i < 40 && m.TryRead(_cave + CallFlag, out ulong busy) && busy != 0; i++) await Task.Delay(25);
+        var args = new byte[0x18];
+        BitConverter.TryWriteBytes(args.AsSpan(0x00), a0);
+        BitConverter.TryWriteBytes(args.AsSpan(0x08), a1);
+        BitConverter.TryWriteBytes(args.AsSpan(0x10), a2);
+        if (!m.Write(_cave + CallArgs, args) || !m.TryWrite(_cave + CallFn, _game.Abs(fnOffset)) || !m.TryWrite(_cave + CallResult, 0UL)
+            || !m.TryWrite(_cave + CallFlag, 1UL))
+            return "Couldn't write the request.";
+        for (var i = 0; i < 80; i++)
+        {
+            await Task.Delay(25);
+            if (m.TryRead(_cave + CallFlag, out ulong f) && f == 0) return null;
+        }
+        m.TryRead(_cave + Frames, out ulong frames1);
+        m.TryWrite(_cave + CallFlag, 0UL);
+        return frames1 == frames0
+            ? "The game isn't running its frames (paused, loading or in a menu?). Nothing changed."
+            : "The game didn't answer in time.";
+    }
+
+    // The player's durability change (image 0x18FBAB0: PlayerIns, equip slot 0-7, delta), which calls the game's
+    // ChangeDurability (0x14D24E0, LanternEngine's "repair weapons" cheat) and updates the weapon's durability state.
+    // The game clamps the result to 0..max. Slots: left hand 2*i, right hand 2*i+1, i = active index at [[chr+0x4B8]+0x10]
+    // for the right hand (+0xC left), as the game's own code (image 0x18FB890) computes them.
+    private const ulong PlayerDurabilityFn = 0x18FBAB0;
+
+    /// <summary>Repairs (<paramref name="repair"/> true) or breaks the weapon in the active right-hand slot.</summary>
+    public async Task<string?> SetRightWeaponDurabilityAsync(bool repair)
+    {
+        var m = _game.Memory;
+        if (m is null || !_game.IsAttached) return "Waiting for the game.";
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return "No character loaded.";
+        var asm = m.ResolvePointerChain(chr + 0x4B8);
+        if (asm == 0 || !m.TryRead(asm + 0x10, out int index) || index is < 0 or > 2) return "Couldn't read the right-hand weapon slot.";
+        var slot = 2 * index + 1;
+        var delta = repair ? 99999 : -99999;
+        return await CallAsync(PlayerDurabilityFn, chr, (ulong)slot, unchecked((ulong)(long)delta));
+    }
+
+    // The level-up menu's "apply" (image 0x1C13D00, the one LanternEngine's rebirth calls): takes {?, ?, level, vitality,
+    // endurance, strength, skill, bloodtinge, arcane}, writes them to PlayerGameData (+0x90, +0x40, +0x48, +0x58, +0x60,
+    // +0x68, +0x70) and recomputes max HP, stamina and the rest the way a real level up does.
+    private const ulong LevelUpApplyFn = 0x1C13D00;
+
+    /// <summary>Sets level and the six stats the way the level-up menu does. Returns an error message, or null.</summary>
+    public async Task<string?> ApplyStatsAsync(int level, IReadOnlyList<int> stats)
+    {
+        if (stats.Count != 6) return "Six stats needed.";
+        if (_cave == 0 && !Install()) return Status;
+        var data = new byte[0x24];
+        BitConverter.TryWriteBytes(data.AsSpan(0x08), level);
+        for (var i = 0; i < 6; i++) BitConverter.TryWriteBytes(data.AsSpan(0x0C + i * 4), stats[i]);
+        if (!_game.Memory!.Write(_cave + CallBuffer, data)) return "Couldn't write the request.";
+        return await CallAsync(LevelUpApplyFn, _cave + CallBuffer, 0, 0);
     }
 }
