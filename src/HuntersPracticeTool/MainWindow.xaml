@@ -264,6 +264,19 @@
                                 </DockPanel>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Debug views (test: does the game still draw them?)">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding DebugViews}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Text="These switch on the developers' own debug drawing, left in the game. If nothing shows up, the game no longer draws them and the tool will have to draw hitboxes itself."/>
+                            </StackPanel>
+                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

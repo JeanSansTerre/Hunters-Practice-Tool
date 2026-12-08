@@ -16,8 +16,52 @@ public sealed class StatRow : ViewModelBase
     public bool Editing { get; set; }
 }
 
+/// <summary>One of the game's leftover debug draw switches (a byte the debug menu toggles).</summary>
+public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write) : ViewModelBase
+{
+    public string Name { get; } = name;
+    public string Hint { get; } = hint;
+    public Func<ulong> Address { get; } = address;
+    private bool _on;
+    public bool IsChecked
+    {
+        get => _on;
+        set
+        {
+            if (_on == value) return;
+            var a = Address();
+            if (a == 0 || !write(a, value)) { OnPropertyChanged(); return; }
+            _on = value; OnPropertyChanged();
+        }
+    }
+    public void Sync(bool value) { if (_on != value) { _on = value; OnPropertyChanged(nameof(IsChecked)); } }
+}
+
 public sealed partial class MainViewModel
 {
+    // Debug menu switches found in the game's code (image offsets). "All Draw Hit": byte [[0x553E880]]+0x32 (chr debug
+    // menu, BN 0x1D2163B); "damage hit position": byte 0x553E89C (BN 0x1D22C22, read in the hit code BN 0x1E2D66A);
+    // map low / high hit debug display: 0x556E8F0 / 0x556E8F1 (BN 0x1C89956).
+    public ObservableCollection<DebugViewToggle> DebugViews { get; } = new();
+
+    private void InitDebugViews()
+    {
+        bool W(ulong a, bool on) => _game.Memory is { } m && m.TryWrite(a, (byte)(on ? 1 : 0));
+        ulong G(ulong off) => _game.Memory is not null && _game.IsAttached ? _game.Abs(off) : 0;
+        DebugViews.Add(new("All Draw Hit (character hit capsules?)", "Debug menu: All Draw Hit, for every character.",
+            () => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553E880)) is var p && p != 0 ? p + 0x32 : 0, W));
+        DebugViews.Add(new("Damage hit positions", "Debug menu: ダメージヒット位置表示 (show where hits land).", () => G(0x553E89C), W));
+        DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
+        DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
+    }
+
+    private void TickDebugViews()
+    {
+        if (_game.Memory is not { } m) return;
+        foreach (var v in DebugViews)
+            if (v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync(b != 0);
+    }
+
     // PlayerGameData = [[GameDataMan]+8]. Offsets from the debug menu's status page and LanternEngine (engine_state.cpp).
     private const int LevelOffset = 0x90;
     public ObservableCollection<StatRow> Stats { get; } =
@@ -40,6 +84,7 @@ public sealed partial class MainViewModel
 
     private void InitPlayerTools()
     {
+        InitDebugViews();
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
@@ -83,6 +128,7 @@ public sealed partial class MainViewModel
 
     private void TickStats()
     {
+        TickDebugViews();
         if (_infinitePoise) ApplyPoise(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
