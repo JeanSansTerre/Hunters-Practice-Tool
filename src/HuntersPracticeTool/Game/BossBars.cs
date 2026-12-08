@@ -74,7 +74,11 @@ public sealed partial class GameConnection
         }
     }
 
-    private static readonly string[] GaugeNames = ["Poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
+    // The game's 5 resistance slots, labelled in its debug display 毒 (poison), 猛毒 (rapid poison), 出血 (bleed),
+    // 呪 (curse) and 獣化 (beasthood). Bleed and beasthood are engine slots nothing in Bloodborne builds up on an
+    // enemy (Romain), so they aren't shown.
+    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
+    private static readonly int[] ShownGauges = [0, 1, 3];
 
     /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
     public List<BossInfo> ReadBossBars()
@@ -114,9 +118,7 @@ public sealed partial class GameConnection
             var buf = new byte[40];
             if (m.Read(resist + Offsets.Resist_Current, buf))
             {
-                gauges = new StatusGauge[5];
-                for (var i = 0; i < 5; i++)
-                    gauges[i] = new StatusGauge(GaugeNames[i], BitConverter.ToInt32(buf, i * 4), BitConverter.ToInt32(buf, 20 + i * 4));
+                gauges = ShownGauges.Select(i => new StatusGauge(GaugeNames[i], BitConverter.ToInt32(buf, i * 4), BitConverter.ToInt32(buf, 20 + i * 4))).ToArray();
             }
         }
 
