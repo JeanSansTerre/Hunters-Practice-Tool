@@ -328,6 +328,14 @@
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
+                            <ListBox ItemsSource="{Binding WeaponVariants}" SelectedIndex="{Binding WeaponVariant}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                     Visibility="{Binding ShowVariants, Converter={StaticResource BoolToVis}}" ToolTip="Normal, Lost or Uncanny version of the weapon">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                            </ListBox>
                             <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{StaticResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
                             <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
                                 <Grid Width="80" Margin="0,2">

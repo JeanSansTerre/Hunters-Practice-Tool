@@ -16,6 +16,22 @@ public sealed partial class MainViewModel
     private bool _giving;
 
     public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
+
+    // Weapon variants: Uncanny = id + 10000, Lost = id + 20000 (Chikage 2000000, Uncanny 2010000, Lost 2020000).
+    // The list shows each weapon once; the variant is picked apart (Romain).
+    public static IReadOnlyList<string> WeaponVariants { get; } = ["Normal", "Lost", "Uncanny"];
+    private int _weaponVariant;
+    public int WeaponVariant { get => _weaponVariant; set => Set(ref _weaponVariant, Math.Clamp(value, 0, 2)); }
+    private static int VariantOffset(int variant) => variant switch { 1 => 20000, 2 => 10000, _ => 0 };
+    private HashSet<int> _weaponIds = new();
+    private bool HasVariants(ItemEntry? e) =>
+        e is { Category: ItemCategory.Weapon } && (_weaponIds.Contains(e.Id + 10000) || _weaponIds.Contains(e.Id + 20000));
+    public bool ShowVariants => HasVariants(_selectedItem);
+
+    /// <summary>A weapon row the list leaves out: bare fists, and the Uncanny/Lost copies of a listed weapon.</summary>
+    private bool HiddenWeapon(ItemEntry e) =>
+        e.Category == ItemCategory.Weapon
+        && (e.Id == 1000000 || ((e.Id / 10000) % 10 is 1 or 2 && _weaponIds.Contains(e.Id - (e.Id / 10000) % 10 * 10000)));
     public ObservableCollection<ItemEntry> ItemList { get; } = new();
     public RelayCommand GiveItemCommand { get; private set; } = null!;
     public RelayCommand PickGameFolderCommand { get; private set; } = null!;
@@ -45,6 +61,7 @@ public sealed partial class MainViewModel
     public void ReloadItemCatalog()
     {
         _catalog = ItemCatalog.Load(Settings.GameFolder);
+        _weaponIds = _catalog.TryGetValue(ItemCategory.Weapon, out var w) ? w.Select(e => e.Id).ToHashSet() : new();
         OnPropertyChanged(nameof(ItemNamesSource));
         FilterItems();
     }
@@ -67,7 +84,7 @@ public sealed partial class MainViewModel
     public ItemEntry? SelectedItem
     {
         get => _selectedItem;
-        set { if (Set(ref _selectedItem, value)) OnPropertyChanged(nameof(IsWeapon)); }
+        set { if (Set(ref _selectedItem, value)) { OnPropertyChanged(nameof(IsWeapon)); OnPropertyChanged(nameof(ShowVariants)); } }
     }
     public int ItemCount { get => _itemCount; set => Set(ref _itemCount, Math.Clamp(value, 1, 999)); }
     public int ItemLevel { get => _itemLevel; set => Set(ref _itemLevel, Math.Clamp(value, 0, 10)); }
@@ -88,11 +105,11 @@ public sealed partial class MainViewModel
             foreach (var cat in ItemCategories.OrderBy(c => c == _itemCategory ? 0 : 1))
                 if (_catalog.TryGetValue(cat, out var l))
                     foreach (var e in l)
-                        if (e.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ItemList.Add(e);
+                        if (!HiddenWeapon(e) && e.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ItemList.Add(e);
         }
         else
             foreach (var e in list)
-                if (q.Length == 0 || e.Id.ToString().Contains(q))
+                if ((q.Length == 0 && !HiddenWeapon(e)) || (q.Length > 0 && e.Id.ToString().Contains(q)))
                     ItemList.Add(e);
         // A typed number that isn't in the list can still be given.
         if (int.TryParse(q, out var id) && id > 0 && !list.Any(e => e.Id == id))
@@ -107,11 +124,14 @@ public sealed partial class MainViewModel
         _giving = true;
         try
         {
-            var id = item.Category == ItemCategory.Weapon ? item.Id + _itemLevel * 100 : item.Id;
+            var variant = HasVariants(item) && _weaponIds.Contains(item.Id + VariantOffset(_weaponVariant)) ? VariantOffset(_weaponVariant) : 0;
+            var name = variant == 0 ? item.Name
+                : _catalog[ItemCategory.Weapon].FirstOrDefault(e => e.Id == item.Id + variant)?.Name ?? $"{WeaponVariants[_weaponVariant]} {item.Name}";
+            var id = item.Category == ItemCategory.Weapon ? item.Id + variant + _itemLevel * 100 : item.Id;
             var count = item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
-            ItemStatus = $"Giving {count} x {item.Name}...";
+            ItemStatus = $"Giving {count} x {name}...";
             var error = await _items.GiveAsync(item.Category, id, count);
-            ItemStatus = error ?? $"Gave {count} x {item.Name}" + (item.Category == ItemCategory.Weapon && _itemLevel > 0 ? $" +{_itemLevel}" : "")
+            ItemStatus = error ?? $"Gave {count} x {name}" + (item.Category == ItemCategory.Weapon && _itemLevel > 0 ? $" +{_itemLevel}" : "")
                 + ".";
             LastAction = ItemStatus;
         }
