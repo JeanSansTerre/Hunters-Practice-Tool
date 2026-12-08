@@ -167,8 +167,8 @@ public sealed partial class MainViewModel
         ItemList.Clear();
         var all = _catalog.TryGetValue(_itemCategory, out var full) ? full : [];
         var list = all.Where(e => GroupOf(e) == _itemGroup).ToList();
-        // Weapons, firearms and armor alphabetically (Romain); goods keep the game's order.
-        if (_itemGroup is GroupWeapons or GroupFirearms or GroupArmor)
+        // Weapons, firearms, armor and hunter tools alphabetically (Romain); other goods keep the game's order.
+        if (_itemGroup is GroupWeapons or GroupFirearms or GroupArmor or GroupTools)
             list = list.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
         var q = _itemSearch.Trim();
         var number = int.TryParse(q, out _);
