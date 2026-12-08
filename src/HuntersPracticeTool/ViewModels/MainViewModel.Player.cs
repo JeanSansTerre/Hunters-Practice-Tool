@@ -80,6 +80,15 @@ public sealed partial class MainViewModel
             if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) W(gate, false);
             return true;
         }
+        // "All Draw Hit" ([[0x553E880]]+0x32, BN 0x1D2163B) is read inside ChrIns::DbgDraw (BN 0x1CD4346), so it showed
+        // nothing in 0.2.210 while the gate above was set. Same gate handling as enemy sight.
+        bool ChrDraw(ulong a, bool on)
+        {
+            if (!W(a, on)) return false;
+            if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) W(gate, false);
+            return true;
+        }
+        DebugViews.Add(new("Hurtboxes", "Draws characters' own hit shapes (where they can be hit). The game's All Draw Hit switch.", () => Obj(0x553E880, 0x32), ChrDraw));
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
