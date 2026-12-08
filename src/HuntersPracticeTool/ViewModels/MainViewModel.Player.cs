@@ -69,6 +69,10 @@ public sealed partial class MainViewModel
         DebugViews.Add(new("Navmesh: under you", "Draws the navmesh you're standing on.", () => Obj(0x5540208, 0x2C91), W));
         DebugViews.Add(new("Navmesh: nearby", "Draws the navmeshes near you.", () => Obj(0x5540208, 0x2C92), W));
         DebugViews.Add(new("Event regions", "Draws event areas (trigger zones) in white, blue when something reacts.", () => Obj(0x5540050, 0x10), W));
+        // Enemy sight is drawn from each character's debug draw: WorldChrMan loop BN 0x1D18F80 calls ChrIns::DbgDraw
+        // (vtable slot 0x678) unless byte [[0x553E880]]+0x130 ("ChrIns::DbgDraw無効にするか", BN 0x1D22F6C) is set; that
+        // reaches the AI draw (BN 0x1696AF0) -> sight component (BN 0x16A9F40) -> sight draw (BN 0x16AEDD0).
+        DebugViews.Add(new("Character debug draw", "Lets characters run their debug draw (needed for enemy sight). Ticked = allowed.", () => Obj(0x553E880, 0x130), W, true));
         DebugViews.Add(new("Enemy sight (height)", "Draws every enemy's search range, vertical angle.", () => G(0x5544804), W));
         DebugViews.Add(new("Enemy sight (width)", "Draws every enemy's search range, horizontal angle.", () => G(0x5544805), W));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
