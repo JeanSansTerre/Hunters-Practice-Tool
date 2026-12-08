@@ -17,11 +17,12 @@ public sealed class StatRow : ViewModelBase
 }
 
 /// <summary>One of the game's leftover debug draw switches (a byte the debug menu toggles).</summary>
-public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write) : ViewModelBase
+public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write, bool inverted = false) : ViewModelBase
 {
     public string Name { get; } = name;
     public string Hint { get; } = hint;
     public Func<ulong> Address { get; } = address;
+    public bool Inverted { get; } = inverted;
     private bool _on;
     public bool IsChecked
     {
@@ -30,7 +31,7 @@ public sealed class DebugViewToggle(string name, string hint, Func<ulong> addres
         {
             if (_on == value) return;
             var a = Address();
-            if (a == 0 || !write(a, value)) { OnPropertyChanged(); return; }
+            if (a == 0 || !write(a, value != Inverted)) { OnPropertyChanged(); return; }
             _on = value; OnPropertyChanged();
         }
     }
@@ -55,6 +56,12 @@ public sealed partial class MainViewModel
         DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres, DamageMan +0x30, as in DS3/Sekiro tools).", () => Dmg(0x30), W));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
         DebugViews.Add(new("Attack hit info", "Debug menu: DamageMan デバッグ情報表示 (text next to hits).", () => Dmg(0x31), W));
+        // Debug menu "デバッグ描画制御": map / object / character / SFX draw switches, bytes image 0x5127B88..0x5127B8B
+        // (1 = drawn; menu BN 0x222FE75). "Hide" writes 0.
+        DebugViews.Add(new("Hide map", "Stops drawing the map (ground and walls), so hitboxes and collision stand out.", () => G(0x5127B88), W, true));
+        DebugViews.Add(new("Hide objects", "Stops drawing objects (doors, lamps, breakables...).", () => G(0x5127B89), W, true));
+        DebugViews.Add(new("Hide characters", "Stops drawing characters (you and enemies); hitboxes still show.", () => G(0x5127B8A), W, true));
+        DebugViews.Add(new("Hide effects", "Stops drawing effects (SFX: fire, sparks, fog...).", () => G(0x5127B8B), W, true));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
     }
@@ -63,7 +70,7 @@ public sealed partial class MainViewModel
     {
         if (_game.Memory is not { } m) return;
         foreach (var v in DebugViews)
-            if (v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync(b != 0);
+            if (v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
     }
 
     // PlayerGameData = [[GameDataMan]+8]. Offsets from the debug menu's status page and LanternEngine (engine_state.cpp).
