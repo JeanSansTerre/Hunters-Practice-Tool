@@ -73,8 +73,15 @@ public sealed partial class MainViewModel
         // (vtable slot 0x678) unless byte [[0x553E880]]+0x130 ("ChrIns::DbgDraw無効にするか", BN 0x1D22F6C) is set; that
         // reaches the AI draw (BN 0x1696AF0) -> sight component (BN 0x16A9F40) -> sight draw (BN 0x16AEDD0).
         DebugViews.Add(new("Character debug draw", "Lets characters run their debug draw (needed for enemy sight). Ticked = allowed.", () => Obj(0x553E880, 0x130), W, true));
-        DebugViews.Add(new("Enemy sight (height)", "Draws every enemy's search range, vertical angle.", () => G(0x5544804), W));
-        DebugViews.Add(new("Enemy sight (width)", "Draws every enemy's search range, horizontal angle.", () => G(0x5544805), W));
+        // Turning a sight view on also allows character debug draw (Romain confirmed 0.2.234: both are needed).
+        bool Sight(ulong a, bool on)
+        {
+            if (!W(a, on)) return false;
+            if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) W(gate, false);
+            return true;
+        }
+        DebugViews.Add(new("Enemy sight (height)", "Draws every enemy's sight range, vertical cone. Also turns on Character debug draw.", () => G(0x5544804), Sight));
+        DebugViews.Add(new("Enemy sight (width)", "Draws every enemy's sight range, horizontal cone. Also turns on Character debug draw.", () => G(0x5544805), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
     }
