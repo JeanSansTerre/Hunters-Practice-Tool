@@ -235,8 +235,10 @@ public sealed partial class MainViewModel
             var count = GroupOf(item) is GroupKey or GroupTools ? 1 : item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
             ItemStatus = $"Giving {count} x {name}...";
             var error = await _items.GiveAsync(item.Category, id, count);
+            // Weapons the game hands out this way come with their gem slots closed: open the ones the level allows.
+            var slots = error is null && item.Category == ItemCategory.Weapon && _itemLevel > 0 ? _items.OpenAllWeaponSlots() : 0;
             ItemStatus = error ?? $"Gave {count} x {name}" + (item.Category == ItemCategory.Weapon && _itemLevel > 0 ? $" +{_itemLevel}" : "")
-                + ".";
+                + (slots > 0 ? $", {slots} gem slot(s) opened" : "") + ".";
             LastAction = ItemStatus;
         }
         finally { _giving = false; }

@@ -508,4 +508,50 @@ public sealed class ItemSpawner
         LastSlotLog = $"item {item:X} id {id}" + log + after;
         return (open == 0 ? $"This weapon has no gem slots at +{level}." : $"+{level}: {open} gem slot(s) should be open, {opened} opened now.") + "\n" + LastSlotLog;
     }
+
+    // Gaitem table (from the lookup above): GaitemMan = [image+0x553E990], item = [GaitemMan + (handle & 0xFFFF) * 8 + 8],
+    // valid when [item+8] == handle. Weapon records use vtable image 0x5336330.
+    private const ulong WeaponItemVtable = 0x5336330;
+
+    /// <summary>
+    /// Opens the gem slots every weapon the player owns should have at its upgrade level (weapons the tool gave come with
+    /// all slots closed). Data only. Returns how many slots it opened, or -1 when the tables can't be read.
+    /// </summary>
+    public int OpenAllWeaponSlots()
+    {
+        var m = _game.Memory;
+        if (m is null || !_game.IsAttached) return -1;
+        var man = m.ResolvePointerChain(_game.Abs(GemManPtr));
+        if (man == 0) return -1;
+        var tables = new ParamTables(m, _game.ImageBase);
+        var t = tables.Find("WeaponGenParam");
+        var rows = t is null ? null : tables.Rows(t.Value)?.ToDictionary(r => r.Id, r => r.Data);
+        if (rows is null) return -1;
+        var ptrs = new byte[0x10000 * 8];
+        if (!m.Read(man + 8, ptrs)) return -1;
+        var vtable = _game.Abs(WeaponItemVtable);
+        var opened = 0;
+        var rec = new byte[0x70];
+        for (var k = 0; k < 0x10000; k++)
+        {
+            var item = BitConverter.ToUInt64(ptrs, k * 8);
+            if (item == 0 || !m.Read(item, rec) || BitConverter.ToUInt64(rec, 0) != vtable) continue;
+            var handle = BitConverter.ToUInt32(rec, 8);
+            if ((handle & 0xFFFF) != k) continue;
+            var id = BitConverter.ToInt32(rec, 0xC);
+            if (id <= 0) continue;
+            var level = id % 10000 / 100;
+            if (level < 1 || !rows.TryGetValue((uint)(id - level * 100), out var row) || row == 0) continue;
+            var shapes = new byte[3];
+            if (!m.Read(row + 0x2D, shapes)) continue;
+            for (var i = 0; i < 3; i++)
+            {
+                if (shapes[i] is 0 or > 4 || level < SlotOpenLevels[i]) continue;
+                var o = 0x38 + i * 0x10;
+                if (BitConverter.ToUInt32(rec, o) != 0x80000000 || BitConverter.ToUInt32(rec, o + 4) != 0) continue;
+                if (m.TryWrite(item + (ulong)o, 1 << (shapes[i] - 1))) opened++;
+            }
+        }
+        return opened;
+    }
 }
