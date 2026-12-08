@@ -43,6 +43,7 @@ public sealed partial class MainViewModel
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
 
@@ -59,8 +60,30 @@ public sealed partial class MainViewModel
     private int? ReadPlayerInt(int offset) =>
         PlayerData() is var p && p != 0 && _game.Memory!.TryRead(p + (ulong)offset, out int v) ? v : null;
 
+    // Infinite poise: the game's "event super armor" bit, byte [[chr+0x3B0]+0x48]+0x22 bit 0 (debug display "EventSuperArmor",
+    // image 0x18D05EE). The hit reaction code (image 0x1A2C1B7) treats a character with it set as having super armor, so
+    // hits don't stagger. Events can set and clear it, so the tool sets it again every tick while the toggle is on.
+    private bool _infinitePoise;
+    public bool InfinitePoise
+    {
+        get => _infinitePoise;
+        set { if (Set(ref _infinitePoise, value)) { ApplyPoise(value, true); LastAction = value ? "Infinite poise on" : "Infinite poise off"; } }
+    }
+
+    private void ApplyPoise(bool on, bool force)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return;
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return;
+        var module = m.ResolvePointerChain(chr + 0x3B0, 0x48);
+        if (module == 0 || !m.TryRead(module + 0x22, out byte b)) return;
+        var want = on ? (byte)(b | 1) : (byte)(b & ~1);
+        if (want != b && (on || force)) m.TryWrite(module + 0x22, want);
+    }
+
     private void TickStats()
     {
+        if (_infinitePoise) ApplyPoise(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
             if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
