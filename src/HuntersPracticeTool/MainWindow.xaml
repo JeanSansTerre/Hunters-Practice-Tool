@@ -303,14 +303,14 @@
             <TabItem Header="Items">
                 <DockPanel Margin="4,8">
                     <StackPanel DockPanel.Dock="Top">
+                        <ListBox ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Margin="0,0,0,6" HorizontalAlignment="Left">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
                         <StackPanel Orientation="Horizontal">
-                            <ListBox ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Margin="0,0,8,0" VerticalAlignment="Center">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                            </ListBox>
                             <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="0,0,4,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
                                      Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
