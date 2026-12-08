@@ -313,7 +313,12 @@
                             </ListBox>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
                                      Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
-                                     ToolTip="Type part of a name, or an item id"/>
+                                     ToolTip="Type part of a name, or an item id (Esc clears)">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Escape" Command="{Binding ClearItemSearchCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="4,0,0,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                         </StackPanel>
                         <TextBlock Text="Search by name or id. Any id typed in can be given, even if it isn't listed." Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,6"/>
                     </StackPanel>

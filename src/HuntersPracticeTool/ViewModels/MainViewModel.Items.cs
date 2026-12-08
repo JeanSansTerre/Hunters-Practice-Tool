@@ -35,6 +35,7 @@ public sealed partial class MainViewModel
     public ObservableCollection<ItemEntry> ItemList { get; } = new();
     public RelayCommand GiveItemCommand { get; private set; } = null!;
     public RelayCommand PickGameFolderCommand { get; private set; } = null!;
+    public RelayCommand ClearItemSearchCommand { get; private set; } = null!;
     public string GameFolderText => Settings.GameFolder ?? "not set";
 
     private void PickGameFolder()
@@ -54,6 +55,7 @@ public sealed partial class MainViewModel
         _items = new ItemSpawner(_game);
         GiveItemCommand = new RelayCommand(() => _ = GiveItemAsync(), () => IsAttached && SelectedItem is not null && !_giving);
         PickGameFolderCommand = new RelayCommand(PickGameFolder);
+        ClearItemSearchCommand = new RelayCommand(() => ItemSearch = "");
         HotkeyActions.Add(new HotkeyActionViewModel("GiveItem", "Give the selected item", () => _ = GiveItemAsync()));
         ReloadItemCatalog();
     }
