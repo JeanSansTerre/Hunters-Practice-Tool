@@ -6,14 +6,25 @@ namespace HuntersPracticeTool.ViewModels;
 /// <summary>One effect line of the Gem maker: an effect type, then one of the values the game defines for it.</summary>
 public sealed class GemEffectSlot : ViewModelBase
 {
-    public const string None = "(none)";
     private readonly Action _changed;
     private string? _type;
     private GemEffectValue? _value;
+    private bool _enabled;
 
-    public GemEffectSlot(string title, Action changed) { Title = title; _changed = changed; }
+    public GemEffectSlot(string title, bool optional, Action changed)
+    {
+        Title = title; Optional = optional; _enabled = !optional; _changed = changed;
+    }
 
     public string Title { get; }
+    /// <summary>Effects 2 and 3 can be switched off (Romain); effect 1 is always on.</summary>
+    public bool Optional { get; }
+    public bool Fixed => !Optional;
+    public bool Enabled
+    {
+        get => _enabled;
+        set { if (Set(ref _enabled, value || !Optional)) _changed(); }
+    }
     public ObservableCollection<string> Types { get; } = new();
     public ObservableCollection<GemEffectValue> Values { get; } = new();
 
@@ -38,7 +49,7 @@ public sealed class GemEffectSlot : ViewModelBase
         set { if (Set(ref _value, value)) _changed(); }
     }
 
-    public GemEffectValue? Chosen => _type is null or None ? null : _value;
+    public GemEffectValue? Chosen => _enabled && _type is not null ? _value : null;
 }
 
 /// <summary>
@@ -65,14 +76,13 @@ public sealed partial class MainViewModel
 
     private void InitGemMaker()
     {
-        GemSlots.Add(new GemEffectSlot("Effect 1", UpdateGemSlots));
-        GemSlots.Add(new GemEffectSlot("Effect 2", UpdateGemSlots));
-        GemSlots.Add(new GemEffectSlot("Effect 3", UpdateGemSlots));
+        GemSlots.Add(new GemEffectSlot("Effect 1", false, UpdateGemSlots));
+        GemSlots.Add(new GemEffectSlot("Effect 2", true, UpdateGemSlots));
+        GemSlots.Add(new GemEffectSlot("Effect 3", true, UpdateGemSlots));
         MakeGemCommand = new RelayCommand(() => _ = MakeGemAsync(), () => IsAttached && !_giving && GemSlots[0].Chosen is not null);
         UpdateGemSlots();
         GemSlots[0].Type = AllTypes.Contains("Physical ATK UP") ? "Physical ATK UP" : AllTypes.FirstOrDefault();
-        GemSlots[1].Type = GemEffectSlot.None;
-        GemSlots[2].Type = GemEffectSlot.None;
+        UpdateGemSlots();
     }
 
     /// <summary>Rebuilds each line's type list: no type of an exclusive group used on another line, no negative first effect.</summary>
@@ -85,10 +95,11 @@ public sealed partial class MainViewModel
             for (var i = 0; i < GemSlots.Count; i++)
             {
                 var slot = GemSlots[i];
-                var taken = GemSlots.Where((s, k) => k != i && s.Type is { } t && t != GemEffectSlot.None && TypeGroup.ContainsKey(t))
+                // Effects switched on take their group; a line that's off still avoids the earlier lines' groups so it
+                // is ready to switch on.
+                var taken = GemSlots.Where((s, k) => k != i && (s.Enabled || k < i) && s.Type is { } t && TypeGroup.ContainsKey(t))
                     .Select(s => TypeGroup[s.Type!]).ToHashSet();
-                var wanted = (i == 0 ? [] : new[] { GemEffectSlot.None })
-                    .Concat(AllTypes.Where(t => !taken.Contains(TypeGroup[t]) && (i > 0 || !NegativeTypes.Contains(t)))).ToList();
+                var wanted = AllTypes.Where(t => !taken.Contains(TypeGroup[t]) && (i > 0 || !NegativeTypes.Contains(t))).ToList();
                 if (!slot.Types.SequenceEqual(wanted))
                 {
                     var current = slot.Type;

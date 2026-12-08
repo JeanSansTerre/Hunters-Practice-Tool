@@ -10,6 +10,8 @@ public sealed record GemEntry(int GenId, string Name, int ShapeMask, int[] Effec
 /// <summary>One value a gem effect can take: a GemeffectParam row as the game defines it.</summary>
 public sealed record GemEffectValue(string Type, double Value, int Id, int ExclusiveGroup, bool Negative, string Text)
 {
+    // The value alone ("+37.5", "+12.6%"): the effect's name is already picked above it (Romain).
+    public string Short => Text.StartsWith(Type) ? Text[Type.Length..].Trim() : Text;
     public override string ToString() => Text;
 }
 

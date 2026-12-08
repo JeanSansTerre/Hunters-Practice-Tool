@@ -355,12 +355,6 @@
                             <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="8,2,0,2" ToolTip="Give 5 Blood Bullets"/>
                         </StackPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <TextBlock Text="Game folder:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="{Binding GameFolderText}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
-                            <Button Content="Choose..." Command="{Binding PickGameFolderCommand}" Margin="8,0,0,0"/>
-                        </StackPanel>
-                        <TextBlock Text="{Binding ItemNamesSource}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                     </StackPanel>
                     <Grid>
                         <ListBox ItemsSource="{Binding ItemList}" SelectedItem="{Binding SelectedItem}" MouseDoubleClick="ItemList_DoubleClick"

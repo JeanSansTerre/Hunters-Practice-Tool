@@ -142,7 +142,8 @@ public sealed partial class MainViewModel
 
     public void ReloadItemCatalog()
     {
-        _catalog = ItemCatalog.Load(Settings.GameFolder);
+        // Built-in names only: the game folder isn't needed to give items (Romain asked to drop that row).
+        _catalog = ItemCatalog.Load(null);
         // Caryll Rune: "Moon" -> Moon (the tab already says they're runes; Romain).
         if (_catalog.TryGetValue(ItemCategory.Consumable, out var goods))
             _catalog[ItemCategory.Consumable] = goods.Select(e => e.Name.StartsWith("Caryll Rune:", StringComparison.OrdinalIgnoreCase)
