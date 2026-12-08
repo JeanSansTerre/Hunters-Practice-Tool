@@ -1,0 +1,89 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace HuntersPracticeTool.Settings;
+
+public sealed class HotkeyBinding
+{
+    public int Key { get; set; }          // Windows virtual-key code
+    public bool Ctrl { get; set; }
+    public bool Alt { get; set; }
+    public bool Shift { get; set; }
+}
+
+public sealed class AppSettings
+{
+    /// <summary>Starts the game directly (LanternEngine: Bloodborne.exe).</summary>
+    public string? GameExePath { get; set; }
+    /// <summary>The port's launcher (LanternEngine: "Lantern Engine.exe").</summary>
+    public string? LauncherExePath { get; set; }
+    /// <summary>GitHub token for updates, encrypted for this Windows user (DPAPI).</summary>
+    public string? GitHubTokenProtected { get; set; }
+    public bool CheckUpdatesAtStartup { get; set; } = true;
+    /// <summary>HP value used by "Set HP" (button and hotkey).</summary>
+    public int SetHpValue { get; set; } = 1;
+    /// <summary>Back + Start on an Xbox-type controller asks to close the game (A yes, B no).</summary>
+    public bool GamepadCloseCombo { get; set; } = true;
+    public bool AlwaysOnTop { get; set; } = true;
+    public bool HotkeysOnlyWhenGameFocused { get; set; } = true;
+    public bool HotkeysEnabled { get; set; } = true;
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
+    /// <summary>Always-on-top boss HP window.</summary>
+    public bool ShowBossWindow { get; set; } = true;
+    public bool ShowTargetWindow { get; set; } = true;
+    public double? TargetWindowLeft { get; set; }
+    public double? TargetWindowTop { get; set; }
+    public double? TargetWindowWidth { get; set; }
+    public bool BossWindowDetails { get; set; } = true;
+    public bool BossWindowLimbs { get; set; } = true;
+    public double? BossWindowLeft { get; set; }
+    public double? BossWindowTop { get; set; }
+    /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>
+    public string? ActionScriptPath { get; set; }
+    /// <summary>The game folder (CUSA03173, holding dvdroot_ps4).</summary>
+    public string? GameFolder { get; set; }
+    public bool NoEvade { get; set; }
+    /// <summary>The one-time c0000.hks restore has run (the tool never writes game files after it).</summary>
+    public bool ScriptFileRestored { get; set; }
+    /// <summary>Null until the user sets it: then the tool keeps what the game's script already does.</summary>
+    public bool? L3Jump { get; set; }
+    /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
+    public double BossWindowOpacity { get; set; } = 0.6;
+    /// <summary>Only show the boss HP window while a boss bar is up.</summary>
+    public bool BossWindowOnlyInFights { get; set; } = true;
+    public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();
+    public double? BossWindowWidth { get; set; }
+    public double? BossWindowHeight { get; set; }
+
+    /// <summary>Action id -> key. No defaults: the user picks every key.</summary>
+    public Dictionary<string, HotkeyBinding> Hotkeys { get; set; } = new();
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "HuntersPracticeTool.settings.json");
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            if (File.Exists(FilePath))
+                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new();
+        }
+        catch { /* corrupt file: start fresh */ }
+        return new AppSettings();
+    }
+
+    public void Save()
+    {
+        try { File.WriteAllText(FilePath, JsonSerializer.Serialize(this, JsonOptions)); }
+        catch { /* read-only folder etc.; settings just won't persist */ }
+    }
+}

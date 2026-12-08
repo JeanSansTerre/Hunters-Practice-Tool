@@ -1,0 +1,95 @@
+1000000	Bare Fists
+2000000	Chikage
+2010000	Uncanny Chikage
+2020000	Lost Chikage
+4000000	Blade of Mercy
+4010000	Uncanny Blade of Mercy
+4020000	Lost Blade of Mercy
+5000000	Hunter Axe
+5010000	Uncanny Hunter Axe
+5020000	Lost Hunter Axe
+5100000	Burial Blade
+5110000	Uncanny Burial Blade
+5120000	Lost Burial Blade
+6000000	Hunter Blunderbuss
+6100000	Ludwig's Rifle
+7000000	Saw Cleaver
+7010000	Uncanny Saw Cleaver
+7020000	Lost Saw Cleaver
+7100000	Saw Spear
+7110000	Uncanny Saw Spear
+7120000	Lost Saw Spear
+8000000	Kirkhammer
+8010000	Uncanny Kirkhammer
+8020000	Lost Kirkhammer
+8100000	Ludwig's Holy Blade
+8110000	Ludwig's Uncanny Holy Blade
+8120000	Ludwig's Lost Holy Blade
+9000000	Beast Claw
+9010000	Uncanny Beast Claw
+9020000	Lost Beast Claw
+10000000	Rifle Spear
+10010000	Uncanny Rifle Spear
+10020000	Lost Rifle Spear
+10100000	Reiterpallasch
+10110000	Uncanny Reiterpallasch
+10120000	Lost Reiterpallasch
+11000000	Stake Driver
+11010000	Uncanny Stake Driver
+11020000	Lost Stake Driver
+12000000	Logarius' Wheel
+12010000	Logarius' Uncanny Wheel
+12020000	Logarius' Lost Wheel
+13000000	Tonitrus
+13010000	Uncanny Tonitrus
+13020000	Lost Tonitrus
+14000000	Hunter Pistol
+14100000	Evelyn
+14200000	Repeating Pistol
+15000000	Cannon
+18000000	Rosmarinus
+18100000	Flamesprayer
+19000000	Wooden Shield
+19100000	Loch Shield
+20000000	Hunter's Torch
+20100000	Torch
+22000000	Threaded Cane
+22010000	Uncanny Threaded Cane
+22020000	Lost Threaded Cane
+23000000	Beasthunter Saif
+23010000	Uncanny Beasthunter Saif
+23020000	Lost Beasthunter Saif
+24000000	Beast Cutter
+24010000	Uncanny Beast Cutter
+24020000	Lost Beast Cutter
+25000000	Amygdalan Arm
+25010000	Uncanny Amygdalan Arm
+25020000	Lost Amygdalan Arm
+26000000	Holy Moonlight Sword
+26010000	Uncanny Holy Moonlight Sword
+26020000	Lost Holy Moonlight Sword
+27000000	Rakuyo
+27010000	Uncanny Rakuyo
+27020000	Lost Rakuyo
+28000000	Boom Hammer
+28010000	Uncanny Boom Hammer
+28020000	Lost Boom Hammer
+29000000	Bloodletter
+29010000	Uncanny Bloodletter
+29020000	Lost Bloodletter
+30000000	Church Pick
+30010000	Uncanny Church Pick
+30020000	Lost Church Pick
+31000000	Whirligig Saw
+31010000	Uncanny Whirligig Saw
+31020000	Lost Whirligig Saw
+32000000	Simon's Bowblade
+32010000	Uncanny Bowblade
+32020000	Lost Bowblade
+33000000	Gatling Gun
+34000000	Fist of Gratia
+35000000	Church Cannon
+36000000	Piercing Rifle
+38000000	Kos Parasite
+38010000	Uncanny Parasite
+38020000	Lost Parasite

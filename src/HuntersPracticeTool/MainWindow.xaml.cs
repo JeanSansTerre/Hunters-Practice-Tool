@@ -1,0 +1,109 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Input;
+using HuntersPracticeTool.ViewModels;
+
+namespace HuntersPracticeTool;
+
+public partial class MainWindow : Window
+{
+    private readonly MainViewModel _vm;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _vm = new MainViewModel();
+        DataContext = _vm;
+
+        if (_vm.Settings.WindowLeft is { } l && _vm.Settings.WindowTop is { } t
+            && l >= SystemParameters.VirtualScreenLeft && t >= SystemParameters.VirtualScreenTop
+            && l < SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 50
+            && t < SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 50)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = l;
+            Top = t;
+        }
+        // The size the user left it at (Romain kept widening it at every start).
+        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(w, SystemParameters.VirtualScreenWidth);
+        if (_vm.Settings.WindowHeight is { } h && h >= MinHeight) Height = Math.Min(h, SystemParameters.VirtualScreenHeight);
+    }
+
+    private void LampList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpLampCommand.CanExecute(null)) _vm.WarpLampCommand.Execute(null);
+    }
+
+    private void BossList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpBossCommand.CanExecute(null)) _vm.WarpBossCommand.Execute(null);
+    }
+
+    private void CustomList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_vm.WarpCustomCommand.CanExecute(null)) _vm.WarpCustomCommand.Execute(null);
+    }
+
+    private void HpBox_GotFocus(object sender, RoutedEventArgs e) => _vm.HpBoxEditing = true;
+    private void HpBox_LostFocus(object sender, RoutedEventArgs e) => _vm.HpBoxEditing = false;
+    private void EchoesBox_GotFocus(object sender, RoutedEventArgs e) => _vm.EchoesBoxEditing = true;
+    private void EchoesBox_LostFocus(object sender, RoutedEventArgs e) => _vm.EchoesBoxEditing = false;
+
+    private void HpBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { _vm.ApplyHpBox(); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == System.Windows.Input.Key.Escape) { _vm.HpBoxEditing = false; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
+    private void EchoesBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { _vm.ApplyEchoesBox(); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == System.Windows.Input.Key.Escape) { _vm.EchoesBoxEditing = false; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
+    private void Spin(object sender, int direction)
+    {
+        var name = (sender as FrameworkElement)?.Tag as string;
+        var big = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
+        if (name == "HpBox") _vm.StepHp(direction * big);
+        else if (name == "EchoesBox") _vm.StepEchoes(direction * 1000 * big);
+        else if (name == "ItemCountBox") _vm.StepItemCount(direction * big);
+        else if (name == "ItemLevelBox") _vm.StepItemLevel(direction);
+    }
+
+    private void ItemList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_vm.GiveItemCommand.CanExecute(null)) _vm.GiveItemCommand.Execute(null);
+    }
+
+    private static ViewModels.StatRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as ViewModels.StatRow;
+    private void Stat_Up(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, +1); }
+    private void Stat_Down(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, -1); }
+    private void Stat_Wheel(object sender, MouseWheelEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, e.Delta > 0 ? +1 : -1); e.Handled = true; }
+    private void Stat_GotFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = true; }
+    private void Stat_LostFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = false; }
+    private void Stat_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (RowOf(sender) is not { } r) return;
+        if (e.Key == Key.Enter) { _vm.ApplyStatBox(r); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { r.Editing = false; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
+    private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);
+    private void Spin_Down(object sender, RoutedEventArgs e) => Spin(sender, -1);
+
+    private void Spin_Wheel(object sender, MouseWheelEventArgs e)
+    {
+        Spin(sender, e.Delta > 0 ? +1 : -1);
+        e.Handled = true;
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        _vm.Settings.WindowLeft = Left;
+        _vm.Settings.WindowTop = Top;
+        if (WindowState == WindowState.Normal) { _vm.Settings.WindowWidth = Width; _vm.Settings.WindowHeight = Height; }
+        _vm.Dispose();
+        base.OnClosing(e);
+    }
+}

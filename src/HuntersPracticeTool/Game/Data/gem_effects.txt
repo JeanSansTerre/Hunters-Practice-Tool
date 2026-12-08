@@ -1,0 +1,3360 @@
+# Gem maker: every weapon gem effect the game defines. Type, value, GemeffectParam id, exclusive group, negative, text.
+# Generated from the game's GemeffectParam, GemCategoryParam and menu text (gem effects).
+ATK DOWN	-0.3	28101	1800	1	ATK DOWN -0.3%
+ATK DOWN	-0.5	28102	1800	1	ATK DOWN -0.5%
+ATK DOWN	-0.6	28201	1800	1	ATK DOWN -0.6%
+ATK DOWN	-0.8	28103	1800	1	ATK DOWN -0.8%
+ATK DOWN	-0.9	28301	1800	1	ATK DOWN -0.9%
+ATK DOWN	-1	28104	1800	1	ATK DOWN -1%
+ATK DOWN	-1.2	28202	1800	1	ATK DOWN -1.2%
+ATK DOWN	-1.3	28105	1800	1	ATK DOWN -1.3%
+ATK DOWN	-1.4	28501	1800	1	ATK DOWN -1.4%
+ATK DOWN	-1.6	28106	1800	1	ATK DOWN -1.6%
+ATK DOWN	-1.8	28107	1800	1	ATK DOWN -1.8%
+ATK DOWN	-2.1	28108	1800	1	ATK DOWN -2.1%
+ATK DOWN	-2.3	28109	1800	1	ATK DOWN -2.3%
+ATK DOWN	-2.6	28110	1800	1	ATK DOWN -2.6%
+ATK DOWN	-2.7	28111	1800	1	ATK DOWN -2.7%
+ATK DOWN	-2.9	28112	1800	1	ATK DOWN -2.9%
+ATK DOWN	-3	28113	1800	1	ATK DOWN -3%
+ATK DOWN	-3.1	28114	1800	1	ATK DOWN -3.1%
+ATK DOWN	-3.3	28115	1800	1	ATK DOWN -3.3%
+ATK DOWN	-3.4	28116	1800	1	ATK DOWN -3.4%
+ATK DOWN	-3.5	28117	1800	1	ATK DOWN -3.5%
+ATK DOWN	-3.6	28118	1800	1	ATK DOWN -3.6%
+ATK DOWN	-3.8	28119	1800	1	ATK DOWN -3.8%
+ATK DOWN	-3.9	28120	1800	1	ATK DOWN -3.9%
+ATK DOWN	-4.1	28207	1800	1	ATK DOWN -4.1%
+ATK DOWN	-4.3	28503	1800	1	ATK DOWN -4.3%
+ATK DOWN	-4.6	28305	1800	1	ATK DOWN -4.6%
+ATK DOWN	-4.7	28208	1800	1	ATK DOWN -4.7%
+ATK DOWN	-4.9	28603	1800	1	ATK DOWN -4.9%
+ATK DOWN	-5.2	28404	1800	1	ATK DOWN -5.2%
+ATK DOWN	-5.3	28209	1800	1	ATK DOWN -5.3%
+ATK DOWN	-5.5	28306	1800	1	ATK DOWN -5.5%
+ATK DOWN	-5.7	28504	1800	1	ATK DOWN -5.7%
+ATK DOWN	-5.9	28210	1800	1	ATK DOWN -5.9%
+ATK DOWN	-6.1	28211	1800	1	ATK DOWN -6.1%
+ATK DOWN	-6.4	28212	1800	1	ATK DOWN -6.4%
+ATK DOWN	-6.5	28405	1800	1	ATK DOWN -6.5%
+ATK DOWN	-6.7	28213	1800	1	ATK DOWN -6.7%
+ATK DOWN	-7	28214	1800	1	ATK DOWN -7%
+ATK DOWN	-7.2	28505	1800	1	ATK DOWN -7.2%
+ATK DOWN	-7.3	28215	1800	1	ATK DOWN -7.3%
+ATK DOWN	-7.6	28216	1800	1	ATK DOWN -7.6%
+ATK DOWN	-7.8	28406	1800	1	ATK DOWN -7.8%
+ATK DOWN	-7.9	28217	1800	1	ATK DOWN -7.9%
+ATK DOWN	-8.1	28605	1800	1	ATK DOWN -8.1%
+ATK DOWN	-8.2	28218	1800	1	ATK DOWN -8.2%
+ATK DOWN	-8.5	28219	1800	1	ATK DOWN -8.5%
+ATK DOWN	-8.6	28506	1800	1	ATK DOWN -8.6%
+ATK DOWN	-8.8	28220	1800	1	ATK DOWN -8.8%
+ATK DOWN	-9.1	28310	1800	1	ATK DOWN -9.1%
+ATK DOWN	-9.6	28311	1800	1	ATK DOWN -9.6%
+ATK DOWN	-9.8	28606	1800	1	ATK DOWN -9.8%
+ATK DOWN	-10	28312	1800	1	ATK DOWN -10%
+ATK DOWN	-10.4	28408	1800	1	ATK DOWN -10.4%
+ATK DOWN	-10.5	28313	1800	1	ATK DOWN -10.5%
+ATK DOWN	-10.9	28314	1800	1	ATK DOWN -10.9%
+ATK DOWN	-11.4	28315	1800	1	ATK DOWN -11.4%
+ATK DOWN	-11.7	28409	1800	1	ATK DOWN -11.7%
+ATK DOWN	-11.8	28316	1800	1	ATK DOWN -11.8%
+ATK DOWN	-12.3	28317	1800	1	ATK DOWN -12.3%
+ATK DOWN	-12.7	28318	1800	1	ATK DOWN -12.7%
+ATK DOWN	-12.9	28509	1800	1	ATK DOWN -12.9%
+ATK DOWN	-13	28410	1800	1	ATK DOWN -13%
+ATK DOWN	-13.2	28319	1800	1	ATK DOWN -13.2%
+ATK DOWN	-13.7	28320	1800	1	ATK DOWN -13.7%
+ATK DOWN	-14.3	28412	1800	1	ATK DOWN -14.3%
+ATK DOWN	-14.6	28609	1800	1	ATK DOWN -14.6%
+ATK DOWN	-15	28413	1800	1	ATK DOWN -15%
+ATK DOWN	-15.6	28414	1800	1	ATK DOWN -15.6%
+ATK DOWN	-15.7	28512	1800	1	ATK DOWN -15.7%
+ATK DOWN	-16.3	28415	1800	1	ATK DOWN -16.3%
+ATK DOWN	-16.4	28513	1800	1	ATK DOWN -16.4%
+ATK DOWN	-16.9	28416	1800	1	ATK DOWN -16.9%
+ATK DOWN	-17.1	28611	1800	1	ATK DOWN -17.1%
+ATK DOWN	-17.2	28514	1800	1	ATK DOWN -17.2%
+ATK DOWN	-17.6	28417	1800	1	ATK DOWN -17.6%
+ATK DOWN	-17.9	28515	1800	1	ATK DOWN -17.9%
+ATK DOWN	-18.2	28418	1800	1	ATK DOWN -18.2%
+ATK DOWN	-18.6	28516	1800	1	ATK DOWN -18.6%
+ATK DOWN	-18.7	28613	1800	1	ATK DOWN -18.7%
+ATK DOWN	-18.9	28419	1800	1	ATK DOWN -18.9%
+ATK DOWN	-19.3	28517	1800	1	ATK DOWN -19.3%
+ATK DOWN	-19.5	28420	1800	1	ATK DOWN -19.5%
+ATK DOWN	-20	28518	1800	1	ATK DOWN -20%
+ATK DOWN	-20.3	28615	1800	1	ATK DOWN -20.3%
+ATK DOWN	-20.7	28519	1800	1	ATK DOWN -20.7%
+ATK DOWN	-21.1	28616	1800	1	ATK DOWN -21.1%
+ATK DOWN	-21.5	28520	1800	1	ATK DOWN -21.5%
+ATK DOWN	-21.9	28617	1800	1	ATK DOWN -21.9%
+ATK DOWN	-22.8	28618	1800	1	ATK DOWN -22.8%
+ATK DOWN	-23.6	28619	1800	1	ATK DOWN -23.6%
+ATK DOWN	-24.4	28620	1800	1	ATK DOWN -24.4%
+ATK UP	0.3	127101	1800	0	ATK UP +0.3%
+ATK UP	0.5	127102	1800	0	ATK UP +0.5%
+ATK UP	0.6	127201	1800	0	ATK UP +0.6%
+ATK UP	0.8	127103	1800	0	ATK UP +0.8%
+ATK UP	0.9	127301	1800	0	ATK UP +0.9%
+ATK UP	1	127104	1800	0	ATK UP +1%
+ATK UP	1.2	127202	1800	0	ATK UP +1.2%
+ATK UP	1.3	127105	1800	0	ATK UP +1.3%
+ATK UP	1.4	127501	1800	0	ATK UP +1.4%
+ATK UP	1.6	127106	1800	0	ATK UP +1.6%
+ATK UP	1.8	127107	1800	0	ATK UP +1.8%
+ATK UP	2.1	127108	1800	0	ATK UP +2.1%
+ATK UP	2.3	127109	1800	0	ATK UP +2.3%
+ATK UP	2.6	127110	1800	0	ATK UP +2.6%
+ATK UP	2.7	127111	1800	0	ATK UP +2.7%
+ATK UP	2.9	127112	1800	0	ATK UP +2.9%
+ATK UP	3	127113	1800	0	ATK UP +3%
+ATK UP	3.1	127114	1800	0	ATK UP +3.1%
+ATK UP	3.3	127115	1800	0	ATK UP +3.3%
+ATK UP	3.4	127116	1800	0	ATK UP +3.4%
+ATK UP	3.5	127117	1800	0	ATK UP +3.5%
+ATK UP	3.6	127118	1800	0	ATK UP +3.6%
+ATK UP	3.8	127119	1800	0	ATK UP +3.8%
+ATK UP	3.9	127120	1800	0	ATK UP +3.9%
+ATK UP	4.1	127207	1800	0	ATK UP +4.1%
+ATK UP	4.3	127503	1800	0	ATK UP +4.3%
+ATK UP	4.6	127305	1800	0	ATK UP +4.6%
+ATK UP	4.7	127208	1800	0	ATK UP +4.7%
+ATK UP	4.9	127603	1800	0	ATK UP +4.9%
+ATK UP	5.2	127404	1800	0	ATK UP +5.2%
+ATK UP	5.3	127209	1800	0	ATK UP +5.3%
+ATK UP	5.5	127306	1800	0	ATK UP +5.5%
+ATK UP	5.7	127504	1800	0	ATK UP +5.7%
+ATK UP	5.9	127210	1800	0	ATK UP +5.9%
+ATK UP	6.1	127211	1800	0	ATK UP +6.1%
+ATK UP	6.4	127212	1800	0	ATK UP +6.4%
+ATK UP	6.5	127405	1800	0	ATK UP +6.5%
+ATK UP	6.7	127213	1800	0	ATK UP +6.7%
+ATK UP	7	127214	1800	0	ATK UP +7%
+ATK UP	7.1	127505	1800	0	ATK UP +7.1%
+ATK UP	7.3	127215	1800	0	ATK UP +7.3%
+ATK UP	7.6	127216	1800	0	ATK UP +7.6%
+ATK UP	7.8	127406	1800	0	ATK UP +7.8%
+ATK UP	7.9	127217	1800	0	ATK UP +7.9%
+ATK UP	8.1	127605	1800	0	ATK UP +8.1%
+ATK UP	8.2	127218	1800	0	ATK UP +8.2%
+ATK UP	8.5	127219	1800	0	ATK UP +8.5%
+ATK UP	8.6	127506	1800	0	ATK UP +8.6%
+ATK UP	8.8	127220	1800	0	ATK UP +8.8%
+ATK UP	9.1	127310	1800	0	ATK UP +9.1%
+ATK UP	9.6	127311	1800	0	ATK UP +9.6%
+ATK UP	9.7	127606	1800	0	ATK UP +9.7%
+ATK UP	10	127312	1800	0	ATK UP +10%
+ATK UP	10.4	127408	1800	0	ATK UP +10.4%
+ATK UP	10.5	127313	1800	0	ATK UP +10.5%
+ATK UP	10.9	127314	1800	0	ATK UP +10.9%
+ATK UP	11.4	127315	1800	0	ATK UP +11.4%
+ATK UP	11.7	127409	1800	0	ATK UP +11.7%
+ATK UP	11.8	127316	1800	0	ATK UP +11.8%
+ATK UP	12.3	127317	1800	0	ATK UP +12.3%
+ATK UP	12.7	127318	1800	0	ATK UP +12.7%
+ATK UP	12.9	127509	1800	0	ATK UP +12.9%
+ATK UP	13	127410	1800	0	ATK UP +13%
+ATK UP	13.2	127319	1800	0	ATK UP +13.2%
+ATK UP	13.7	127320	1800	0	ATK UP +13.7%
+ATK UP	14.3	127412	1800	0	ATK UP +14.3%
+ATK UP	14.6	127609	1800	0	ATK UP +14.6%
+ATK UP	15	127413	1800	0	ATK UP +15%
+ATK UP	15.6	127414	1800	0	ATK UP +15.6%
+ATK UP	15.7	127512	1800	0	ATK UP +15.7%
+ATK UP	16.3	127415	1800	0	ATK UP +16.3%
+ATK UP	16.4	127513	1800	0	ATK UP +16.4%
+ATK UP	16.9	127416	1800	0	ATK UP +16.9%
+ATK UP	17.1	127611	1800	0	ATK UP +17.1%
+ATK UP	17.2	127514	1800	0	ATK UP +17.2%
+ATK UP	17.6	127417	1800	0	ATK UP +17.6%
+ATK UP	17.9	127515	1800	0	ATK UP +17.9%
+ATK UP	18.2	127418	1800	0	ATK UP +18.2%
+ATK UP	18.6	127516	1800	0	ATK UP +18.6%
+ATK UP	18.7	127613	1800	0	ATK UP +18.7%
+ATK UP	18.9	127419	1800	0	ATK UP +18.9%
+ATK UP	19.3	127517	1800	0	ATK UP +19.3%
+ATK UP	19.5	127420	1800	0	ATK UP +19.5%
+ATK UP	20	127518	1800	0	ATK UP +20%
+ATK UP	20.3	127615	1800	0	ATK UP +20.3%
+ATK UP	20.7	127519	1800	0	ATK UP +20.7%
+ATK UP	21.1	127616	1800	0	ATK UP +21.1%
+ATK UP	21.5	127520	1800	0	ATK UP +21.5%
+ATK UP	21.9	127617	1800	0	ATK UP +21.9%
+ATK UP	22.8	127618	1800	0	ATK UP +22.8%
+ATK UP	23.6	127619	1800	0	ATK UP +23.6%
+ATK UP	24.4	127620	1800	0	ATK UP +24.4%
+ATK UP at full HP	0.3	51101	4200	0	ATK UP at full HP +0.3%
+ATK UP at full HP	0.6	51102	4200	0	ATK UP at full HP +0.6%
+ATK UP at full HP	0.7	51201	4200	0	ATK UP at full HP +0.7%
+ATK UP at full HP	1	51103	4200	0	ATK UP at full HP +1%
+ATK UP at full HP	1.1	51301	4200	0	ATK UP at full HP +1.1%
+ATK UP at full HP	1.3	51104	4200	0	ATK UP at full HP +1.3%
+ATK UP at full HP	1.4	51202	4200	0	ATK UP at full HP +1.4%
+ATK UP at full HP	1.6	51105	4200	0	ATK UP at full HP +1.6%
+ATK UP at full HP	1.8	51501	4200	0	ATK UP at full HP +1.8%
+ATK UP at full HP	1.9	51106	4200	0	ATK UP at full HP +1.9%
+ATK UP at full HP	2	51601	4200	0	ATK UP at full HP +2%
+ATK UP at full HP	2.2	51107	4200	0	ATK UP at full HP +2.2%
+ATK UP at full HP	2.6	51108	4200	0	ATK UP at full HP +2.6%
+ATK UP at full HP	2.9	51109	4200	0	ATK UP at full HP +2.9%
+ATK UP at full HP	3.2	51110	4200	0	ATK UP at full HP +3.2%
+ATK UP at full HP	3.4	51111	4200	0	ATK UP at full HP +3.4%
+ATK UP at full HP	3.5	51112	4200	0	ATK UP at full HP +3.5%
+ATK UP at full HP	3.6	51205	4200	0	ATK UP at full HP +3.6%
+ATK UP at full HP	3.7	51113	4200	0	ATK UP at full HP +3.7%
+ATK UP at full HP	3.8	51114	4200	0	ATK UP at full HP +3.8%
+ATK UP at full HP	4	51115	4200	0	ATK UP at full HP +4%
+ATK UP at full HP	4.2	51116	4200	0	ATK UP at full HP +4.2%
+ATK UP at full HP	4.3	51117	4200	0	ATK UP at full HP +4.3%
+ATK UP at full HP	4.5	51118	4200	0	ATK UP at full HP +4.5%
+ATK UP at full HP	4.6	51119	4200	0	ATK UP at full HP +4.6%
+ATK UP at full HP	4.8	51120	4200	0	ATK UP at full HP +4.8%
+ATK UP at full HP	5	51207	4200	0	ATK UP at full HP +5%
+ATK UP at full HP	5.3	51503	4200	0	ATK UP at full HP +5.3%
+ATK UP at full HP	5.6	51305	4200	0	ATK UP at full HP +5.6%
+ATK UP at full HP	5.8	51208	4200	0	ATK UP at full HP +5.8%
+ATK UP at full HP	6	51603	4200	0	ATK UP at full HP +6%
+ATK UP at full HP	6.4	51404	4200	0	ATK UP at full HP +6.4%
+ATK UP at full HP	6.5	51209	4200	0	ATK UP at full HP +6.5%
+ATK UP at full HP	6.7	51306	4200	0	ATK UP at full HP +6.7%
+ATK UP at full HP	7	51504	4200	0	ATK UP at full HP +7%
+ATK UP at full HP	7.2	51210	4200	0	ATK UP at full HP +7.2%
+ATK UP at full HP	7.6	51211	4200	0	ATK UP at full HP +7.6%
+ATK UP at full HP	7.8	51307	4200	0	ATK UP at full HP +7.8%
+ATK UP at full HP	7.9	51212	4200	0	ATK UP at full HP +7.9%
+ATK UP at full HP	8	51405	4200	0	ATK UP at full HP +8%
+ATK UP at full HP	8.3	51213	4200	0	ATK UP at full HP +8.3%
+ATK UP at full HP	8.6	51214	4200	0	ATK UP at full HP +8.6%
+ATK UP at full HP	8.8	51505	4200	0	ATK UP at full HP +8.8%
+ATK UP at full HP	9	51215	4200	0	ATK UP at full HP +9%
+ATK UP at full HP	9.4	51216	4200	0	ATK UP at full HP +9.4%
+ATK UP at full HP	9.6	51406	4200	0	ATK UP at full HP +9.6%
+ATK UP at full HP	9.7	51217	4200	0	ATK UP at full HP +9.7%
+ATK UP at full HP	10	51605	4200	0	ATK UP at full HP +10%
+ATK UP at full HP	10.1	51218	4200	0	ATK UP at full HP +10.1%
+ATK UP at full HP	10.4	51219	4200	0	ATK UP at full HP +10.4%
+ATK UP at full HP	10.6	51506	4200	0	ATK UP at full HP +10.6%
+ATK UP at full HP	10.8	51220	4200	0	ATK UP at full HP +10.8%
+ATK UP at full HP	11.2	51310	4200	0	ATK UP at full HP +11.2%
+ATK UP at full HP	11.8	51311	4200	0	ATK UP at full HP +11.8%
+ATK UP at full HP	12	51606	4200	0	ATK UP at full HP +12%
+ATK UP at full HP	12.3	51312	4200	0	ATK UP at full HP +12.3%
+ATK UP at full HP	12.8	51408	4200	0	ATK UP at full HP +12.8%
+ATK UP at full HP	12.9	51313	4200	0	ATK UP at full HP +12.9%
+ATK UP at full HP	13.4	51314	4200	0	ATK UP at full HP +13.4%
+ATK UP at full HP	14	51315	4200	0	ATK UP at full HP +14%
+ATK UP at full HP	14.1	51508	4200	0	ATK UP at full HP +14.1%
+ATK UP at full HP	14.4	51409	4200	0	ATK UP at full HP +14.4%
+ATK UP at full HP	14.6	51316	4200	0	ATK UP at full HP +14.6%
+ATK UP at full HP	15.1	51317	4200	0	ATK UP at full HP +15.1%
+ATK UP at full HP	15.7	51318	4200	0	ATK UP at full HP +15.7%
+ATK UP at full HP	15.8	51509	4200	0	ATK UP at full HP +15.8%
+ATK UP at full HP	16	51410	4200	0	ATK UP at full HP +16%
+ATK UP at full HP	16.2	51319	4200	0	ATK UP at full HP +16.2%
+ATK UP at full HP	16.8	51320	4200	0	ATK UP at full HP +16.8%
+ATK UP at full HP	17.6	51412	4200	0	ATK UP at full HP +17.6%
+ATK UP at full HP	18	51609	4200	0	ATK UP at full HP +18%
+ATK UP at full HP	18.4	51413	4200	0	ATK UP at full HP +18.4%
+ATK UP at full HP	18.5	51511	4200	0	ATK UP at full HP +18.5%
+ATK UP at full HP	19.2	51414	4200	0	ATK UP at full HP +19.2%
+ATK UP at full HP	19.4	51512	4200	0	ATK UP at full HP +19.4%
+ATK UP at full HP	20	51415	4200	0	ATK UP at full HP +20%
+ATK UP at full HP	20.2	51513	4200	0	ATK UP at full HP +20.2%
+ATK UP at full HP	20.8	51416	4200	0	ATK UP at full HP +20.8%
+ATK UP at full HP	21	51611	4200	0	ATK UP at full HP +21%
+ATK UP at full HP	21.1	51514	4200	0	ATK UP at full HP +21.1%
+ATK UP at full HP	21.6	51417	4200	0	ATK UP at full HP +21.6%
+ATK UP at full HP	22	51515	4200	0	ATK UP at full HP +22%
+ATK UP at full HP	22.4	51418	4200	0	ATK UP at full HP +22.4%
+ATK UP at full HP	22.9	51516	4200	0	ATK UP at full HP +22.9%
+ATK UP at full HP	23	51613	4200	0	ATK UP at full HP +23%
+ATK UP at full HP	23.2	51419	4200	0	ATK UP at full HP +23.2%
+ATK UP at full HP	23.8	51517	4200	0	ATK UP at full HP +23.8%
+ATK UP at full HP	24	51420	4200	0	ATK UP at full HP +24%
+ATK UP at full HP	24.6	51518	4200	0	ATK UP at full HP +24.6%
+ATK UP at full HP	25	51615	4200	0	ATK UP at full HP +25%
+ATK UP at full HP	25.5	51519	4200	0	ATK UP at full HP +25.5%
+ATK UP at full HP	26	51616	4200	0	ATK UP at full HP +26%
+ATK UP at full HP	26.4	51520	4200	0	ATK UP at full HP +26.4%
+ATK UP at full HP	27	51617	4200	0	ATK UP at full HP +27%
+ATK UP at full HP	28	51618	4200	0	ATK UP at full HP +28%
+ATK UP at full HP	29	51619	4200	0	ATK UP at full HP +29%
+ATK UP at full HP	30	51620	4200	0	ATK UP at full HP +30%
+ATK UP near death	0.3	52101	4300	0	ATK UP near death +0.3%
+ATK UP near death	0.7	52102	4300	0	ATK UP near death +0.7%
+ATK UP near death	0.8	52201	4300	0	ATK UP near death +0.8%
+ATK UP near death	1	52103	4300	0	ATK UP near death +1%
+ATK UP near death	1.2	52301	4300	0	ATK UP near death +1.2%
+ATK UP near death	1.4	52104	4300	0	ATK UP near death +1.4%
+ATK UP near death	1.5	52202	4300	0	ATK UP near death +1.5%
+ATK UP near death	1.7	52105	4300	0	ATK UP near death +1.7%
+ATK UP near death	1.9	52501	4300	0	ATK UP near death +1.9%
+ATK UP near death	2	52106	4300	0	ATK UP near death +2%
+ATK UP near death	2.1	52601	4300	0	ATK UP near death +2.1%
+ATK UP near death	2.3	52203	4300	0	ATK UP near death +2.3%
+ATK UP near death	2.4	52107	4300	0	ATK UP near death +2.4%
+ATK UP near death	2.7	52108	4300	0	ATK UP near death +2.7%
+ATK UP near death	3.1	52109	4300	0	ATK UP near death +3.1%
+ATK UP near death	3.4	52110	4300	0	ATK UP near death +3.4%
+ATK UP near death	3.6	52111	4300	0	ATK UP near death +3.6%
+ATK UP near death	3.7	52112	4300	0	ATK UP near death +3.7%
+ATK UP near death	3.8	52205	4300	0	ATK UP near death +3.8%
+ATK UP near death	3.9	52113	4300	0	ATK UP near death +3.9%
+ATK UP near death	4.1	52114	4300	0	ATK UP near death +4.1%
+ATK UP near death	4.3	52115	4300	0	ATK UP near death +4.3%
+ATK UP near death	4.4	52116	4300	0	ATK UP near death +4.4%
+ATK UP near death	4.6	52117	4300	0	ATK UP near death +4.6%
+ATK UP near death	4.8	52118	4300	0	ATK UP near death +4.8%
+ATK UP near death	4.9	52119	4300	0	ATK UP near death +4.9%
+ATK UP near death	5.1	52120	4300	0	ATK UP near death +5.1%
+ATK UP near death	5.4	52207	4300	0	ATK UP near death +5.4%
+ATK UP near death	5.6	52503	4300	0	ATK UP near death +5.6%
+ATK UP near death	6	52305	4300	0	ATK UP near death +6%
+ATK UP near death	6.1	52208	4300	0	ATK UP near death +6.1%
+ATK UP near death	6.4	52603	4300	0	ATK UP near death +6.4%
+ATK UP near death	6.8	52404	4300	0	ATK UP near death +6.8%
+ATK UP near death	6.9	52209	4300	0	ATK UP near death +6.9%
+ATK UP near death	7.1	52306	4300	0	ATK UP near death +7.1%
+ATK UP near death	7.5	52504	4300	0	ATK UP near death +7.5%
+ATK UP near death	7.7	52210	4300	0	ATK UP near death +7.7%
+ATK UP near death	8	52211	4300	0	ATK UP near death +8%
+ATK UP near death	8.3	52307	4300	0	ATK UP near death +8.3%
+ATK UP near death	8.4	52212	4300	0	ATK UP near death +8.4%
+ATK UP near death	8.5	52405	4300	0	ATK UP near death +8.5%
+ATK UP near death	8.8	52213	4300	0	ATK UP near death +8.8%
+ATK UP near death	9.2	52214	4300	0	ATK UP near death +9.2%
+ATK UP near death	9.3	52505	4300	0	ATK UP near death +9.3%
+ATK UP near death	9.5	52308	4300	0	ATK UP near death +9.5%
+ATK UP near death	9.6	52215	4300	0	ATK UP near death +9.6%
+ATK UP near death	9.9	52216	4300	0	ATK UP near death +9.9%
+ATK UP near death	10.2	52406	4300	0	ATK UP near death +10.2%
+ATK UP near death	10.3	52217	4300	0	ATK UP near death +10.3%
+ATK UP near death	10.6	52605	4300	0	ATK UP near death +10.6%
+ATK UP near death	10.7	52218	4300	0	ATK UP near death +10.7%
+ATK UP near death	11.1	52219	4300	0	ATK UP near death +11.1%
+ATK UP near death	11.2	52506	4300	0	ATK UP near death +11.2%
+ATK UP near death	11.5	52220	4300	0	ATK UP near death +11.5%
+ATK UP near death	11.9	52310	4300	0	ATK UP near death +11.9%
+ATK UP near death	12.5	52311	4300	0	ATK UP near death +12.5%
+ATK UP near death	12.8	52606	4300	0	ATK UP near death +12.8%
+ATK UP near death	13.1	52312	4300	0	ATK UP near death +13.1%
+ATK UP near death	13.6	52408	4300	0	ATK UP near death +13.6%
+ATK UP near death	13.7	52313	4300	0	ATK UP near death +13.7%
+ATK UP near death	14.3	52314	4300	0	ATK UP near death +14.3%
+ATK UP near death	14.9	52315	4300	0	ATK UP near death +14.9%
+ATK UP near death	15	52508	4300	0	ATK UP near death +15%
+ATK UP near death	15.3	52409	4300	0	ATK UP near death +15.3%
+ATK UP near death	15.5	52316	4300	0	ATK UP near death +15.5%
+ATK UP near death	16.1	52317	4300	0	ATK UP near death +16.1%
+ATK UP near death	16.7	52318	4300	0	ATK UP near death +16.7%
+ATK UP near death	16.8	52509	4300	0	ATK UP near death +16.8%
+ATK UP near death	17	52410	4300	0	ATK UP near death +17%
+ATK UP near death	17.3	52319	4300	0	ATK UP near death +17.3%
+ATK UP near death	17.9	52320	4300	0	ATK UP near death +17.9%
+ATK UP near death	18.7	52412	4300	0	ATK UP near death +18.7%
+ATK UP near death	19.1	52609	4300	0	ATK UP near death +19.1%
+ATK UP near death	19.6	52413	4300	0	ATK UP near death +19.6%
+ATK UP near death	20.4	52414	4300	0	ATK UP near death +20.4%
+ATK UP near death	20.6	52512	4300	0	ATK UP near death +20.6%
+ATK UP near death	21.3	52415	4300	0	ATK UP near death +21.3%
+ATK UP near death	21.5	52513	4300	0	ATK UP near death +21.5%
+ATK UP near death	22.1	52416	4300	0	ATK UP near death +22.1%
+ATK UP near death	22.3	52611	4300	0	ATK UP near death +22.3%
+ATK UP near death	22.4	52514	4300	0	ATK UP near death +22.4%
+ATK UP near death	23	52417	4300	0	ATK UP near death +23%
+ATK UP near death	23.4	52515	4300	0	ATK UP near death +23.4%
+ATK UP near death	23.8	52418	4300	0	ATK UP near death +23.8%
+ATK UP near death	24.3	52516	4300	0	ATK UP near death +24.3%
+ATK UP near death	24.4	52613	4300	0	ATK UP near death +24.4%
+ATK UP near death	24.7	52419	4300	0	ATK UP near death +24.7%
+ATK UP near death	25.2	52517	4300	0	ATK UP near death +25.2%
+ATK UP near death	25.5	52420	4300	0	ATK UP near death +25.5%
+ATK UP near death	26.2	52518	4300	0	ATK UP near death +26.2%
+ATK UP near death	26.6	52615	4300	0	ATK UP near death +26.6%
+ATK UP near death	27.1	52519	4300	0	ATK UP near death +27.1%
+ATK UP near death	27.6	52616	4300	0	ATK UP near death +27.6%
+ATK UP near death	28.1	52520	4300	0	ATK UP near death +28.1%
+ATK UP near death	28.7	52617	4300	0	ATK UP near death +28.7%
+ATK UP near death	29.8	52618	4300	0	ATK UP near death +29.8%
+ATK UP near death	30.8	52619	4300	0	ATK UP near death +30.8%
+ATK UP near death	31.9	52620	4300	0	ATK UP near death +31.9%
+ATK vs beasts DOWN	-0.4	34101	2400	1	ATK vs beasts DOWN -0.4%
+ATK vs beasts DOWN	-0.7	34102	2400	1	ATK vs beasts DOWN -0.7%
+ATK vs beasts DOWN	-0.8	34201	2400	1	ATK vs beasts DOWN -0.8%
+ATK vs beasts DOWN	-1.1	34103	2400	1	ATK vs beasts DOWN -1.1%
+ATK vs beasts DOWN	-1.3	34301	2400	1	ATK vs beasts DOWN -1.3%
+ATK vs beasts DOWN	-1.4	34104	2400	1	ATK vs beasts DOWN -1.4%
+ATK vs beasts DOWN	-1.6	34202	2400	1	ATK vs beasts DOWN -1.6%
+ATK vs beasts DOWN	-1.8	34105	2400	1	ATK vs beasts DOWN -1.8%
+ATK vs beasts DOWN	-2	34501	2400	1	ATK vs beasts DOWN -2%
+ATK vs beasts DOWN	-2.2	34106	2400	1	ATK vs beasts DOWN -2.2%
+ATK vs beasts DOWN	-2.3	34601	2400	1	ATK vs beasts DOWN -2.3%
+ATK vs beasts DOWN	-2.4	34203	2400	1	ATK vs beasts DOWN -2.4%
+ATK vs beasts DOWN	-2.5	34107	2400	1	ATK vs beasts DOWN -2.5%
+ATK vs beasts DOWN	-2.9	34108	2400	1	ATK vs beasts DOWN -2.9%
+ATK vs beasts DOWN	-3.2	34109	2400	1	ATK vs beasts DOWN -3.2%
+ATK vs beasts DOWN	-3.6	34110	2400	1	ATK vs beasts DOWN -3.6%
+ATK vs beasts DOWN	-3.8	34111	2400	1	ATK vs beasts DOWN -3.8%
+ATK vs beasts DOWN	-4	34112	2400	1	ATK vs beasts DOWN -4%
+ATK vs beasts DOWN	-4.1	34113	2400	1	ATK vs beasts DOWN -4.1%
+ATK vs beasts DOWN	-4.3	34114	2400	1	ATK vs beasts DOWN -4.3%
+ATK vs beasts DOWN	-4.5	34115	2400	1	ATK vs beasts DOWN -4.5%
+ATK vs beasts DOWN	-4.7	34116	2400	1	ATK vs beasts DOWN -4.7%
+ATK vs beasts DOWN	-4.9	34117	2400	1	ATK vs beasts DOWN -4.9%
+ATK vs beasts DOWN	-5	34118	2400	1	ATK vs beasts DOWN -5%
+ATK vs beasts DOWN	-5.2	34119	2400	1	ATK vs beasts DOWN -5.2%
+ATK vs beasts DOWN	-5.4	34120	2400	1	ATK vs beasts DOWN -5.4%
+ATK vs beasts DOWN	-5.7	34207	2400	1	ATK vs beasts DOWN -5.7%
+ATK vs beasts DOWN	-5.9	34503	2400	1	ATK vs beasts DOWN -5.9%
+ATK vs beasts DOWN	-6.3	34305	2400	1	ATK vs beasts DOWN -6.3%
+ATK vs beasts DOWN	-6.5	34208	2400	1	ATK vs beasts DOWN -6.5%
+ATK vs beasts DOWN	-6.8	34603	2400	1	ATK vs beasts DOWN -6.8%
+ATK vs beasts DOWN	-7.2	34404	2400	1	ATK vs beasts DOWN -7.2%
+ATK vs beasts DOWN	-7.3	34209	2400	1	ATK vs beasts DOWN -7.3%
+ATK vs beasts DOWN	-7.6	34306	2400	1	ATK vs beasts DOWN -7.6%
+ATK vs beasts DOWN	-7.9	34504	2400	1	ATK vs beasts DOWN -7.9%
+ATK vs beasts DOWN	-8.1	34210	2400	1	ATK vs beasts DOWN -8.1%
+ATK vs beasts DOWN	-8.5	34211	2400	1	ATK vs beasts DOWN -8.5%
+ATK vs beasts DOWN	-8.8	34307	2400	1	ATK vs beasts DOWN -8.8%
+ATK vs beasts DOWN	-8.9	34212	2400	1	ATK vs beasts DOWN -8.9%
+ATK vs beasts DOWN	-9	34405	2400	1	ATK vs beasts DOWN -9%
+ATK vs beasts DOWN	-9.3	34213	2400	1	ATK vs beasts DOWN -9.3%
+ATK vs beasts DOWN	-9.7	34214	2400	1	ATK vs beasts DOWN -9.7%
+ATK vs beasts DOWN	-9.9	34505	2400	1	ATK vs beasts DOWN -9.9%
+ATK vs beasts DOWN	-10.1	34215	2400	1	ATK vs beasts DOWN -10.1%
+ATK vs beasts DOWN	-10.5	34216	2400	1	ATK vs beasts DOWN -10.5%
+ATK vs beasts DOWN	-10.8	34406	2400	1	ATK vs beasts DOWN -10.8%
+ATK vs beasts DOWN	-10.9	34217	2400	1	ATK vs beasts DOWN -10.9%
+ATK vs beasts DOWN	-11.3	34218	2400	1	ATK vs beasts DOWN -11.3%
+ATK vs beasts DOWN	-11.7	34219	2400	1	ATK vs beasts DOWN -11.7%
+ATK vs beasts DOWN	-11.9	34506	2400	1	ATK vs beasts DOWN -11.9%
+ATK vs beasts DOWN	-12.2	34220	2400	1	ATK vs beasts DOWN -12.2%
+ATK vs beasts DOWN	-12.6	34310	2400	1	ATK vs beasts DOWN -12.6%
+ATK vs beasts DOWN	-13.2	34311	2400	1	ATK vs beasts DOWN -13.2%
+ATK vs beasts DOWN	-13.5	34606	2400	1	ATK vs beasts DOWN -13.5%
+ATK vs beasts DOWN	-13.9	34312	2400	1	ATK vs beasts DOWN -13.9%
+ATK vs beasts DOWN	-14.4	34408	2400	1	ATK vs beasts DOWN -14.4%
+ATK vs beasts DOWN	-14.5	34313	2400	1	ATK vs beasts DOWN -14.5%
+ATK vs beasts DOWN	-15.1	34314	2400	1	ATK vs beasts DOWN -15.1%
+ATK vs beasts DOWN	-15.8	34315	2400	1	ATK vs beasts DOWN -15.8%
+ATK vs beasts DOWN	-16.2	34409	2400	1	ATK vs beasts DOWN -16.2%
+ATK vs beasts DOWN	-16.4	34316	2400	1	ATK vs beasts DOWN -16.4%
+ATK vs beasts DOWN	-17	34317	2400	1	ATK vs beasts DOWN -17%
+ATK vs beasts DOWN	-17.6	34318	2400	1	ATK vs beasts DOWN -17.6%
+ATK vs beasts DOWN	-17.8	34509	2400	1	ATK vs beasts DOWN -17.8%
+ATK vs beasts DOWN	-18	34410	2400	1	ATK vs beasts DOWN -18%
+ATK vs beasts DOWN	-18.3	34319	2400	1	ATK vs beasts DOWN -18.3%
+ATK vs beasts DOWN	-18.9	34320	2400	1	ATK vs beasts DOWN -18.9%
+ATK vs beasts DOWN	-19.8	34412	2400	1	ATK vs beasts DOWN -19.8%
+ATK vs beasts DOWN	-20.3	34609	2400	1	ATK vs beasts DOWN -20.3%
+ATK vs beasts DOWN	-20.7	34413	2400	1	ATK vs beasts DOWN -20.7%
+ATK vs beasts DOWN	-20.8	34511	2400	1	ATK vs beasts DOWN -20.8%
+ATK vs beasts DOWN	-21.6	34414	2400	1	ATK vs beasts DOWN -21.6%
+ATK vs beasts DOWN	-21.8	34512	2400	1	ATK vs beasts DOWN -21.8%
+ATK vs beasts DOWN	-22.5	34415	2400	1	ATK vs beasts DOWN -22.5%
+ATK vs beasts DOWN	-22.8	34513	2400	1	ATK vs beasts DOWN -22.8%
+ATK vs beasts DOWN	-23.4	34416	2400	1	ATK vs beasts DOWN -23.4%
+ATK vs beasts DOWN	-23.6	34611	2400	1	ATK vs beasts DOWN -23.6%
+ATK vs beasts DOWN	-23.8	34514	2400	1	ATK vs beasts DOWN -23.8%
+ATK vs beasts DOWN	-24.3	34417	2400	1	ATK vs beasts DOWN -24.3%
+ATK vs beasts DOWN	-24.8	34515	2400	1	ATK vs beasts DOWN -24.8%
+ATK vs beasts DOWN	-25.2	34418	2400	1	ATK vs beasts DOWN -25.2%
+ATK vs beasts DOWN	-25.7	34516	2400	1	ATK vs beasts DOWN -25.7%
+ATK vs beasts DOWN	-25.9	34613	2400	1	ATK vs beasts DOWN -25.9%
+ATK vs beasts DOWN	-26.1	34419	2400	1	ATK vs beasts DOWN -26.1%
+ATK vs beasts DOWN	-26.7	34517	2400	1	ATK vs beasts DOWN -26.7%
+ATK vs beasts DOWN	-27	34420	2400	1	ATK vs beasts DOWN -27%
+ATK vs beasts DOWN	-27.7	34518	2400	1	ATK vs beasts DOWN -27.7%
+ATK vs beasts DOWN	-28.1	34615	2400	1	ATK vs beasts DOWN -28.1%
+ATK vs beasts DOWN	-28.7	34519	2400	1	ATK vs beasts DOWN -28.7%
+ATK vs beasts DOWN	-29.3	34616	2400	1	ATK vs beasts DOWN -29.3%
+ATK vs beasts DOWN	-29.7	34520	2400	1	ATK vs beasts DOWN -29.7%
+ATK vs beasts DOWN	-30.4	34617	2400	1	ATK vs beasts DOWN -30.4%
+ATK vs beasts DOWN	-31.5	34618	2400	1	ATK vs beasts DOWN -31.5%
+ATK vs beasts DOWN	-32.6	34619	2400	1	ATK vs beasts DOWN -32.6%
+ATK vs beasts DOWN	-33.8	34620	2400	1	ATK vs beasts DOWN -33.8%
+ATK vs beasts UP	0.4	33101	2400	0	ATK vs beasts UP +0.4%
+ATK vs beasts UP	0.7	33102	2400	0	ATK vs beasts UP +0.7%
+ATK vs beasts UP	0.8	33201	2400	0	ATK vs beasts UP +0.8%
+ATK vs beasts UP	1.1	33103	2400	0	ATK vs beasts UP +1.1%
+ATK vs beasts UP	1.3	33301	2400	0	ATK vs beasts UP +1.3%
+ATK vs beasts UP	1.4	33104	2400	0	ATK vs beasts UP +1.4%
+ATK vs beasts UP	1.6	33202	2400	0	ATK vs beasts UP +1.6%
+ATK vs beasts UP	1.8	33105	2400	0	ATK vs beasts UP +1.8%
+ATK vs beasts UP	2	33501	2400	0	ATK vs beasts UP +2%
+ATK vs beasts UP	2.2	33106	2400	0	ATK vs beasts UP +2.2%
+ATK vs beasts UP	2.3	33601	2400	0	ATK vs beasts UP +2.3%
+ATK vs beasts UP	2.4	33203	2400	0	ATK vs beasts UP +2.4%
+ATK vs beasts UP	2.5	33107	2400	0	ATK vs beasts UP +2.5%
+ATK vs beasts UP	2.9	33108	2400	0	ATK vs beasts UP +2.9%
+ATK vs beasts UP	3.2	33109	2400	0	ATK vs beasts UP +3.2%
+ATK vs beasts UP	3.6	33110	2400	0	ATK vs beasts UP +3.6%
+ATK vs beasts UP	3.8	33111	2400	0	ATK vs beasts UP +3.8%
+ATK vs beasts UP	4	33112	2400	0	ATK vs beasts UP +4%
+ATK vs beasts UP	4.1	33113	2400	0	ATK vs beasts UP +4.1%
+ATK vs beasts UP	4.3	33114	2400	0	ATK vs beasts UP +4.3%
+ATK vs beasts UP	4.5	33115	2400	0	ATK vs beasts UP +4.5%
+ATK vs beasts UP	4.7	33116	2400	0	ATK vs beasts UP +4.7%
+ATK vs beasts UP	4.9	33117	2400	0	ATK vs beasts UP +4.9%
+ATK vs beasts UP	5	33118	2400	0	ATK vs beasts UP +5%
+ATK vs beasts UP	5.2	33119	2400	0	ATK vs beasts UP +5.2%
+ATK vs beasts UP	5.4	33120	2400	0	ATK vs beasts UP +5.4%
+ATK vs beasts UP	5.7	33207	2400	0	ATK vs beasts UP +5.7%
+ATK vs beasts UP	5.9	33503	2400	0	ATK vs beasts UP +5.9%
+ATK vs beasts UP	6.3	33305	2400	0	ATK vs beasts UP +6.3%
+ATK vs beasts UP	6.5	33208	2400	0	ATK vs beasts UP +6.5%
+ATK vs beasts UP	6.7	33603	2400	0	ATK vs beasts UP +6.7%
+ATK vs beasts UP	7.2	33404	2400	0	ATK vs beasts UP +7.2%
+ATK vs beasts UP	7.3	33209	2400	0	ATK vs beasts UP +7.3%
+ATK vs beasts UP	7.6	33306	2400	0	ATK vs beasts UP +7.6%
+ATK vs beasts UP	7.9	33504	2400	0	ATK vs beasts UP +7.9%
+ATK vs beasts UP	8.1	33210	2400	0	ATK vs beasts UP +8.1%
+ATK vs beasts UP	8.5	33211	2400	0	ATK vs beasts UP +8.5%
+ATK vs beasts UP	8.8	33307	2400	0	ATK vs beasts UP +8.8%
+ATK vs beasts UP	8.9	33212	2400	0	ATK vs beasts UP +8.9%
+ATK vs beasts UP	9	33405	2400	0	ATK vs beasts UP +9%
+ATK vs beasts UP	9.3	33213	2400	0	ATK vs beasts UP +9.3%
+ATK vs beasts UP	9.7	33214	2400	0	ATK vs beasts UP +9.7%
+ATK vs beasts UP	9.9	33505	2400	0	ATK vs beasts UP +9.9%
+ATK vs beasts UP	10.1	33215	2400	0	ATK vs beasts UP +10.1%
+ATK vs beasts UP	10.5	33216	2400	0	ATK vs beasts UP +10.5%
+ATK vs beasts UP	10.8	33406	2400	0	ATK vs beasts UP +10.8%
+ATK vs beasts UP	10.9	33217	2400	0	ATK vs beasts UP +10.9%
+ATK vs beasts UP	11.3	33218	2400	0	ATK vs beasts UP +11.3%
+ATK vs beasts UP	11.7	33219	2400	0	ATK vs beasts UP +11.7%
+ATK vs beasts UP	11.9	33506	2400	0	ATK vs beasts UP +11.9%
+ATK vs beasts UP	12.2	33220	2400	0	ATK vs beasts UP +12.2%
+ATK vs beasts UP	12.6	33310	2400	0	ATK vs beasts UP +12.6%
+ATK vs beasts UP	13.2	33311	2400	0	ATK vs beasts UP +13.2%
+ATK vs beasts UP	13.5	33606	2400	0	ATK vs beasts UP +13.5%
+ATK vs beasts UP	13.9	33312	2400	0	ATK vs beasts UP +13.9%
+ATK vs beasts UP	14.4	33408	2400	0	ATK vs beasts UP +14.4%
+ATK vs beasts UP	14.5	33313	2400	0	ATK vs beasts UP +14.5%
+ATK vs beasts UP	15.1	33314	2400	0	ATK vs beasts UP +15.1%
+ATK vs beasts UP	15.8	33315	2400	0	ATK vs beasts UP +15.8%
+ATK vs beasts UP	16.2	33409	2400	0	ATK vs beasts UP +16.2%
+ATK vs beasts UP	16.4	33316	2400	0	ATK vs beasts UP +16.4%
+ATK vs beasts UP	17	33317	2400	0	ATK vs beasts UP +17%
+ATK vs beasts UP	17.6	33318	2400	0	ATK vs beasts UP +17.6%
+ATK vs beasts UP	17.8	33509	2400	0	ATK vs beasts UP +17.8%
+ATK vs beasts UP	18	33410	2400	0	ATK vs beasts UP +18%
+ATK vs beasts UP	18.3	33319	2400	0	ATK vs beasts UP +18.3%
+ATK vs beasts UP	18.9	33320	2400	0	ATK vs beasts UP +18.9%
+ATK vs beasts UP	19.8	33412	2400	0	ATK vs beasts UP +19.8%
+ATK vs beasts UP	20.3	33609	2400	0	ATK vs beasts UP +20.3%
+ATK vs beasts UP	20.7	33413	2400	0	ATK vs beasts UP +20.7%
+ATK vs beasts UP	20.8	33511	2400	0	ATK vs beasts UP +20.8%
+ATK vs beasts UP	21.6	33414	2400	0	ATK vs beasts UP +21.6%
+ATK vs beasts UP	21.8	33512	2400	0	ATK vs beasts UP +21.8%
+ATK vs beasts UP	22.5	33415	2400	0	ATK vs beasts UP +22.5%
+ATK vs beasts UP	22.8	33513	2400	0	ATK vs beasts UP +22.8%
+ATK vs beasts UP	23.4	33416	2400	0	ATK vs beasts UP +23.4%
+ATK vs beasts UP	23.6	33611	2400	0	ATK vs beasts UP +23.6%
+ATK vs beasts UP	23.8	33514	2400	0	ATK vs beasts UP +23.8%
+ATK vs beasts UP	24.3	33417	2400	0	ATK vs beasts UP +24.3%
+ATK vs beasts UP	24.8	33515	2400	0	ATK vs beasts UP +24.8%
+ATK vs beasts UP	25.2	33418	2400	0	ATK vs beasts UP +25.2%
+ATK vs beasts UP	25.7	33516	2400	0	ATK vs beasts UP +25.7%
+ATK vs beasts UP	25.9	33613	2400	0	ATK vs beasts UP +25.9%
+ATK vs beasts UP	26.1	33419	2400	0	ATK vs beasts UP +26.1%
+ATK vs beasts UP	26.7	33517	2400	0	ATK vs beasts UP +26.7%
+ATK vs beasts UP	27	33420	2400	0	ATK vs beasts UP +27%
+ATK vs beasts UP	27.7	33518	2400	0	ATK vs beasts UP +27.7%
+ATK vs beasts UP	28.1	33615	2400	0	ATK vs beasts UP +28.1%
+ATK vs beasts UP	28.7	33519	2400	0	ATK vs beasts UP +28.7%
+ATK vs beasts UP	29.3	33616	2400	0	ATK vs beasts UP +29.3%
+ATK vs beasts UP	29.7	33520	2400	0	ATK vs beasts UP +29.7%
+ATK vs beasts UP	30.4	33617	2400	0	ATK vs beasts UP +30.4%
+ATK vs beasts UP	31.5	33618	2400	0	ATK vs beasts UP +31.5%
+ATK vs beasts UP	32.6	33619	2400	0	ATK vs beasts UP +32.6%
+ATK vs beasts UP	33.8	33620	2400	0	ATK vs beasts UP +33.8%
+ATK vs open foes UP	0.4	39101	3000	0	ATK vs open foes UP +0.4%
+ATK vs open foes UP	0.8	39102	3000	0	ATK vs open foes UP +0.8%
+ATK vs open foes UP	0.9	39201	3000	0	ATK vs open foes UP +0.9%
+ATK vs open foes UP	1.2	39103	3000	0	ATK vs open foes UP +1.2%
+ATK vs open foes UP	1.4	39301	3000	0	ATK vs open foes UP +1.4%
+ATK vs open foes UP	1.6	39104	3000	0	ATK vs open foes UP +1.6%
+ATK vs open foes UP	1.8	39202	3000	0	ATK vs open foes UP +1.8%
+ATK vs open foes UP	2	39105	3000	0	ATK vs open foes UP +2%
+ATK vs open foes UP	2.2	39501	3000	0	ATK vs open foes UP +2.2%
+ATK vs open foes UP	2.4	39106	3000	0	ATK vs open foes UP +2.4%
+ATK vs open foes UP	2.5	39601	3000	0	ATK vs open foes UP +2.5%
+ATK vs open foes UP	2.7	39203	3000	0	ATK vs open foes UP +2.7%
+ATK vs open foes UP	2.8	39107	3000	0	ATK vs open foes UP +2.8%
+ATK vs open foes UP	3.2	39108	3000	0	ATK vs open foes UP +3.2%
+ATK vs open foes UP	3.6	39109	3000	0	ATK vs open foes UP +3.6%
+ATK vs open foes UP	4	39110	3000	0	ATK vs open foes UP +4%
+ATK vs open foes UP	4.2	39111	3000	0	ATK vs open foes UP +4.2%
+ATK vs open foes UP	4.4	39112	3000	0	ATK vs open foes UP +4.4%
+ATK vs open foes UP	4.5	39205	3000	0	ATK vs open foes UP +4.5%
+ATK vs open foes UP	4.6	39113	3000	0	ATK vs open foes UP +4.6%
+ATK vs open foes UP	4.8	39114	3000	0	ATK vs open foes UP +4.8%
+ATK vs open foes UP	5	39115	3000	0	ATK vs open foes UP +5%
+ATK vs open foes UP	5.2	39116	3000	0	ATK vs open foes UP +5.2%
+ATK vs open foes UP	5.4	39117	3000	0	ATK vs open foes UP +5.4%
+ATK vs open foes UP	5.6	39118	3000	0	ATK vs open foes UP +5.6%
+ATK vs open foes UP	5.8	39119	3000	0	ATK vs open foes UP +5.8%
+ATK vs open foes UP	6	39120	3000	0	ATK vs open foes UP +6%
+ATK vs open foes UP	6.3	39207	3000	0	ATK vs open foes UP +6.3%
+ATK vs open foes UP	6.6	39503	3000	0	ATK vs open foes UP +6.6%
+ATK vs open foes UP	7	39305	3000	0	ATK vs open foes UP +7%
+ATK vs open foes UP	7.2	39208	3000	0	ATK vs open foes UP +7.2%
+ATK vs open foes UP	7.5	39603	3000	0	ATK vs open foes UP +7.5%
+ATK vs open foes UP	8	39404	3000	0	ATK vs open foes UP +8%
+ATK vs open foes UP	8.1	39209	3000	0	ATK vs open foes UP +8.1%
+ATK vs open foes UP	8.4	39306	3000	0	ATK vs open foes UP +8.4%
+ATK vs open foes UP	8.8	39504	3000	0	ATK vs open foes UP +8.8%
+ATK vs open foes UP	9	39210	3000	0	ATK vs open foes UP +9%
+ATK vs open foes UP	9.5	39211	3000	0	ATK vs open foes UP +9.5%
+ATK vs open foes UP	9.8	39307	3000	0	ATK vs open foes UP +9.8%
+ATK vs open foes UP	9.9	39212	3000	0	ATK vs open foes UP +9.9%
+ATK vs open foes UP	10	39405	3000	0	ATK vs open foes UP +10%
+ATK vs open foes UP	10.4	39213	3000	0	ATK vs open foes UP +10.4%
+ATK vs open foes UP	10.8	39214	3000	0	ATK vs open foes UP +10.8%
+ATK vs open foes UP	11	39505	3000	0	ATK vs open foes UP +11%
+ATK vs open foes UP	11.2	39308	3000	0	ATK vs open foes UP +11.2%
+ATK vs open foes UP	11.3	39215	3000	0	ATK vs open foes UP +11.3%
+ATK vs open foes UP	11.7	39216	3000	0	ATK vs open foes UP +11.7%
+ATK vs open foes UP	12	39406	3000	0	ATK vs open foes UP +12%
+ATK vs open foes UP	12.2	39217	3000	0	ATK vs open foes UP +12.2%
+ATK vs open foes UP	12.5	39605	3000	0	ATK vs open foes UP +12.5%
+ATK vs open foes UP	12.6	39218	3000	0	ATK vs open foes UP +12.6%
+ATK vs open foes UP	13.1	39219	3000	0	ATK vs open foes UP +13.1%
+ATK vs open foes UP	13.2	39506	3000	0	ATK vs open foes UP +13.2%
+ATK vs open foes UP	13.5	39220	3000	0	ATK vs open foes UP +13.5%
+ATK vs open foes UP	14	39310	3000	0	ATK vs open foes UP +14%
+ATK vs open foes UP	14.7	39311	3000	0	ATK vs open foes UP +14.7%
+ATK vs open foes UP	15	39606	3000	0	ATK vs open foes UP +15%
+ATK vs open foes UP	15.4	39312	3000	0	ATK vs open foes UP +15.4%
+ATK vs open foes UP	16	39408	3000	0	ATK vs open foes UP +16%
+ATK vs open foes UP	16.1	39313	3000	0	ATK vs open foes UP +16.1%
+ATK vs open foes UP	16.8	39314	3000	0	ATK vs open foes UP +16.8%
+ATK vs open foes UP	17.5	39315	3000	0	ATK vs open foes UP +17.5%
+ATK vs open foes UP	17.6	39508	3000	0	ATK vs open foes UP +17.6%
+ATK vs open foes UP	18	39409	3000	0	ATK vs open foes UP +18%
+ATK vs open foes UP	18.2	39316	3000	0	ATK vs open foes UP +18.2%
+ATK vs open foes UP	18.9	39317	3000	0	ATK vs open foes UP +18.9%
+ATK vs open foes UP	19.6	39318	3000	0	ATK vs open foes UP +19.6%
+ATK vs open foes UP	19.8	39509	3000	0	ATK vs open foes UP +19.8%
+ATK vs open foes UP	20	39410	3000	0	ATK vs open foes UP +20%
+ATK vs open foes UP	20.3	39319	3000	0	ATK vs open foes UP +20.3%
+ATK vs open foes UP	21	39320	3000	0	ATK vs open foes UP +21%
+ATK vs open foes UP	22	39412	3000	0	ATK vs open foes UP +22%
+ATK vs open foes UP	22.5	39609	3000	0	ATK vs open foes UP +22.5%
+ATK vs open foes UP	23	39413	3000	0	ATK vs open foes UP +23%
+ATK vs open foes UP	23.1	39511	3000	0	ATK vs open foes UP +23.1%
+ATK vs open foes UP	24	39414	3000	0	ATK vs open foes UP +24%
+ATK vs open foes UP	24.2	39512	3000	0	ATK vs open foes UP +24.2%
+ATK vs open foes UP	25	39415	3000	0	ATK vs open foes UP +25%
+ATK vs open foes UP	25.3	39513	3000	0	ATK vs open foes UP +25.3%
+ATK vs open foes UP	26	39416	3000	0	ATK vs open foes UP +26%
+ATK vs open foes UP	26.3	39611	3000	0	ATK vs open foes UP +26.3%
+ATK vs open foes UP	26.4	39514	3000	0	ATK vs open foes UP +26.4%
+ATK vs open foes UP	27	39417	3000	0	ATK vs open foes UP +27%
+ATK vs open foes UP	27.5	39515	3000	0	ATK vs open foes UP +27.5%
+ATK vs open foes UP	28	39418	3000	0	ATK vs open foes UP +28%
+ATK vs open foes UP	28.6	39516	3000	0	ATK vs open foes UP +28.6%
+ATK vs open foes UP	28.8	39613	3000	0	ATK vs open foes UP +28.8%
+ATK vs open foes UP	29	39419	3000	0	ATK vs open foes UP +29%
+ATK vs open foes UP	29.7	39517	3000	0	ATK vs open foes UP +29.7%
+ATK vs open foes UP	30	39420	3000	0	ATK vs open foes UP +30%
+ATK vs open foes UP	30.8	39518	3000	0	ATK vs open foes UP +30.8%
+ATK vs open foes UP	31.3	39615	3000	0	ATK vs open foes UP +31.3%
+ATK vs open foes UP	31.9	39519	3000	0	ATK vs open foes UP +31.9%
+ATK vs open foes UP	32.5	39616	3000	0	ATK vs open foes UP +32.5%
+ATK vs open foes UP	33	39520	3000	0	ATK vs open foes UP +33%
+ATK vs open foes UP	33.8	39617	3000	0	ATK vs open foes UP +33.8%
+ATK vs open foes UP	35	39618	3000	0	ATK vs open foes UP +35%
+ATK vs open foes UP	36.3	39619	3000	0	ATK vs open foes UP +36.3%
+ATK vs open foes UP	37.5	39620	3000	0	ATK vs open foes UP +37.5%
+ATK vs the kin DOWN	-0.4	36101	2600	1	ATK vs the kin DOWN -0.4%
+ATK vs the kin DOWN	-0.7	36102	2600	1	ATK vs the kin DOWN -0.7%
+ATK vs the kin DOWN	-0.8	36201	2600	1	ATK vs the kin DOWN -0.8%
+ATK vs the kin DOWN	-1.1	36103	2600	1	ATK vs the kin DOWN -1.1%
+ATK vs the kin DOWN	-1.3	36301	2600	1	ATK vs the kin DOWN -1.3%
+ATK vs the kin DOWN	-1.4	36104	2600	1	ATK vs the kin DOWN -1.4%
+ATK vs the kin DOWN	-1.6	36202	2600	1	ATK vs the kin DOWN -1.6%
+ATK vs the kin DOWN	-1.8	36105	2600	1	ATK vs the kin DOWN -1.8%
+ATK vs the kin DOWN	-2	36501	2600	1	ATK vs the kin DOWN -2%
+ATK vs the kin DOWN	-2.2	36106	2600	1	ATK vs the kin DOWN -2.2%
+ATK vs the kin DOWN	-2.3	36601	2600	1	ATK vs the kin DOWN -2.3%
+ATK vs the kin DOWN	-2.4	36203	2600	1	ATK vs the kin DOWN -2.4%
+ATK vs the kin DOWN	-2.5	36107	2600	1	ATK vs the kin DOWN -2.5%
+ATK vs the kin DOWN	-2.9	36108	2600	1	ATK vs the kin DOWN -2.9%
+ATK vs the kin DOWN	-3.2	36109	2600	1	ATK vs the kin DOWN -3.2%
+ATK vs the kin DOWN	-3.6	36110	2600	1	ATK vs the kin DOWN -3.6%
+ATK vs the kin DOWN	-3.8	36111	2600	1	ATK vs the kin DOWN -3.8%
+ATK vs the kin DOWN	-4	36112	2600	1	ATK vs the kin DOWN -4%
+ATK vs the kin DOWN	-4.1	36113	2600	1	ATK vs the kin DOWN -4.1%
+ATK vs the kin DOWN	-4.3	36114	2600	1	ATK vs the kin DOWN -4.3%
+ATK vs the kin DOWN	-4.5	36115	2600	1	ATK vs the kin DOWN -4.5%
+ATK vs the kin DOWN	-4.7	36116	2600	1	ATK vs the kin DOWN -4.7%
+ATK vs the kin DOWN	-4.9	36117	2600	1	ATK vs the kin DOWN -4.9%
+ATK vs the kin DOWN	-5	36118	2600	1	ATK vs the kin DOWN -5%
+ATK vs the kin DOWN	-5.2	36119	2600	1	ATK vs the kin DOWN -5.2%
+ATK vs the kin DOWN	-5.4	36120	2600	1	ATK vs the kin DOWN -5.4%
+ATK vs the kin DOWN	-5.7	36207	2600	1	ATK vs the kin DOWN -5.7%
+ATK vs the kin DOWN	-5.9	36503	2600	1	ATK vs the kin DOWN -5.9%
+ATK vs the kin DOWN	-6.3	36305	2600	1	ATK vs the kin DOWN -6.3%
+ATK vs the kin DOWN	-6.5	36208	2600	1	ATK vs the kin DOWN -6.5%
+ATK vs the kin DOWN	-6.8	36603	2600	1	ATK vs the kin DOWN -6.8%
+ATK vs the kin DOWN	-7.2	36404	2600	1	ATK vs the kin DOWN -7.2%
+ATK vs the kin DOWN	-7.3	36209	2600	1	ATK vs the kin DOWN -7.3%
+ATK vs the kin DOWN	-7.6	36306	2600	1	ATK vs the kin DOWN -7.6%
+ATK vs the kin DOWN	-7.9	36504	2600	1	ATK vs the kin DOWN -7.9%
+ATK vs the kin DOWN	-8.1	36210	2600	1	ATK vs the kin DOWN -8.1%
+ATK vs the kin DOWN	-8.5	36211	2600	1	ATK vs the kin DOWN -8.5%
+ATK vs the kin DOWN	-8.8	36307	2600	1	ATK vs the kin DOWN -8.8%
+ATK vs the kin DOWN	-8.9	36212	2600	1	ATK vs the kin DOWN -8.9%
+ATK vs the kin DOWN	-9	36405	2600	1	ATK vs the kin DOWN -9%
+ATK vs the kin DOWN	-9.3	36213	2600	1	ATK vs the kin DOWN -9.3%
+ATK vs the kin DOWN	-9.7	36214	2600	1	ATK vs the kin DOWN -9.7%
+ATK vs the kin DOWN	-9.9	36505	2600	1	ATK vs the kin DOWN -9.9%
+ATK vs the kin DOWN	-10.1	36215	2600	1	ATK vs the kin DOWN -10.1%
+ATK vs the kin DOWN	-10.5	36216	2600	1	ATK vs the kin DOWN -10.5%
+ATK vs the kin DOWN	-10.8	36406	2600	1	ATK vs the kin DOWN -10.8%
+ATK vs the kin DOWN	-10.9	36217	2600	1	ATK vs the kin DOWN -10.9%
+ATK vs the kin DOWN	-11.3	36218	2600	1	ATK vs the kin DOWN -11.3%
+ATK vs the kin DOWN	-11.7	36219	2600	1	ATK vs the kin DOWN -11.7%
+ATK vs the kin DOWN	-11.9	36506	2600	1	ATK vs the kin DOWN -11.9%
+ATK vs the kin DOWN	-12.2	36220	2600	1	ATK vs the kin DOWN -12.2%
+ATK vs the kin DOWN	-12.6	36310	2600	1	ATK vs the kin DOWN -12.6%
+ATK vs the kin DOWN	-13.2	36311	2600	1	ATK vs the kin DOWN -13.2%
+ATK vs the kin DOWN	-13.5	36606	2600	1	ATK vs the kin DOWN -13.5%
+ATK vs the kin DOWN	-13.9	36312	2600	1	ATK vs the kin DOWN -13.9%
+ATK vs the kin DOWN	-14.4	36408	2600	1	ATK vs the kin DOWN -14.4%
+ATK vs the kin DOWN	-14.5	36313	2600	1	ATK vs the kin DOWN -14.5%
+ATK vs the kin DOWN	-15.1	36314	2600	1	ATK vs the kin DOWN -15.1%
+ATK vs the kin DOWN	-15.8	36315	2600	1	ATK vs the kin DOWN -15.8%
+ATK vs the kin DOWN	-16.2	36409	2600	1	ATK vs the kin DOWN -16.2%
+ATK vs the kin DOWN	-16.4	36316	2600	1	ATK vs the kin DOWN -16.4%
+ATK vs the kin DOWN	-17	36317	2600	1	ATK vs the kin DOWN -17%
+ATK vs the kin DOWN	-17.6	36318	2600	1	ATK vs the kin DOWN -17.6%
+ATK vs the kin DOWN	-17.8	36509	2600	1	ATK vs the kin DOWN -17.8%
+ATK vs the kin DOWN	-18	36410	2600	1	ATK vs the kin DOWN -18%
+ATK vs the kin DOWN	-18.3	36319	2600	1	ATK vs the kin DOWN -18.3%
+ATK vs the kin DOWN	-18.9	36320	2600	1	ATK vs the kin DOWN -18.9%
+ATK vs the kin DOWN	-19.8	36412	2600	1	ATK vs the kin DOWN -19.8%
+ATK vs the kin DOWN	-20.3	36609	2600	1	ATK vs the kin DOWN -20.3%
+ATK vs the kin DOWN	-20.7	36413	2600	1	ATK vs the kin DOWN -20.7%
+ATK vs the kin DOWN	-20.8	36511	2600	1	ATK vs the kin DOWN -20.8%
+ATK vs the kin DOWN	-21.6	36414	2600	1	ATK vs the kin DOWN -21.6%
+ATK vs the kin DOWN	-21.8	36512	2600	1	ATK vs the kin DOWN -21.8%
+ATK vs the kin DOWN	-22.5	36415	2600	1	ATK vs the kin DOWN -22.5%
+ATK vs the kin DOWN	-22.8	36513	2600	1	ATK vs the kin DOWN -22.8%
+ATK vs the kin DOWN	-23.4	36416	2600	1	ATK vs the kin DOWN -23.4%
+ATK vs the kin DOWN	-23.6	36611	2600	1	ATK vs the kin DOWN -23.6%
+ATK vs the kin DOWN	-23.8	36514	2600	1	ATK vs the kin DOWN -23.8%
+ATK vs the kin DOWN	-24.3	36417	2600	1	ATK vs the kin DOWN -24.3%
+ATK vs the kin DOWN	-24.8	36515	2600	1	ATK vs the kin DOWN -24.8%
+ATK vs the kin DOWN	-25.2	36418	2600	1	ATK vs the kin DOWN -25.2%
+ATK vs the kin DOWN	-25.7	36516	2600	1	ATK vs the kin DOWN -25.7%
+ATK vs the kin DOWN	-25.9	36613	2600	1	ATK vs the kin DOWN -25.9%
+ATK vs the kin DOWN	-26.1	36419	2600	1	ATK vs the kin DOWN -26.1%
+ATK vs the kin DOWN	-26.7	36517	2600	1	ATK vs the kin DOWN -26.7%
+ATK vs the kin DOWN	-27	36420	2600	1	ATK vs the kin DOWN -27%
+ATK vs the kin DOWN	-27.7	36518	2600	1	ATK vs the kin DOWN -27.7%
+ATK vs the kin DOWN	-28.1	36615	2600	1	ATK vs the kin DOWN -28.1%
+ATK vs the kin DOWN	-28.7	36519	2600	1	ATK vs the kin DOWN -28.7%
+ATK vs the kin DOWN	-29.3	36616	2600	1	ATK vs the kin DOWN -29.3%
+ATK vs the kin DOWN	-29.7	36520	2600	1	ATK vs the kin DOWN -29.7%
+ATK vs the kin DOWN	-30.4	36617	2600	1	ATK vs the kin DOWN -30.4%
+ATK vs the kin DOWN	-31.5	36618	2600	1	ATK vs the kin DOWN -31.5%
+ATK vs the kin DOWN	-32.6	36619	2600	1	ATK vs the kin DOWN -32.6%
+ATK vs the kin DOWN	-33.8	36620	2600	1	ATK vs the kin DOWN -33.8%
+ATK vs the kin UP	0.4	35101	2600	0	ATK vs the kin UP +0.4%
+ATK vs the kin UP	0.7	35102	2600	0	ATK vs the kin UP +0.7%
+ATK vs the kin UP	0.8	35201	2600	0	ATK vs the kin UP +0.8%
+ATK vs the kin UP	1.1	35103	2600	0	ATK vs the kin UP +1.1%
+ATK vs the kin UP	1.3	35301	2600	0	ATK vs the kin UP +1.3%
+ATK vs the kin UP	1.4	35104	2600	0	ATK vs the kin UP +1.4%
+ATK vs the kin UP	1.6	35202	2600	0	ATK vs the kin UP +1.6%
+ATK vs the kin UP	1.8	35105	2600	0	ATK vs the kin UP +1.8%
+ATK vs the kin UP	2	35501	2600	0	ATK vs the kin UP +2%
+ATK vs the kin UP	2.2	35106	2600	0	ATK vs the kin UP +2.2%
+ATK vs the kin UP	2.3	35601	2600	0	ATK vs the kin UP +2.3%
+ATK vs the kin UP	2.4	35203	2600	0	ATK vs the kin UP +2.4%
+ATK vs the kin UP	2.5	35107	2600	0	ATK vs the kin UP +2.5%
+ATK vs the kin UP	2.9	35108	2600	0	ATK vs the kin UP +2.9%
+ATK vs the kin UP	3.2	35109	2600	0	ATK vs the kin UP +3.2%
+ATK vs the kin UP	3.6	35110	2600	0	ATK vs the kin UP +3.6%
+ATK vs the kin UP	3.8	35111	2600	0	ATK vs the kin UP +3.8%
+ATK vs the kin UP	4	35112	2600	0	ATK vs the kin UP +4%
+ATK vs the kin UP	4.1	35113	2600	0	ATK vs the kin UP +4.1%
+ATK vs the kin UP	4.3	35114	2600	0	ATK vs the kin UP +4.3%
+ATK vs the kin UP	4.5	35115	2600	0	ATK vs the kin UP +4.5%
+ATK vs the kin UP	4.7	35116	2600	0	ATK vs the kin UP +4.7%
+ATK vs the kin UP	4.9	35117	2600	0	ATK vs the kin UP +4.9%
+ATK vs the kin UP	5	35118	2600	0	ATK vs the kin UP +5%
+ATK vs the kin UP	5.2	35119	2600	0	ATK vs the kin UP +5.2%
+ATK vs the kin UP	5.4	35120	2600	0	ATK vs the kin UP +5.4%
+ATK vs the kin UP	5.7	35207	2600	0	ATK vs the kin UP +5.7%
+ATK vs the kin UP	5.9	35503	2600	0	ATK vs the kin UP +5.9%
+ATK vs the kin UP	6.3	35305	2600	0	ATK vs the kin UP +6.3%
+ATK vs the kin UP	6.5	35208	2600	0	ATK vs the kin UP +6.5%
+ATK vs the kin UP	6.7	35603	2600	0	ATK vs the kin UP +6.7%
+ATK vs the kin UP	7.2	35404	2600	0	ATK vs the kin UP +7.2%
+ATK vs the kin UP	7.3	35209	2600	0	ATK vs the kin UP +7.3%
+ATK vs the kin UP	7.6	35306	2600	0	ATK vs the kin UP +7.6%
+ATK vs the kin UP	7.9	35504	2600	0	ATK vs the kin UP +7.9%
+ATK vs the kin UP	8.1	35210	2600	0	ATK vs the kin UP +8.1%
+ATK vs the kin UP	8.5	35211	2600	0	ATK vs the kin UP +8.5%
+ATK vs the kin UP	8.8	35307	2600	0	ATK vs the kin UP +8.8%
+ATK vs the kin UP	8.9	35212	2600	0	ATK vs the kin UP +8.9%
+ATK vs the kin UP	9	35405	2600	0	ATK vs the kin UP +9%
+ATK vs the kin UP	9.3	35213	2600	0	ATK vs the kin UP +9.3%
+ATK vs the kin UP	9.7	35214	2600	0	ATK vs the kin UP +9.7%
+ATK vs the kin UP	9.9	35505	2600	0	ATK vs the kin UP +9.9%
+ATK vs the kin UP	10.1	35215	2600	0	ATK vs the kin UP +10.1%
+ATK vs the kin UP	10.5	35216	2600	0	ATK vs the kin UP +10.5%
+ATK vs the kin UP	10.8	35406	2600	0	ATK vs the kin UP +10.8%
+ATK vs the kin UP	10.9	35217	2600	0	ATK vs the kin UP +10.9%
+ATK vs the kin UP	11.3	35218	2600	0	ATK vs the kin UP +11.3%
+ATK vs the kin UP	11.7	35219	2600	0	ATK vs the kin UP +11.7%
+ATK vs the kin UP	11.9	35506	2600	0	ATK vs the kin UP +11.9%
+ATK vs the kin UP	12.2	35220	2600	0	ATK vs the kin UP +12.2%
+ATK vs the kin UP	12.6	35310	2600	0	ATK vs the kin UP +12.6%
+ATK vs the kin UP	13.2	35311	2600	0	ATK vs the kin UP +13.2%
+ATK vs the kin UP	13.5	35606	2600	0	ATK vs the kin UP +13.5%
+ATK vs the kin UP	13.9	35312	2600	0	ATK vs the kin UP +13.9%
+ATK vs the kin UP	14.4	35408	2600	0	ATK vs the kin UP +14.4%
+ATK vs the kin UP	14.5	35313	2600	0	ATK vs the kin UP +14.5%
+ATK vs the kin UP	15.1	35314	2600	0	ATK vs the kin UP +15.1%
+ATK vs the kin UP	15.8	35315	2600	0	ATK vs the kin UP +15.8%
+ATK vs the kin UP	16.2	35409	2600	0	ATK vs the kin UP +16.2%
+ATK vs the kin UP	16.4	35316	2600	0	ATK vs the kin UP +16.4%
+ATK vs the kin UP	17	35317	2600	0	ATK vs the kin UP +17%
+ATK vs the kin UP	17.6	35318	2600	0	ATK vs the kin UP +17.6%
+ATK vs the kin UP	17.8	35509	2600	0	ATK vs the kin UP +17.8%
+ATK vs the kin UP	18	35410	2600	0	ATK vs the kin UP +18%
+ATK vs the kin UP	18.3	35319	2600	0	ATK vs the kin UP +18.3%
+ATK vs the kin UP	18.9	35320	2600	0	ATK vs the kin UP +18.9%
+ATK vs the kin UP	19.8	35412	2600	0	ATK vs the kin UP +19.8%
+ATK vs the kin UP	20.3	35609	2600	0	ATK vs the kin UP +20.3%
+ATK vs the kin UP	20.7	35413	2600	0	ATK vs the kin UP +20.7%
+ATK vs the kin UP	20.8	35511	2600	0	ATK vs the kin UP +20.8%
+ATK vs the kin UP	21.6	35414	2600	0	ATK vs the kin UP +21.6%
+ATK vs the kin UP	21.8	35512	2600	0	ATK vs the kin UP +21.8%
+ATK vs the kin UP	22.5	35415	2600	0	ATK vs the kin UP +22.5%
+ATK vs the kin UP	22.8	35513	2600	0	ATK vs the kin UP +22.8%
+ATK vs the kin UP	23.4	35416	2600	0	ATK vs the kin UP +23.4%
+ATK vs the kin UP	23.6	35611	2600	0	ATK vs the kin UP +23.6%
+ATK vs the kin UP	23.8	35514	2600	0	ATK vs the kin UP +23.8%
+ATK vs the kin UP	24.3	35417	2600	0	ATK vs the kin UP +24.3%
+ATK vs the kin UP	24.8	35515	2600	0	ATK vs the kin UP +24.8%
+ATK vs the kin UP	25.2	35418	2600	0	ATK vs the kin UP +25.2%
+ATK vs the kin UP	25.7	35516	2600	0	ATK vs the kin UP +25.7%
+ATK vs the kin UP	25.9	35613	2600	0	ATK vs the kin UP +25.9%
+ATK vs the kin UP	26.1	35419	2600	0	ATK vs the kin UP +26.1%
+ATK vs the kin UP	26.7	35517	2600	0	ATK vs the kin UP +26.7%
+ATK vs the kin UP	27	35420	2600	0	ATK vs the kin UP +27%
+ATK vs the kin UP	27.7	35518	2600	0	ATK vs the kin UP +27.7%
+ATK vs the kin UP	28.1	35615	2600	0	ATK vs the kin UP +28.1%
+ATK vs the kin UP	28.7	35519	2600	0	ATK vs the kin UP +28.7%
+ATK vs the kin UP	29.3	35616	2600	0	ATK vs the kin UP +29.3%
+ATK vs the kin UP	29.7	35520	2600	0	ATK vs the kin UP +29.7%
+ATK vs the kin UP	30.4	35617	2600	0	ATK vs the kin UP +30.4%
+ATK vs the kin UP	31.5	35618	2600	0	ATK vs the kin UP +31.5%
+ATK vs the kin UP	32.6	35619	2600	0	ATK vs the kin UP +32.6%
+ATK vs the kin UP	33.8	35620	2600	0	ATK vs the kin UP +33.8%
+Add arcane ATK	1	14101	500	0	Add arcane ATK +1
+Add arcane ATK	2	14102	500	0	Add arcane ATK +2
+Add arcane ATK	2.3	14201	500	0	Add arcane ATK +2.3
+Add arcane ATK	3	14103	500	0	Add arcane ATK +3
+Add arcane ATK	3.5	14301	500	0	Add arcane ATK +3.5
+Add arcane ATK	4	14104	500	0	Add arcane ATK +4
+Add arcane ATK	4.5	14202	500	0	Add arcane ATK +4.5
+Add arcane ATK	5	14105	500	0	Add arcane ATK +5
+Add arcane ATK	5.5	14501	500	0	Add arcane ATK +5.5
+Add arcane ATK	6	14106	500	0	Add arcane ATK +6
+Add arcane ATK	6.3	14601	500	0	Add arcane ATK +6.3
+Add arcane ATK	6.8	14203	500	0	Add arcane ATK +6.8
+Add arcane ATK	7	14107	500	0	Add arcane ATK +7
+Add arcane ATK	8	14108	500	0	Add arcane ATK +8
+Add arcane ATK	9	14109	500	0	Add arcane ATK +9
+Add arcane ATK	10	14110	500	0	Add arcane ATK +10
+Add arcane ATK	10.5	14111	500	0	Add arcane ATK +10.5
+Add arcane ATK	11	14112	500	0	Add arcane ATK +11
+Add arcane ATK	11.3	14205	500	0	Add arcane ATK +11.3
+Add arcane ATK	11.5	14113	500	0	Add arcane ATK +11.5
+Add arcane ATK	12	14114	500	0	Add arcane ATK +12
+Add arcane ATK	12.5	14115	500	0	Add arcane ATK +12.5
+Add arcane ATK	13	14116	500	0	Add arcane ATK +13
+Add arcane ATK	13.5	14117	500	0	Add arcane ATK +13.5
+Add arcane ATK	14	14118	500	0	Add arcane ATK +14
+Add arcane ATK	14.5	14119	500	0	Add arcane ATK +14.5
+Add arcane ATK	15	14120	500	0	Add arcane ATK +15
+Add arcane ATK	15.8	14207	500	0	Add arcane ATK +15.8
+Add arcane ATK	16.5	14503	500	0	Add arcane ATK +16.5
+Add arcane ATK	17.5	14305	500	0	Add arcane ATK +17.5
+Add arcane ATK	18	14208	500	0	Add arcane ATK +18
+Add arcane ATK	18.8	14603	500	0	Add arcane ATK +18.8
+Add arcane ATK	20	14404	500	0	Add arcane ATK +20
+Add arcane ATK	20.3	14209	500	0	Add arcane ATK +20.3
+Add arcane ATK	21	14306	500	0	Add arcane ATK +21
+Add arcane ATK	22	14504	500	0	Add arcane ATK +22
+Add arcane ATK	22.5	14210	500	0	Add arcane ATK +22.5
+Add arcane ATK	23.6	14211	500	0	Add arcane ATK +23.6
+Add arcane ATK	24.5	14307	500	0	Add arcane ATK +24.5
+Add arcane ATK	24.8	14212	500	0	Add arcane ATK +24.8
+Add arcane ATK	25	14405	500	0	Add arcane ATK +25
+Add arcane ATK	25.9	14213	500	0	Add arcane ATK +25.9
+Add arcane ATK	27	14214	500	0	Add arcane ATK +27
+Add arcane ATK	27.5	14505	500	0	Add arcane ATK +27.5
+Add arcane ATK	28	14308	500	0	Add arcane ATK +28
+Add arcane ATK	28.1	14215	500	0	Add arcane ATK +28.1
+Add arcane ATK	29.3	14216	500	0	Add arcane ATK +29.3
+Add arcane ATK	30	14406	500	0	Add arcane ATK +30
+Add arcane ATK	30.4	14217	500	0	Add arcane ATK +30.4
+Add arcane ATK	31.3	14605	500	0	Add arcane ATK +31.3
+Add arcane ATK	31.5	14218	500	0	Add arcane ATK +31.5
+Add arcane ATK	32.6	14219	500	0	Add arcane ATK +32.6
+Add arcane ATK	33	14506	500	0	Add arcane ATK +33
+Add arcane ATK	33.8	14220	500	0	Add arcane ATK +33.8
+Add arcane ATK	35	14310	500	0	Add arcane ATK +35
+Add arcane ATK	36.8	14311	500	0	Add arcane ATK +36.8
+Add arcane ATK	37.5	14606	500	0	Add arcane ATK +37.5
+Add arcane ATK	38.5	14312	500	0	Add arcane ATK +38.5
+Add arcane ATK	40	14408	500	0	Add arcane ATK +40
+Add arcane ATK	40.3	14313	500	0	Add arcane ATK +40.3
+Add arcane ATK	42	14314	500	0	Add arcane ATK +42
+Add arcane ATK	43.8	14315	500	0	Add arcane ATK +43.8
+Add arcane ATK	44	14508	500	0	Add arcane ATK +44
+Add arcane ATK	45	14409	500	0	Add arcane ATK +45
+Add arcane ATK	45.5	14316	500	0	Add arcane ATK +45.5
+Add arcane ATK	47.3	14317	500	0	Add arcane ATK +47.3
+Add arcane ATK	49	14318	500	0	Add arcane ATK +49
+Add arcane ATK	49.5	14509	500	0	Add arcane ATK +49.5
+Add arcane ATK	50	14410	500	0	Add arcane ATK +50
+Add arcane ATK	50.8	14319	500	0	Add arcane ATK +50.8
+Add arcane ATK	52.5	14320	500	0	Add arcane ATK +52.5
+Add arcane ATK	55	14412	500	0	Add arcane ATK +55
+Add arcane ATK	56.3	14609	500	0	Add arcane ATK +56.3
+Add arcane ATK	57.5	14413	500	0	Add arcane ATK +57.5
+Add arcane ATK	57.8	14511	500	0	Add arcane ATK +57.8
+Add arcane ATK	60	14414	500	0	Add arcane ATK +60
+Add arcane ATK	60.5	14512	500	0	Add arcane ATK +60.5
+Add arcane ATK	62.5	14415	500	0	Add arcane ATK +62.5
+Add arcane ATK	63.3	14513	500	0	Add arcane ATK +63.3
+Add arcane ATK	65	14416	500	0	Add arcane ATK +65
+Add arcane ATK	65.6	14611	500	0	Add arcane ATK +65.6
+Add arcane ATK	66	14514	500	0	Add arcane ATK +66
+Add arcane ATK	67.5	14417	500	0	Add arcane ATK +67.5
+Add arcane ATK	68.8	14515	500	0	Add arcane ATK +68.8
+Add arcane ATK	70	14418	500	0	Add arcane ATK +70
+Add arcane ATK	71.5	14516	500	0	Add arcane ATK +71.5
+Add arcane ATK	71.9	14613	500	0	Add arcane ATK +71.9
+Add arcane ATK	72.5	14419	500	0	Add arcane ATK +72.5
+Add arcane ATK	74.3	14517	500	0	Add arcane ATK +74.3
+Add arcane ATK	75	14420	500	0	Add arcane ATK +75
+Add arcane ATK	77	14518	500	0	Add arcane ATK +77
+Add arcane ATK	78.1	14615	500	0	Add arcane ATK +78.1
+Add arcane ATK	79.8	14519	500	0	Add arcane ATK +79.8
+Add arcane ATK	81.3	14616	500	0	Add arcane ATK +81.3
+Add arcane ATK	82.5	14520	500	0	Add arcane ATK +82.5
+Add arcane ATK	84.4	14617	500	0	Add arcane ATK +84.4
+Add arcane ATK	87.5	14618	500	0	Add arcane ATK +87.5
+Add arcane ATK	90.6	14619	500	0	Add arcane ATK +90.6
+Add arcane ATK	93.8	14620	500	0	Add arcane ATK +93.8
+Add blood ATK	0.5	13101	400	0	Add blood ATK +0.5
+Add blood ATK	1	13102	400	0	Add blood ATK +1
+Add blood ATK	1.1	13201	400	0	Add blood ATK +1.1
+Add blood ATK	1.5	13103	400	0	Add blood ATK +1.5
+Add blood ATK	1.8	13301	400	0	Add blood ATK +1.8
+Add blood ATK	2	13104	400	0	Add blood ATK +2
+Add blood ATK	2.3	13202	400	0	Add blood ATK +2.3
+Add blood ATK	2.5	13105	400	0	Add blood ATK +2.5
+Add blood ATK	2.8	13501	400	0	Add blood ATK +2.8
+Add blood ATK	3	13106	400	0	Add blood ATK +3
+Add blood ATK	3.1	13601	400	0	Add blood ATK +3.1
+Add blood ATK	3.4	13203	400	0	Add blood ATK +3.4
+Add blood ATK	3.5	13107	400	0	Add blood ATK +3.5
+Add blood ATK	4	13108	400	0	Add blood ATK +4
+Add blood ATK	4.5	13109	400	0	Add blood ATK +4.5
+Add blood ATK	5	13110	400	0	Add blood ATK +5
+Add blood ATK	5.3	13111	400	0	Add blood ATK +5.3
+Add blood ATK	5.5	13112	400	0	Add blood ATK +5.5
+Add blood ATK	5.6	13205	400	0	Add blood ATK +5.6
+Add blood ATK	5.8	13113	400	0	Add blood ATK +5.8
+Add blood ATK	6	13114	400	0	Add blood ATK +6
+Add blood ATK	6.3	13115	400	0	Add blood ATK +6.3
+Add blood ATK	6.5	13116	400	0	Add blood ATK +6.5
+Add blood ATK	6.8	13117	400	0	Add blood ATK +6.8
+Add blood ATK	7	13118	400	0	Add blood ATK +7
+Add blood ATK	7.3	13119	400	0	Add blood ATK +7.3
+Add blood ATK	7.5	13120	400	0	Add blood ATK +7.5
+Add blood ATK	7.9	13207	400	0	Add blood ATK +7.9
+Add blood ATK	8.3	13503	400	0	Add blood ATK +8.3
+Add blood ATK	8.8	13305	400	0	Add blood ATK +8.8
+Add blood ATK	9	13208	400	0	Add blood ATK +9
+Add blood ATK	9.4	13603	400	0	Add blood ATK +9.4
+Add blood ATK	10	13404	400	0	Add blood ATK +10
+Add blood ATK	10.1	13209	400	0	Add blood ATK +10.1
+Add blood ATK	10.5	13306	400	0	Add blood ATK +10.5
+Add blood ATK	11	13504	400	0	Add blood ATK +11
+Add blood ATK	11.3	13210	400	0	Add blood ATK +11.3
+Add blood ATK	11.8	13211	400	0	Add blood ATK +11.8
+Add blood ATK	12.3	13307	400	0	Add blood ATK +12.3
+Add blood ATK	12.4	13212	400	0	Add blood ATK +12.4
+Add blood ATK	12.5	13405	400	0	Add blood ATK +12.5
+Add blood ATK	12.9	13213	400	0	Add blood ATK +12.9
+Add blood ATK	13.5	13214	400	0	Add blood ATK +13.5
+Add blood ATK	13.8	13505	400	0	Add blood ATK +13.8
+Add blood ATK	14	13308	400	0	Add blood ATK +14
+Add blood ATK	14.1	13215	400	0	Add blood ATK +14.1
+Add blood ATK	14.6	13216	400	0	Add blood ATK +14.6
+Add blood ATK	15	13406	400	0	Add blood ATK +15
+Add blood ATK	15.2	13217	400	0	Add blood ATK +15.2
+Add blood ATK	15.6	13605	400	0	Add blood ATK +15.6
+Add blood ATK	15.8	13218	400	0	Add blood ATK +15.8
+Add blood ATK	16.3	13219	400	0	Add blood ATK +16.3
+Add blood ATK	16.5	13506	400	0	Add blood ATK +16.5
+Add blood ATK	16.9	13220	400	0	Add blood ATK +16.9
+Add blood ATK	17.5	13310	400	0	Add blood ATK +17.5
+Add blood ATK	18.4	13311	400	0	Add blood ATK +18.4
+Add blood ATK	18.8	13606	400	0	Add blood ATK +18.8
+Add blood ATK	19.3	13312	400	0	Add blood ATK +19.3
+Add blood ATK	20	13408	400	0	Add blood ATK +20
+Add blood ATK	20.1	13313	400	0	Add blood ATK +20.1
+Add blood ATK	21	13314	400	0	Add blood ATK +21
+Add blood ATK	21.9	13315	400	0	Add blood ATK +21.9
+Add blood ATK	22	13508	400	0	Add blood ATK +22
+Add blood ATK	22.5	13409	400	0	Add blood ATK +22.5
+Add blood ATK	22.8	13316	400	0	Add blood ATK +22.8
+Add blood ATK	23.6	13317	400	0	Add blood ATK +23.6
+Add blood ATK	24.5	13318	400	0	Add blood ATK +24.5
+Add blood ATK	24.8	13509	400	0	Add blood ATK +24.8
+Add blood ATK	25	13410	400	0	Add blood ATK +25
+Add blood ATK	25.4	13319	400	0	Add blood ATK +25.4
+Add blood ATK	26.3	13320	400	0	Add blood ATK +26.3
+Add blood ATK	27.5	13412	400	0	Add blood ATK +27.5
+Add blood ATK	28.1	13609	400	0	Add blood ATK +28.1
+Add blood ATK	28.8	13413	400	0	Add blood ATK +28.8
+Add blood ATK	28.9	13511	400	0	Add blood ATK +28.9
+Add blood ATK	30	13414	400	0	Add blood ATK +30
+Add blood ATK	30.3	13512	400	0	Add blood ATK +30.3
+Add blood ATK	31.3	13415	400	0	Add blood ATK +31.3
+Add blood ATK	31.6	13513	400	0	Add blood ATK +31.6
+Add blood ATK	32.5	13416	400	0	Add blood ATK +32.5
+Add blood ATK	32.8	13611	400	0	Add blood ATK +32.8
+Add blood ATK	33	13514	400	0	Add blood ATK +33
+Add blood ATK	33.8	13417	400	0	Add blood ATK +33.8
+Add blood ATK	34.4	13515	400	0	Add blood ATK +34.4
+Add blood ATK	35	13418	400	0	Add blood ATK +35
+Add blood ATK	35.8	13516	400	0	Add blood ATK +35.8
+Add blood ATK	35.9	13613	400	0	Add blood ATK +35.9
+Add blood ATK	36.3	13419	400	0	Add blood ATK +36.3
+Add blood ATK	37.1	13517	400	0	Add blood ATK +37.1
+Add blood ATK	37.5	13420	400	0	Add blood ATK +37.5
+Add blood ATK	38.5	13518	400	0	Add blood ATK +38.5
+Add blood ATK	39.1	13615	400	0	Add blood ATK +39.1
+Add blood ATK	39.9	13519	400	0	Add blood ATK +39.9
+Add blood ATK	40.6	13616	400	0	Add blood ATK +40.6
+Add blood ATK	41.3	13520	400	0	Add blood ATK +41.3
+Add blood ATK	42.2	13617	400	0	Add blood ATK +42.2
+Add blood ATK	43.8	13618	400	0	Add blood ATK +43.8
+Add blood ATK	45.3	13619	400	0	Add blood ATK +45.3
+Add blood ATK	46.9	13620	400	0	Add blood ATK +46.9
+Add bolt ATK	1	16101	700	0	Add bolt ATK +1
+Add bolt ATK	2	16102	700	0	Add bolt ATK +2
+Add bolt ATK	2.3	16201	700	0	Add bolt ATK +2.3
+Add bolt ATK	3	16103	700	0	Add bolt ATK +3
+Add bolt ATK	3.5	16301	700	0	Add bolt ATK +3.5
+Add bolt ATK	4	16104	700	0	Add bolt ATK +4
+Add bolt ATK	4.5	16202	700	0	Add bolt ATK +4.5
+Add bolt ATK	5	16105	700	0	Add bolt ATK +5
+Add bolt ATK	5.5	16501	700	0	Add bolt ATK +5.5
+Add bolt ATK	6	16106	700	0	Add bolt ATK +6
+Add bolt ATK	6.3	16601	700	0	Add bolt ATK +6.3
+Add bolt ATK	6.8	16203	700	0	Add bolt ATK +6.8
+Add bolt ATK	7	16107	700	0	Add bolt ATK +7
+Add bolt ATK	8	16108	700	0	Add bolt ATK +8
+Add bolt ATK	9	16109	700	0	Add bolt ATK +9
+Add bolt ATK	10	16110	700	0	Add bolt ATK +10
+Add bolt ATK	10.5	16111	700	0	Add bolt ATK +10.5
+Add bolt ATK	11	16112	700	0	Add bolt ATK +11
+Add bolt ATK	11.3	16205	700	0	Add bolt ATK +11.3
+Add bolt ATK	11.5	16113	700	0	Add bolt ATK +11.5
+Add bolt ATK	12	16114	700	0	Add bolt ATK +12
+Add bolt ATK	12.5	16115	700	0	Add bolt ATK +12.5
+Add bolt ATK	13	16116	700	0	Add bolt ATK +13
+Add bolt ATK	13.5	16117	700	0	Add bolt ATK +13.5
+Add bolt ATK	14	16118	700	0	Add bolt ATK +14
+Add bolt ATK	14.5	16119	700	0	Add bolt ATK +14.5
+Add bolt ATK	15	16120	700	0	Add bolt ATK +15
+Add bolt ATK	15.8	16207	700	0	Add bolt ATK +15.8
+Add bolt ATK	16.5	16503	700	0	Add bolt ATK +16.5
+Add bolt ATK	17.5	16305	700	0	Add bolt ATK +17.5
+Add bolt ATK	18	16208	700	0	Add bolt ATK +18
+Add bolt ATK	18.8	16603	700	0	Add bolt ATK +18.8
+Add bolt ATK	20	16404	700	0	Add bolt ATK +20
+Add bolt ATK	20.3	16209	700	0	Add bolt ATK +20.3
+Add bolt ATK	21	16306	700	0	Add bolt ATK +21
+Add bolt ATK	22	16504	700	0	Add bolt ATK +22
+Add bolt ATK	22.5	16210	700	0	Add bolt ATK +22.5
+Add bolt ATK	23.6	16211	700	0	Add bolt ATK +23.6
+Add bolt ATK	24.5	16307	700	0	Add bolt ATK +24.5
+Add bolt ATK	24.8	16212	700	0	Add bolt ATK +24.8
+Add bolt ATK	25	16405	700	0	Add bolt ATK +25
+Add bolt ATK	25.9	16213	700	0	Add bolt ATK +25.9
+Add bolt ATK	27	16214	700	0	Add bolt ATK +27
+Add bolt ATK	27.5	16505	700	0	Add bolt ATK +27.5
+Add bolt ATK	28	16308	700	0	Add bolt ATK +28
+Add bolt ATK	28.1	16215	700	0	Add bolt ATK +28.1
+Add bolt ATK	29.3	16216	700	0	Add bolt ATK +29.3
+Add bolt ATK	30	16406	700	0	Add bolt ATK +30
+Add bolt ATK	30.4	16217	700	0	Add bolt ATK +30.4
+Add bolt ATK	31.3	16605	700	0	Add bolt ATK +31.3
+Add bolt ATK	31.5	16218	700	0	Add bolt ATK +31.5
+Add bolt ATK	32.6	16219	700	0	Add bolt ATK +32.6
+Add bolt ATK	33	16506	700	0	Add bolt ATK +33
+Add bolt ATK	33.8	16220	700	0	Add bolt ATK +33.8
+Add bolt ATK	35	16310	700	0	Add bolt ATK +35
+Add bolt ATK	36.8	16311	700	0	Add bolt ATK +36.8
+Add bolt ATK	37.5	16606	700	0	Add bolt ATK +37.5
+Add bolt ATK	38.5	16312	700	0	Add bolt ATK +38.5
+Add bolt ATK	40	16408	700	0	Add bolt ATK +40
+Add bolt ATK	40.3	16313	700	0	Add bolt ATK +40.3
+Add bolt ATK	42	16314	700	0	Add bolt ATK +42
+Add bolt ATK	43.8	16315	700	0	Add bolt ATK +43.8
+Add bolt ATK	44	16508	700	0	Add bolt ATK +44
+Add bolt ATK	45	16409	700	0	Add bolt ATK +45
+Add bolt ATK	45.5	16316	700	0	Add bolt ATK +45.5
+Add bolt ATK	47.3	16317	700	0	Add bolt ATK +47.3
+Add bolt ATK	49	16318	700	0	Add bolt ATK +49
+Add bolt ATK	49.5	16509	700	0	Add bolt ATK +49.5
+Add bolt ATK	50	16410	700	0	Add bolt ATK +50
+Add bolt ATK	50.8	16319	700	0	Add bolt ATK +50.8
+Add bolt ATK	52.5	16320	700	0	Add bolt ATK +52.5
+Add bolt ATK	55	16412	700	0	Add bolt ATK +55
+Add bolt ATK	56.3	16609	700	0	Add bolt ATK +56.3
+Add bolt ATK	57.5	16413	700	0	Add bolt ATK +57.5
+Add bolt ATK	57.8	16511	700	0	Add bolt ATK +57.8
+Add bolt ATK	60	16414	700	0	Add bolt ATK +60
+Add bolt ATK	60.5	16512	700	0	Add bolt ATK +60.5
+Add bolt ATK	62.5	16415	700	0	Add bolt ATK +62.5
+Add bolt ATK	63.3	16513	700	0	Add bolt ATK +63.3
+Add bolt ATK	65	16416	700	0	Add bolt ATK +65
+Add bolt ATK	65.6	16611	700	0	Add bolt ATK +65.6
+Add bolt ATK	66	16514	700	0	Add bolt ATK +66
+Add bolt ATK	67.5	16417	700	0	Add bolt ATK +67.5
+Add bolt ATK	68.8	16515	700	0	Add bolt ATK +68.8
+Add bolt ATK	70	16418	700	0	Add bolt ATK +70
+Add bolt ATK	71.5	16516	700	0	Add bolt ATK +71.5
+Add bolt ATK	71.9	16613	700	0	Add bolt ATK +71.9
+Add bolt ATK	72.5	16419	700	0	Add bolt ATK +72.5
+Add bolt ATK	74.3	16517	700	0	Add bolt ATK +74.3
+Add bolt ATK	75	16420	700	0	Add bolt ATK +75
+Add bolt ATK	77	16518	700	0	Add bolt ATK +77
+Add bolt ATK	78.1	16615	700	0	Add bolt ATK +78.1
+Add bolt ATK	79.8	16519	700	0	Add bolt ATK +79.8
+Add bolt ATK	81.3	16616	700	0	Add bolt ATK +81.3
+Add bolt ATK	82.5	16520	700	0	Add bolt ATK +82.5
+Add bolt ATK	84.4	16617	700	0	Add bolt ATK +84.4
+Add bolt ATK	87.5	16618	700	0	Add bolt ATK +87.5
+Add bolt ATK	90.6	16619	700	0	Add bolt ATK +90.6
+Add bolt ATK	93.8	16620	700	0	Add bolt ATK +93.8
+Add fire ATK	1	15101	600	0	Add fire ATK +1
+Add fire ATK	2	15102	600	0	Add fire ATK +2
+Add fire ATK	2.3	15201	600	0	Add fire ATK +2.3
+Add fire ATK	3	15103	600	0	Add fire ATK +3
+Add fire ATK	3.5	15301	600	0	Add fire ATK +3.5
+Add fire ATK	4	15104	600	0	Add fire ATK +4
+Add fire ATK	4.5	15202	600	0	Add fire ATK +4.5
+Add fire ATK	5	15105	600	0	Add fire ATK +5
+Add fire ATK	5.5	15501	600	0	Add fire ATK +5.5
+Add fire ATK	6	15106	600	0	Add fire ATK +6
+Add fire ATK	6.3	15601	600	0	Add fire ATK +6.3
+Add fire ATK	6.8	15203	600	0	Add fire ATK +6.8
+Add fire ATK	7	15107	600	0	Add fire ATK +7
+Add fire ATK	8	15108	600	0	Add fire ATK +8
+Add fire ATK	9	15109	600	0	Add fire ATK +9
+Add fire ATK	10	15110	600	0	Add fire ATK +10
+Add fire ATK	10.5	15111	600	0	Add fire ATK +10.5
+Add fire ATK	11	15112	600	0	Add fire ATK +11
+Add fire ATK	11.3	15205	600	0	Add fire ATK +11.3
+Add fire ATK	11.5	15113	600	0	Add fire ATK +11.5
+Add fire ATK	12	15114	600	0	Add fire ATK +12
+Add fire ATK	12.5	15115	600	0	Add fire ATK +12.5
+Add fire ATK	13	15116	600	0	Add fire ATK +13
+Add fire ATK	13.5	15117	600	0	Add fire ATK +13.5
+Add fire ATK	14	15118	600	0	Add fire ATK +14
+Add fire ATK	14.5	15119	600	0	Add fire ATK +14.5
+Add fire ATK	15	15120	600	0	Add fire ATK +15
+Add fire ATK	15.8	15207	600	0	Add fire ATK +15.8
+Add fire ATK	16.5	15503	600	0	Add fire ATK +16.5
+Add fire ATK	17.5	15305	600	0	Add fire ATK +17.5
+Add fire ATK	18	15208	600	0	Add fire ATK +18
+Add fire ATK	18.8	15603	600	0	Add fire ATK +18.8
+Add fire ATK	20	15404	600	0	Add fire ATK +20
+Add fire ATK	20.3	15209	600	0	Add fire ATK +20.3
+Add fire ATK	21	15306	600	0	Add fire ATK +21
+Add fire ATK	22	15504	600	0	Add fire ATK +22
+Add fire ATK	22.5	15210	600	0	Add fire ATK +22.5
+Add fire ATK	23.6	15211	600	0	Add fire ATK +23.6
+Add fire ATK	24.5	15307	600	0	Add fire ATK +24.5
+Add fire ATK	24.8	15212	600	0	Add fire ATK +24.8
+Add fire ATK	25	15405	600	0	Add fire ATK +25
+Add fire ATK	25.9	15213	600	0	Add fire ATK +25.9
+Add fire ATK	27	15214	600	0	Add fire ATK +27
+Add fire ATK	27.5	15505	600	0	Add fire ATK +27.5
+Add fire ATK	28	15308	600	0	Add fire ATK +28
+Add fire ATK	28.1	15215	600	0	Add fire ATK +28.1
+Add fire ATK	29.3	15216	600	0	Add fire ATK +29.3
+Add fire ATK	30	15406	600	0	Add fire ATK +30
+Add fire ATK	30.4	15217	600	0	Add fire ATK +30.4
+Add fire ATK	31.3	15605	600	0	Add fire ATK +31.3
+Add fire ATK	31.5	15218	600	0	Add fire ATK +31.5
+Add fire ATK	32.6	15219	600	0	Add fire ATK +32.6
+Add fire ATK	33	15506	600	0	Add fire ATK +33
+Add fire ATK	33.8	15220	600	0	Add fire ATK +33.8
+Add fire ATK	35	15310	600	0	Add fire ATK +35
+Add fire ATK	36.8	15311	600	0	Add fire ATK +36.8
+Add fire ATK	37.5	15606	600	0	Add fire ATK +37.5
+Add fire ATK	38.5	15312	600	0	Add fire ATK +38.5
+Add fire ATK	40	15408	600	0	Add fire ATK +40
+Add fire ATK	40.3	15313	600	0	Add fire ATK +40.3
+Add fire ATK	42	15314	600	0	Add fire ATK +42
+Add fire ATK	43.8	15315	600	0	Add fire ATK +43.8
+Add fire ATK	44	15508	600	0	Add fire ATK +44
+Add fire ATK	45	15409	600	0	Add fire ATK +45
+Add fire ATK	45.5	15316	600	0	Add fire ATK +45.5
+Add fire ATK	47.3	15317	600	0	Add fire ATK +47.3
+Add fire ATK	49	15318	600	0	Add fire ATK +49
+Add fire ATK	49.5	15509	600	0	Add fire ATK +49.5
+Add fire ATK	50	15410	600	0	Add fire ATK +50
+Add fire ATK	50.8	15319	600	0	Add fire ATK +50.8
+Add fire ATK	52.5	15320	600	0	Add fire ATK +52.5
+Add fire ATK	55	15412	600	0	Add fire ATK +55
+Add fire ATK	56.3	15609	600	0	Add fire ATK +56.3
+Add fire ATK	57.5	15413	600	0	Add fire ATK +57.5
+Add fire ATK	57.8	15511	600	0	Add fire ATK +57.8
+Add fire ATK	60	15414	600	0	Add fire ATK +60
+Add fire ATK	60.5	15512	600	0	Add fire ATK +60.5
+Add fire ATK	62.5	15415	600	0	Add fire ATK +62.5
+Add fire ATK	63.3	15513	600	0	Add fire ATK +63.3
+Add fire ATK	65	15416	600	0	Add fire ATK +65
+Add fire ATK	65.6	15611	600	0	Add fire ATK +65.6
+Add fire ATK	66	15514	600	0	Add fire ATK +66
+Add fire ATK	67.5	15417	600	0	Add fire ATK +67.5
+Add fire ATK	68.8	15515	600	0	Add fire ATK +68.8
+Add fire ATK	70	15418	600	0	Add fire ATK +70
+Add fire ATK	71.5	15516	600	0	Add fire ATK +71.5
+Add fire ATK	71.9	15613	600	0	Add fire ATK +71.9
+Add fire ATK	72.5	15419	600	0	Add fire ATK +72.5
+Add fire ATK	74.3	15517	600	0	Add fire ATK +74.3
+Add fire ATK	75	15420	600	0	Add fire ATK +75
+Add fire ATK	77	15518	600	0	Add fire ATK +77
+Add fire ATK	78.1	15615	600	0	Add fire ATK +78.1
+Add fire ATK	79.8	15519	600	0	Add fire ATK +79.8
+Add fire ATK	81.3	15616	600	0	Add fire ATK +81.3
+Add fire ATK	82.5	15520	600	0	Add fire ATK +82.5
+Add fire ATK	84.4	15617	600	0	Add fire ATK +84.4
+Add fire ATK	87.5	15618	600	0	Add fire ATK +87.5
+Add fire ATK	90.6	15619	600	0	Add fire ATK +90.6
+Add fire ATK	93.8	15620	600	0	Add fire ATK +93.8
+Add physical ATK	0.6	17101	800	0	Add physical ATK +0.6
+Add physical ATK	1.2	17102	800	0	Add physical ATK +1.2
+Add physical ATK	1.4	17201	800	0	Add physical ATK +1.4
+Add physical ATK	1.8	17103	800	0	Add physical ATK +1.8
+Add physical ATK	2.1	17301	800	0	Add physical ATK +2.1
+Add physical ATK	2.4	17104	800	0	Add physical ATK +2.4
+Add physical ATK	2.7	17202	800	0	Add physical ATK +2.7
+Add physical ATK	3	17105	800	0	Add physical ATK +3
+Add physical ATK	3.3	17501	800	0	Add physical ATK +3.3
+Add physical ATK	3.6	17106	800	0	Add physical ATK +3.6
+Add physical ATK	3.8	17601	800	0	Add physical ATK +3.8
+Add physical ATK	4.1	17203	800	0	Add physical ATK +4.1
+Add physical ATK	4.2	17107	800	0	Add physical ATK +4.2
+Add physical ATK	4.8	17108	800	0	Add physical ATK +4.8
+Add physical ATK	5.4	17109	800	0	Add physical ATK +5.4
+Add physical ATK	6	17110	800	0	Add physical ATK +6
+Add physical ATK	6.3	17111	800	0	Add physical ATK +6.3
+Add physical ATK	6.6	17112	800	0	Add physical ATK +6.6
+Add physical ATK	6.8	17205	800	0	Add physical ATK +6.8
+Add physical ATK	6.9	17113	800	0	Add physical ATK +6.9
+Add physical ATK	7.2	17114	800	0	Add physical ATK +7.2
+Add physical ATK	7.5	17115	800	0	Add physical ATK +7.5
+Add physical ATK	7.8	17116	800	0	Add physical ATK +7.8
+Add physical ATK	8.1	17117	800	0	Add physical ATK +8.1
+Add physical ATK	8.4	17304	800	0	Add physical ATK +8.4
+Add physical ATK	9	17403	800	0	Add physical ATK +9
+Add physical ATK	9.5	17207	800	0	Add physical ATK +9.5
+Add physical ATK	9.9	17503	800	0	Add physical ATK +9.9
+Add physical ATK	10.4	17118	800	0	Add physical ATK+10.4
+Add physical ATK	10.5	17305	800	0	Add physical ATK +10.5
+Add physical ATK	10.8	17208	800	0	Add physical ATK +10.8
+Add physical ATK	11.3	17603	800	0	Add physical ATK +11.3
+Add physical ATK	12	17404	800	0	Add physical ATK +12
+Add physical ATK	12.2	17209	800	0	Add physical ATK +12.2
+Add physical ATK	12.6	17306	800	0	Add physical ATK +12.6
+Add physical ATK	12.7	17119	800	0	Add physical ATK+12.7
+Add physical ATK	13.2	17504	800	0	Add physical ATK +13.2
+Add physical ATK	13.5	17210	800	0	Add physical ATK +13.5
+Add physical ATK	14.2	17211	800	0	Add physical ATK +14.2
+Add physical ATK	14.7	17307	800	0	Add physical ATK +14.7
+Add physical ATK	14.9	17212	800	0	Add physical ATK +14.9
+Add physical ATK	15	17120	800	0	Add physical ATK+15
+Add physical ATK	15.5	17213	800	0	Add physical ATK +15.5
+Add physical ATK	16.2	17214	800	0	Add physical ATK +16.2
+Add physical ATK	16.5	17505	800	0	Add physical ATK +16.5
+Add physical ATK	16.8	17308	800	0	Add physical ATK +16.8
+Add physical ATK	16.9	17215	800	0	Add physical ATK +16.9
+Add physical ATK	17.6	17216	800	0	Add physical ATK +17.6
+Add physical ATK	18	17406	800	0	Add physical ATK +18
+Add physical ATK	18.2	17217	800	0	Add physical ATK +18.2
+Add physical ATK	18.8	17605	800	0	Add physical ATK +18.8
+Add physical ATK	18.9	17218	800	0	Add physical ATK +18.9
+Add physical ATK	19.6	17219	800	0	Add physical ATK +19.6
+Add physical ATK	19.8	17506	800	0	Add physical ATK +19.8
+Add physical ATK	20.3	17220	800	0	Add physical ATK +20.3
+Add physical ATK	21	17310	800	0	Add physical ATK +21
+Add physical ATK	22.1	17311	800	0	Add physical ATK +22.1
+Add physical ATK	22.5	17606	800	0	Add physical ATK +22.5
+Add physical ATK	23.1	17312	800	0	Add physical ATK +23.1
+Add physical ATK	24	17408	800	0	Add physical ATK +24
+Add physical ATK	24.2	17313	800	0	Add physical ATK +24.2
+Add physical ATK	25.2	17314	800	0	Add physical ATK +25.2
+Add physical ATK	26.3	17315	800	0	Add physical ATK +26.3
+Add physical ATK	26.4	17508	800	0	Add physical ATK +26.4
+Add physical ATK	27	17409	800	0	Add physical ATK +27
+Add physical ATK	27.3	17316	800	0	Add physical ATK +27.3
+Add physical ATK	28.4	17317	800	0	Add physical ATK +28.4
+Add physical ATK	29.4	17318	800	0	Add physical ATK +29.4
+Add physical ATK	29.7	17509	800	0	Add physical ATK +29.7
+Add physical ATK	30	17410	800	0	Add physical ATK +30
+Add physical ATK	30.5	17319	800	0	Add physical ATK +30.5
+Add physical ATK	31.5	17320	800	0	Add physical ATK +31.5
+Add physical ATK	33	17412	800	0	Add physical ATK +33
+Add physical ATK	33.8	17609	800	0	Add physical ATK +33.8
+Add physical ATK	34.5	17413	800	0	Add physical ATK +34.5
+Add physical ATK	34.7	17511	800	0	Add physical ATK +34.7
+Add physical ATK	36	17414	800	0	Add physical ATK +36
+Add physical ATK	36.3	17512	800	0	Add physical ATK +36.3
+Add physical ATK	37.5	17415	800	0	Add physical ATK +37.5
+Add physical ATK	38	17513	800	0	Add physical ATK +38
+Add physical ATK	39	17416	800	0	Add physical ATK +39
+Add physical ATK	39.4	17611	800	0	Add physical ATK +39.4
+Add physical ATK	39.6	17514	800	0	Add physical ATK +39.6
+Add physical ATK	40.5	17417	800	0	Add physical ATK +40.5
+Add physical ATK	41.3	17515	800	0	Add physical ATK +41.3
+Add physical ATK	42	17418	800	0	Add physical ATK +42
+Add physical ATK	42.9	17516	800	0	Add physical ATK +42.9
+Add physical ATK	43.1	17613	800	0	Add physical ATK +43.1
+Add physical ATK	43.5	17419	800	0	Add physical ATK +43.5
+Add physical ATK	44.6	17517	800	0	Add physical ATK +44.6
+Add physical ATK	45	17420	800	0	Add physical ATK +45
+Add physical ATK	46.2	17518	800	0	Add physical ATK +46.2
+Add physical ATK	46.9	17615	800	0	Add physical ATK +46.9
+Add physical ATK	47.9	17519	800	0	Add physical ATK +47.9
+Add physical ATK	48.8	17616	800	0	Add physical ATK +48.8
+Add physical ATK	49.5	17520	800	0	Add physical ATK +49.5
+Add physical ATK	50.6	17617	800	0	Add physical ATK +50.6
+Add physical ATK	52.5	17618	800	0	Add physical ATK +52.5
+Add physical ATK	54.4	17619	800	0	Add physical ATK +54.4
+Add physical ATK	56.3	17620	800	0	Add physical ATK +56.3
+Add rapid poison effect	0.2	38101	2900	0	Add rapid poison effect +0.2
+Add rapid poison effect	0.4	38102	2900	0	Add rapid poison effect +0.4
+Add rapid poison effect	0.5	38201	2900	0	Add rapid poison effect +0.5
+Add rapid poison effect	0.7	38103	2900	0	Add rapid poison effect +0.7
+Add rapid poison effect	0.8	38301	2900	0	Add rapid poison effect +0.8
+Add rapid poison effect	0.9	38104	2900	0	Add rapid poison effect +0.9
+Add rapid poison effect	1	38202	2900	0	Add rapid poison effect +1
+Add rapid poison effect	1.2	38105	2900	0	Add rapid poison effect +1.2
+Add rapid poison effect	1.3	38501	2900	0	Add rapid poison effect +1.3
+Add rapid poison effect	1.4	38106	2900	0	Add rapid poison effect +1.4
+Add rapid poison effect	1.5	38601	2900	0	Add rapid poison effect +1.5
+Add rapid poison effect	1.6	38107	2900	0	Add rapid poison effect +1.6
+Add rapid poison effect	1.9	38108	2900	0	Add rapid poison effect +1.9
+Add rapid poison effect	2.1	38109	2900	0	Add rapid poison effect +2.1
+Add rapid poison effect	2.4	38110	2900	0	Add rapid poison effect +2.4
+Add rapid poison effect	2.5	38111	2900	0	Add rapid poison effect +2.5
+Add rapid poison effect	2.6	38112	2900	0	Add rapid poison effect +2.6
+Add rapid poison effect	2.7	38113	2900	0	Add rapid poison effect +2.7
+Add rapid poison effect	2.8	38114	2900	0	Add rapid poison effect +2.8
+Add rapid poison effect	3	38115	2900	0	Add rapid poison effect +3
+Add rapid poison effect	3.1	38116	2900	0	Add rapid poison effect +3.1
+Add rapid poison effect	3.2	38117	2900	0	Add rapid poison effect +3.2
+Add rapid poison effect	3.3	38118	2900	0	Add rapid poison effect +3.3
+Add rapid poison effect	3.4	38119	2900	0	Add rapid poison effect +3.4
+Add rapid poison effect	3.6	38120	2900	0	Add rapid poison effect +3.6
+Add rapid poison effect	3.7	38207	2900	0	Add rapid poison effect +3.7
+Add rapid poison effect	3.9	38503	2900	0	Add rapid poison effect +3.9
+Add rapid poison effect	4.2	38305	2900	0	Add rapid poison effect +4.2
+Add rapid poison effect	4.3	38208	2900	0	Add rapid poison effect +4.3
+Add rapid poison effect	4.5	38603	2900	0	Add rapid poison effect +4.5
+Add rapid poison effect	4.8	38209	2900	0	Add rapid poison effect +4.8
+Add rapid poison effect	5	38306	2900	0	Add rapid poison effect +5
+Add rapid poison effect	5.2	38504	2900	0	Add rapid poison effect +5.2
+Add rapid poison effect	5.4	38210	2900	0	Add rapid poison effect +5.4
+Add rapid poison effect	5.6	38211	2900	0	Add rapid poison effect +5.6
+Add rapid poison effect	5.8	38307	2900	0	Add rapid poison effect +5.8
+Add rapid poison effect	5.9	38212	2900	0	Add rapid poison effect +5.9
+Add rapid poison effect	6	38405	2900	0	Add rapid poison effect +6
+Add rapid poison effect	6.2	38213	2900	0	Add rapid poison effect +6.2
+Add rapid poison effect	6.4	38214	2900	0	Add rapid poison effect +6.4
+Add rapid poison effect	6.6	38505	2900	0	Add rapid poison effect +6.6
+Add rapid poison effect	6.7	38215	2900	0	Add rapid poison effect +6.7
+Add rapid poison effect	7	38216	2900	0	Add rapid poison effect +7
+Add rapid poison effect	7.2	38217	2900	0	Add rapid poison effect +7.2
+Add rapid poison effect	7.5	38218	2900	0	Add rapid poison effect +7.5
+Add rapid poison effect	7.8	38219	2900	0	Add rapid poison effect +7.8
+Add rapid poison effect	7.9	38506	2900	0	Add rapid poison effect +7.9
+Add rapid poison effect	8.1	38220	2900	0	Add rapid poison effect +8.1
+Add rapid poison effect	8.4	38310	2900	0	Add rapid poison effect +8.4
+Add rapid poison effect	8.8	38311	2900	0	Add rapid poison effect +8.8
+Add rapid poison effect	9	38606	2900	0	Add rapid poison effect +9
+Add rapid poison effect	9.2	38312	2900	0	Add rapid poison effect +9.2
+Add rapid poison effect	9.6	38313	2900	0	Add rapid poison effect +9.6
+Add rapid poison effect	10	38314	2900	0	Add rapid poison effect +10
+Add rapid poison effect	10.5	38315	2900	0	Add rapid poison effect +10.5
+Add rapid poison effect	10.8	38409	2900	0	Add rapid poison effect +10.8
+Add rapid poison effect	10.9	38316	2900	0	Add rapid poison effect +10.9
+Add rapid poison effect	11.3	38317	2900	0	Add rapid poison effect +11.3
+Add rapid poison effect	11.7	38318	2900	0	Add rapid poison effect +11.7
+Add rapid poison effect	11.8	38509	2900	0	Add rapid poison effect +11.8
+Add rapid poison effect	12	38410	2900	0	Add rapid poison effect +12
+Add rapid poison effect	12.1	38319	2900	0	Add rapid poison effect +12.1
+Add rapid poison effect	12.6	38320	2900	0	Add rapid poison effect +12.6
+Add rapid poison effect	13.2	38412	2900	0	Add rapid poison effect +13.2
+Add rapid poison effect	13.5	38609	2900	0	Add rapid poison effect +13.5
+Add rapid poison effect	13.8	38413	2900	0	Add rapid poison effect +13.8
+Add rapid poison effect	14.4	38414	2900	0	Add rapid poison effect +14.4
+Add rapid poison effect	14.5	38512	2900	0	Add rapid poison effect +14.5
+Add rapid poison effect	15	38415	2900	0	Add rapid poison effect +15
+Add rapid poison effect	15.1	38513	2900	0	Add rapid poison effect +15.1
+Add rapid poison effect	15.6	38416	2900	0	Add rapid poison effect +15.6
+Add rapid poison effect	15.7	38611	2900	0	Add rapid poison effect +15.7
+Add rapid poison effect	15.8	38514	2900	0	Add rapid poison effect +15.8
+Add rapid poison effect	16.2	38417	2900	0	Add rapid poison effect +16.2
+Add rapid poison effect	16.5	38515	2900	0	Add rapid poison effect +16.5
+Add rapid poison effect	16.8	38418	2900	0	Add rapid poison effect +16.8
+Add rapid poison effect	17.1	38516	2900	0	Add rapid poison effect +17.1
+Add rapid poison effect	17.2	38613	2900	0	Add rapid poison effect +17.2
+Add rapid poison effect	17.4	38419	2900	0	Add rapid poison effect +17.4
+Add rapid poison effect	17.8	38517	2900	0	Add rapid poison effect +17.8
+Add rapid poison effect	18	38420	2900	0	Add rapid poison effect +18
+Add rapid poison effect	18.4	38518	2900	0	Add rapid poison effect +18.4
+Add rapid poison effect	18.7	38615	2900	0	Add rapid poison effect +18.7
+Add rapid poison effect	19.1	38519	2900	0	Add rapid poison effect +19.1
+Add rapid poison effect	19.5	38616	2900	0	Add rapid poison effect +19.5
+Add rapid poison effect	19.8	38520	2900	0	Add rapid poison effect +19.8
+Add rapid poison effect	20.2	38617	2900	0	Add rapid poison effect +20.2
+Add rapid poison effect	21	38618	2900	0	Add rapid poison effect +21
+Add rapid poison effect	21.7	38619	2900	0	Add rapid poison effect +21.7
+Add rapid poison effect	22.5	38620	2900	0	Add rapid poison effect +22.5
+Add slow poison effect	0.2	37101	2800	0	Add slow poison effect +0.2
+Add slow poison effect	0.4	37102	2800	0	Add slow poison effect +0.4
+Add slow poison effect	0.6	37103	2800	0	Add slow poison effect +0.6
+Add slow poison effect	0.7	37301	2800	0	Add slow poison effect +0.7
+Add slow poison effect	0.8	37104	2800	0	Add slow poison effect +0.8
+Add slow poison effect	0.9	37202	2800	0	Add slow poison effect +0.9
+Add slow poison effect	1	37105	2800	0	Add slow poison effect +1
+Add slow poison effect	1.1	37501	2800	0	Add slow poison effect +1.1
+Add slow poison effect	1.2	37106	2800	0	Add slow poison effect +1.2
+Add slow poison effect	1.3	37203	2800	0	Add slow poison effect +1.3
+Add slow poison effect	1.4	37107	2800	0	Add slow poison effect +1.4
+Add slow poison effect	1.6	37108	2800	0	Add slow poison effect +1.6
+Add slow poison effect	1.8	37109	2800	0	Add slow poison effect +1.8
+Add slow poison effect	2	37110	2800	0	Add slow poison effect +2
+Add slow poison effect	2.1	37111	2800	0	Add slow poison effect +2.1
+Add slow poison effect	2.2	37112	2800	0	Add slow poison effect +2.2
+Add slow poison effect	2.3	37113	2800	0	Add slow poison effect +2.3
+Add slow poison effect	2.4	37114	2800	0	Add slow poison effect +2.4
+Add slow poison effect	2.5	37115	2800	0	Add slow poison effect +2.5
+Add slow poison effect	2.6	37116	2800	0	Add slow poison effect +2.6
+Add slow poison effect	2.7	37117	2800	0	Add slow poison effect +2.7
+Add slow poison effect	2.8	37118	2800	0	Add slow poison effect +2.8
+Add slow poison effect	2.9	37119	2800	0	Add slow poison effect +2.9
+Add slow poison effect	3	37120	2800	0	Add slow poison effect +3
+Add slow poison effect	3.1	37207	2800	0	Add slow poison effect +3.1
+Add slow poison effect	3.3	37503	2800	0	Add slow poison effect +3.3
+Add slow poison effect	3.5	37305	2800	0	Add slow poison effect +3.5
+Add slow poison effect	3.6	37208	2800	0	Add slow poison effect +3.6
+Add slow poison effect	3.7	37603	2800	0	Add slow poison effect +3.7
+Add slow poison effect	4	37209	2800	0	Add slow poison effect +4
+Add slow poison effect	4.2	37306	2800	0	Add slow poison effect +4.2
+Add slow poison effect	4.4	37504	2800	0	Add slow poison effect +4.4
+Add slow poison effect	4.5	37210	2800	0	Add slow poison effect +4.5
+Add slow poison effect	4.7	37211	2800	0	Add slow poison effect +4.7
+Add slow poison effect	4.9	37212	2800	0	Add slow poison effect +4.9
+Add slow poison effect	5	37405	2800	0	Add slow poison effect +5
+Add slow poison effect	5.1	37213	2800	0	Add slow poison effect +5.1
+Add slow poison effect	5.4	37214	2800	0	Add slow poison effect +5.4
+Add slow poison effect	5.5	37505	2800	0	Add slow poison effect +5.5
+Add slow poison effect	5.6	37215	2800	0	Add slow poison effect +5.6
+Add slow poison effect	5.8	37216	2800	0	Add slow poison effect +5.8
+Add slow poison effect	6	37217	2800	0	Add slow poison effect +6
+Add slow poison effect	6.2	37605	2800	0	Add slow poison effect +6.2
+Add slow poison effect	6.3	37218	2800	0	Add slow poison effect +6.3
+Add slow poison effect	6.5	37219	2800	0	Add slow poison effect +6.5
+Add slow poison effect	6.6	37506	2800	0	Add slow poison effect +6.6
+Add slow poison effect	6.7	37220	2800	0	Add slow poison effect +6.7
+Add slow poison effect	7	37310	2800	0	Add slow poison effect +7
+Add slow poison effect	7.3	37311	2800	0	Add slow poison effect +7.3
+Add slow poison effect	7.5	37606	2800	0	Add slow poison effect +7.5
+Add slow poison effect	7.7	37312	2800	0	Add slow poison effect +7.7
+Add slow poison effect	8	37313	2800	0	Add slow poison effect +8
+Add slow poison effect	8.4	37314	2800	0	Add slow poison effect +8.4
+Add slow poison effect	8.7	37315	2800	0	Add slow poison effect +8.7
+Add slow poison effect	8.8	37508	2800	0	Add slow poison effect +8.8
+Add slow poison effect	9	37409	2800	0	Add slow poison effect +9
+Add slow poison effect	9.1	37316	2800	0	Add slow poison effect +9.1
+Add slow poison effect	9.4	37317	2800	0	Add slow poison effect +9.4
+Add slow poison effect	9.8	37318	2800	0	Add slow poison effect +9.8
+Add slow poison effect	9.9	37509	2800	0	Add slow poison effect +9.9
+Add slow poison effect	10	37410	2800	0	Add slow poison effect +10
+Add slow poison effect	10.1	37319	2800	0	Add slow poison effect +10.1
+Add slow poison effect	10.5	37320	2800	0	Add slow poison effect +10.5
+Add slow poison effect	11	37412	2800	0	Add slow poison effect +11
+Add slow poison effect	11.2	37609	2800	0	Add slow poison effect +11.2
+Add slow poison effect	11.5	37413	2800	0	Add slow poison effect +11.5
+Add slow poison effect	12	37414	2800	0	Add slow poison effect +12
+Add slow poison effect	12.1	37512	2800	0	Add slow poison effect +12.1
+Add slow poison effect	12.5	37415	2800	0	Add slow poison effect +12.5
+Add slow poison effect	12.6	37513	2800	0	Add slow poison effect +12.6
+Add slow poison effect	13	37416	2800	0	Add slow poison effect +13
+Add slow poison effect	13.1	37611	2800	0	Add slow poison effect +13.1
+Add slow poison effect	13.2	37514	2800	0	Add slow poison effect +13.2
+Add slow poison effect	13.5	37417	2800	0	Add slow poison effect +13.5
+Add slow poison effect	13.7	37515	2800	0	Add slow poison effect +13.7
+Add slow poison effect	14	37418	2800	0	Add slow poison effect +14
+Add slow poison effect	14.3	37516	2800	0	Add slow poison effect +14.3
+Add slow poison effect	14.5	37419	2800	0	Add slow poison effect +14.5
+Add slow poison effect	14.8	37517	2800	0	Add slow poison effect +14.8
+Add slow poison effect	15	37420	2800	0	Add slow poison effect +15
+Add slow poison effect	15.4	37518	2800	0	Add slow poison effect +15.4
+Add slow poison effect	15.6	37615	2800	0	Add slow poison effect +15.6
+Add slow poison effect	15.9	37519	2800	0	Add slow poison effect +15.9
+Add slow poison effect	16.2	37616	2800	0	Add slow poison effect +16.2
+Add slow poison effect	16.5	37520	2800	0	Add slow poison effect +16.5
+Add slow poison effect	16.8	37617	2800	0	Add slow poison effect +16.8
+Add slow poison effect	17.5	37618	2800	0	Add slow poison effect +17.5
+Add slow poison effect	18.1	37619	2800	0	Add slow poison effect +18.1
+Add slow poison effect	18.7	37620	2800	0	Add slow poison effect  +18.7
+Arcane ATK UP	0.3	123101	1400	0	Arcane ATK UP +0.3%
+Arcane ATK UP	0.6	123102	1400	0	Arcane ATK UP +0.6%
+Arcane ATK UP	0.7	123201	1400	0	Arcane ATK UP +0.7%
+Arcane ATK UP	0.9	123103	1400	0	Arcane ATK UP +0.9%
+Arcane ATK UP	1.1	123301	1400	0	Arcane ATK UP +1.1%
+Arcane ATK UP	1.2	123104	1400	0	Arcane ATK UP +1.2%
+Arcane ATK UP	1.4	123202	1400	0	Arcane ATK UP +1.4%
+Arcane ATK UP	1.5	123105	1400	0	Arcane ATK UP +1.5%
+Arcane ATK UP	1.7	123501	1400	0	Arcane ATK UP +1.7%
+Arcane ATK UP	1.8	123106	1400	0	Arcane ATK UP +1.8%
+Arcane ATK UP	1.9	123601	1400	0	Arcane ATK UP +1.9%
+Arcane ATK UP	2	123203	1400	0	Arcane ATK UP +2%
+Arcane ATK UP	2.1	123107	1400	0	Arcane ATK UP +2.1%
+Arcane ATK UP	2.4	123108	1400	0	Arcane ATK UP +2.4%
+Arcane ATK UP	2.7	123109	1400	0	Arcane ATK UP +2.7%
+Arcane ATK UP	3	123110	1400	0	Arcane ATK UP +3%
+Arcane ATK UP	3.2	123111	1400	0	Arcane ATK UP +3.2%
+Arcane ATK UP	3.3	123112	1400	0	Arcane ATK UP +3.3%
+Arcane ATK UP	3.4	123205	1400	0	Arcane ATK UP +3.4%
+Arcane ATK UP	3.5	123113	1400	0	Arcane ATK UP +3.5%
+Arcane ATK UP	3.6	123114	1400	0	Arcane ATK UP +3.6%
+Arcane ATK UP	3.8	123115	1400	0	Arcane ATK UP +3.8%
+Arcane ATK UP	3.9	123116	1400	0	Arcane ATK UP +3.9%
+Arcane ATK UP	4.1	123117	1400	0	Arcane ATK UP +4.1%
+Arcane ATK UP	4.2	123118	1400	0	Arcane ATK UP +4.2%
+Arcane ATK UP	4.4	123119	1400	0	Arcane ATK UP +4.4%
+Arcane ATK UP	4.5	123120	1400	0	Arcane ATK UP +4.5%
+Arcane ATK UP	4.7	123207	1400	0	Arcane ATK UP +4.7%
+Arcane ATK UP	5	123503	1400	0	Arcane ATK UP +5%
+Arcane ATK UP	5.3	123305	1400	0	Arcane ATK UP +5.3%
+Arcane ATK UP	5.4	123208	1400	0	Arcane ATK UP +5.4%
+Arcane ATK UP	5.6	123603	1400	0	Arcane ATK UP +5.6%
+Arcane ATK UP	6	123404	1400	0	Arcane ATK UP +6%
+Arcane ATK UP	6.1	123209	1400	0	Arcane ATK UP +6.1%
+Arcane ATK UP	6.3	123306	1400	0	Arcane ATK UP +6.3%
+Arcane ATK UP	6.6	123504	1400	0	Arcane ATK UP +6.6%
+Arcane ATK UP	6.7	123210	1400	0	Arcane ATK UP +6.7%
+Arcane ATK UP	7.1	123211	1400	0	Arcane ATK UP +7.1%
+Arcane ATK UP	7.3	123307	1400	0	Arcane ATK UP +7.3%
+Arcane ATK UP	7.4	123212	1400	0	Arcane ATK UP +7.4%
+Arcane ATK UP	7.5	123405	1400	0	Arcane ATK UP +7.5%
+Arcane ATK UP	7.8	123213	1400	0	Arcane ATK UP +7.8%
+Arcane ATK UP	8.1	123214	1400	0	Arcane ATK UP +8.1%
+Arcane ATK UP	8.3	123505	1400	0	Arcane ATK UP +8.3%
+Arcane ATK UP	8.4	123215	1400	0	Arcane ATK UP +8.4%
+Arcane ATK UP	8.8	123216	1400	0	Arcane ATK UP +8.8%
+Arcane ATK UP	9	123406	1400	0	Arcane ATK UP +9%
+Arcane ATK UP	9.1	123217	1400	0	Arcane ATK UP +9.1%
+Arcane ATK UP	9.4	123605	1400	0	Arcane ATK UP +9.4%
+Arcane ATK UP	9.5	123218	1400	0	Arcane ATK UP +9.5%
+Arcane ATK UP	9.8	123219	1400	0	Arcane ATK UP +9.8%
+Arcane ATK UP	9.9	123506	1400	0	Arcane ATK UP +9.9%
+Arcane ATK UP	10.1	123220	1400	0	Arcane ATK UP +10.1%
+Arcane ATK UP	10.5	123310	1400	0	Arcane ATK UP +10.5%
+Arcane ATK UP	11	123311	1400	0	Arcane ATK UP +11%
+Arcane ATK UP	11.3	123606	1400	0	Arcane ATK UP +11.3%
+Arcane ATK UP	11.6	123312	1400	0	Arcane ATK UP +11.6%
+Arcane ATK UP	12	123408	1400	0	Arcane ATK UP +12%
+Arcane ATK UP	12.1	123313	1400	0	Arcane ATK UP +12.1%
+Arcane ATK UP	12.6	123314	1400	0	Arcane ATK UP +12.6%
+Arcane ATK UP	13.1	123315	1400	0	Arcane ATK UP +13.1%
+Arcane ATK UP	13.2	123508	1400	0	Arcane ATK UP +13.2%
+Arcane ATK UP	13.5	123409	1400	0	Arcane ATK UP +13.5%
+Arcane ATK UP	13.7	123316	1400	0	Arcane ATK UP +13.7%
+Arcane ATK UP	14.2	123317	1400	0	Arcane ATK UP +14.2%
+Arcane ATK UP	14.7	123318	1400	0	Arcane ATK UP +14.7%
+Arcane ATK UP	14.9	123509	1400	0	Arcane ATK UP +14.9%
+Arcane ATK UP	15	123410	1400	0	Arcane ATK UP +15%
+Arcane ATK UP	15.2	123319	1400	0	Arcane ATK UP +15.2%
+Arcane ATK UP	15.8	123320	1400	0	Arcane ATK UP +15.8%
+Arcane ATK UP	16.5	123412	1400	0	Arcane ATK UP +16.5%
+Arcane ATK UP	16.9	123609	1400	0	Arcane ATK UP +16.9%
+Arcane ATK UP	17.3	123413	1400	0	Arcane ATK UP +17.3%
+Arcane ATK UP	18	123414	1400	0	Arcane ATK UP +18%
+Arcane ATK UP	18.2	123512	1400	0	Arcane ATK UP +18.2%
+Arcane ATK UP	18.8	123415	1400	0	Arcane ATK UP +18.8%
+Arcane ATK UP	19	123513	1400	0	Arcane ATK UP +19%
+Arcane ATK UP	19.5	123416	1400	0	Arcane ATK UP +19.5%
+Arcane ATK UP	19.7	123611	1400	0	Arcane ATK UP +19.7%
+Arcane ATK UP	19.8	123514	1400	0	Arcane ATK UP +19.8%
+Arcane ATK UP	20.3	123417	1400	0	Arcane ATK UP +20.3%
+Arcane ATK UP	20.6	123515	1400	0	Arcane ATK UP +20.6%
+Arcane ATK UP	21	123418	1400	0	Arcane ATK UP +21%
+Arcane ATK UP	21.5	123516	1400	0	Arcane ATK UP +21.5%
+Arcane ATK UP	21.6	123613	1400	0	Arcane ATK UP +21.6%
+Arcane ATK UP	21.8	123419	1400	0	Arcane ATK UP +21.8%
+Arcane ATK UP	22.3	123517	1400	0	Arcane ATK UP +22.3%
+Arcane ATK UP	22.5	123420	1400	0	Arcane ATK UP +22.5%
+Arcane ATK UP	23.1	123518	1400	0	Arcane ATK UP +23.1%
+Arcane ATK UP	23.4	123615	1400	0	Arcane ATK UP +23.4%
+Arcane ATK UP	23.9	123519	1400	0	Arcane ATK UP +23.9%
+Arcane ATK UP	24.4	123616	1400	0	Arcane ATK UP +24.4%
+Arcane ATK UP	24.8	123520	1400	0	Arcane ATK UP +24.8%
+Arcane ATK UP	25.3	123617	1400	0	Arcane ATK UP +25.3%
+Arcane ATK UP	26.3	123618	1400	0	Arcane ATK UP +26.3%
+Arcane ATK UP	27.2	123619	1400	0	Arcane ATK UP +27.2%
+Arcane ATK UP	28.1	123620	1400	0	Arcane ATK UP +28.1%
+Arcane scaling	0.3	132101	2300	0	Arcane scaling +0.3
+Arcane scaling	0.6	132102	2300	0	Arcane scaling +0.6
+Arcane scaling	0.7	132201	2300	0	Arcane scaling +0.7
+Arcane scaling	0.9	132103	2300	0	Arcane scaling +0.9
+Arcane scaling	1.1	132301	2300	0	Arcane scaling +1.1
+Arcane scaling	1.2	132104	2300	0	Arcane scaling +1.2
+Arcane scaling	1.4	132202	2300	0	Arcane scaling +1.4
+Arcane scaling	1.5	132105	2300	0	Arcane scaling +1.5
+Arcane scaling	1.7	132501	2300	0	Arcane scaling +1.7
+Arcane scaling	1.8	132106	2300	0	Arcane scaling +1.8
+Arcane scaling	1.9	132601	2300	0	Arcane scaling +1.9
+Arcane scaling	2	132203	2300	0	Arcane scaling +2
+Arcane scaling	2.1	132107	2300	0	Arcane scaling +2.1
+Arcane scaling	2.4	132108	2300	0	Arcane scaling +2.4
+Arcane scaling	2.7	132109	2300	0	Arcane scaling +2.7
+Arcane scaling	3	132110	2300	0	Arcane scaling +3
+Arcane scaling	3.2	132111	2300	0	Arcane scaling +3.2
+Arcane scaling	3.3	132112	2300	0	Arcane scaling +3.3
+Arcane scaling	3.4	132205	2300	0	Arcane scaling +3.4
+Arcane scaling	3.5	132113	2300	0	Arcane scaling +3.5
+Arcane scaling	3.6	132114	2300	0	Arcane scaling +3.6
+Arcane scaling	3.8	132115	2300	0	Arcane scaling +3.8
+Arcane scaling	3.9	132116	2300	0	Arcane scaling +3.9
+Arcane scaling	4.1	132117	2300	0	Arcane scaling +4.1
+Arcane scaling	4.2	132118	2300	0	Arcane scaling +4.2
+Arcane scaling	4.4	132119	2300	0	Arcane scaling +4.4
+Arcane scaling	4.5	132120	2300	0	Arcane scaling +4.5
+Arcane scaling	4.7	132207	2300	0	Arcane scaling +4.7
+Arcane scaling	5	132503	2300	0	Arcane scaling +5
+Arcane scaling	5.3	132305	2300	0	Arcane scaling +5.3
+Arcane scaling	5.4	132208	2300	0	Arcane scaling +5.4
+Arcane scaling	5.6	132603	2300	0	Arcane scaling +5.6
+Arcane scaling	6	132404	2300	0	Arcane scaling +6
+Arcane scaling	6.1	132209	2300	0	Arcane scaling +6.1
+Arcane scaling	6.3	132306	2300	0	Arcane scaling +6.3
+Arcane scaling	6.6	132504	2300	0	Arcane scaling +6.6
+Arcane scaling	6.8	132210	2300	0	Arcane scaling +6.8
+Arcane scaling	7.1	132211	2300	0	Arcane scaling +7.1
+Arcane scaling	7.4	132212	2300	0	Arcane scaling +7.4
+Arcane scaling	7.5	132405	2300	0	Arcane scaling +7.5
+Arcane scaling	7.8	132213	2300	0	Arcane scaling +7.8
+Arcane scaling	8.1	132214	2300	0	Arcane scaling +8.1
+Arcane scaling	8.3	132505	2300	0	Arcane scaling +8.3
+Arcane scaling	8.4	132215	2300	0	Arcane scaling +8.4
+Arcane scaling	8.8	132216	2300	0	Arcane scaling +8.8
+Arcane scaling	9	132406	2300	0	Arcane scaling +9
+Arcane scaling	9.1	132217	2300	0	Arcane scaling +9.1
+Arcane scaling	9.4	132605	2300	0	Arcane scaling +9.4
+Arcane scaling	9.5	132218	2300	0	Arcane scaling +9.5
+Arcane scaling	9.8	132219	2300	0	Arcane scaling +9.8
+Arcane scaling	9.9	132506	2300	0	Arcane scaling +9.9
+Arcane scaling	10.1	132220	2300	0	Arcane scaling +10.1
+Arcane scaling	10.5	132310	2300	0	Arcane scaling +10.5
+Arcane scaling	11	132311	2300	0	Arcane scaling +11
+Arcane scaling	11.3	132606	2300	0	Arcane scaling +11.3
+Arcane scaling	11.6	132312	2300	0	Arcane scaling +11.6
+Arcane scaling	12	132408	2300	0	Arcane scaling +12
+Arcane scaling	12.1	132313	2300	0	Arcane scaling +12.1
+Arcane scaling	12.6	132314	2300	0	Arcane scaling +12.6
+Arcane scaling	13.1	132315	2300	0	Arcane scaling +13.1
+Arcane scaling	13.2	132508	2300	0	Arcane scaling +13.2
+Arcane scaling	13.5	132409	2300	0	Arcane scaling +13.5
+Arcane scaling	13.7	132316	2300	0	Arcane scaling +13.7
+Arcane scaling	14.2	132317	2300	0	Arcane scaling +14.2
+Arcane scaling	14.7	132318	2300	0	Arcane scaling +14.7
+Arcane scaling	14.9	132509	2300	0	Arcane scaling +14.9
+Arcane scaling	15	132410	2300	0	Arcane scaling +15
+Arcane scaling	15.2	132319	2300	0	Arcane scaling +15.2
+Arcane scaling	15.8	132320	2300	0	Arcane scaling +15.8
+Arcane scaling	16.5	132412	2300	0	Arcane scaling +16.5
+Arcane scaling	16.9	132609	2300	0	Arcane scaling +16.9
+Arcane scaling	17.3	132413	2300	0	Arcane scaling +17.3
+Arcane scaling	18	132414	2300	0	Arcane scaling +18
+Arcane scaling	18.2	132512	2300	0	Arcane scaling +18.2
+Arcane scaling	18.8	132415	2300	0	Arcane scaling +18.8
+Arcane scaling	19	132513	2300	0	Arcane scaling +19
+Arcane scaling	19.5	132416	2300	0	Arcane scaling +19.5
+Arcane scaling	19.7	132611	2300	0	Arcane scaling +19.7
+Arcane scaling	19.8	132514	2300	0	Arcane scaling +19.8
+Arcane scaling	20.3	132417	2300	0	Arcane scaling +20.3
+Arcane scaling	20.6	132515	2300	0	Arcane scaling +20.6
+Arcane scaling	21.5	132516	2300	0	Arcane scaling +21.5
+Arcane scaling	21.6	132613	2300	0	Arcane scaling +21.6
+Arcane scaling	22.3	132517	2300	0	Arcane scaling +22.3
+Arcane scaling	22.5	132614	2300	0	Arcane scaling +22.5
+Arcane scaling	23.1	132518	2300	0	Arcane scaling +23.1
+Arcane scaling	23.4	132615	2300	0	Arcane scaling +23.4
+Arcane scaling	23.9	132519	2300	0	Arcane scaling +23.9
+Arcane scaling	24.4	132616	2300	0	Arcane scaling +24.4
+Arcane scaling	24.8	132520	2300	0	Arcane scaling +24.8
+Arcane scaling	25.3	132617	2300	0	Arcane scaling +25.3
+Arcane scaling	26.3	132618	2300	0	Arcane scaling +26.3
+Arcane scaling	27.2	132619	2300	0	Arcane scaling +27.2
+Arcane scaling	28.1	132620	2300	0	Arcane scaling +28.1
+Arcane scaling	35	132418	2300	0	Arcane scaling +35
+Arcane scaling	50	132419	2300	0	Arcane scaling +50
+Arcane scaling	65	132420	2300	0	Arcane scaling +65
+Blood ATK UP	0.4	122101	1300	0	Blood ATK UP +0.4%
+Blood ATK UP	0.7	122102	1300	0	Blood ATK UP +0.7%
+Blood ATK UP	0.8	122201	1300	0	Blood ATK UP +0.8%
+Blood ATK UP	1.1	122103	1300	0	Blood ATK UP +1.1%
+Blood ATK UP	1.3	122301	1300	0	Blood ATK UP +1.3%
+Blood ATK UP	1.4	122104	1300	0	Blood ATK UP +1.4%
+Blood ATK UP	1.6	122202	1300	0	Blood ATK UP +1.6%
+Blood ATK UP	1.8	122105	1300	0	Blood ATK UP +1.8%
+Blood ATK UP	2	122501	1300	0	Blood ATK UP +2%
+Blood ATK UP	2.2	122106	1300	0	Blood ATK UP +2.2%
+Blood ATK UP	2.3	122601	1300	0	Blood ATK UP +2.3%
+Blood ATK UP	2.4	122203	1300	0	Blood ATK UP +2.4%
+Blood ATK UP	2.5	122107	1300	0	Blood ATK UP +2.5%
+Blood ATK UP	2.9	122108	1300	0	Blood ATK UP +2.9%
+Blood ATK UP	3.2	122109	1300	0	Blood ATK UP +3.2%
+Blood ATK UP	3.6	122110	1300	0	Blood ATK UP +3.6%
+Blood ATK UP	3.8	122111	1300	0	Blood ATK UP +3.8%
+Blood ATK UP	4	122112	1300	0	Blood ATK UP +4%
+Blood ATK UP	4.1	122113	1300	0	Blood ATK UP +4.1%
+Blood ATK UP	4.3	122114	1300	0	Blood ATK UP +4.3%
+Blood ATK UP	4.5	122115	1300	0	Blood ATK UP +4.5%
+Blood ATK UP	4.7	122116	1300	0	Blood ATK UP +4.7%
+Blood ATK UP	4.9	122117	1300	0	Blood ATK UP +4.9%
+Blood ATK UP	5	122118	1300	0	Blood ATK UP +5%
+Blood ATK UP	5.2	122119	1300	0	Blood ATK UP +5.2%
+Blood ATK UP	5.4	122120	1300	0	Blood ATK UP +5.4%
+Blood ATK UP	5.7	122207	1300	0	Blood ATK UP +5.7%
+Blood ATK UP	5.9	122503	1300	0	Blood ATK UP +5.9%
+Blood ATK UP	6.3	122305	1300	0	Blood ATK UP +6.3%
+Blood ATK UP	6.5	122208	1300	0	Blood ATK UP +6.5%
+Blood ATK UP	6.7	122603	1300	0	Blood ATK UP +6.7%
+Blood ATK UP	7.2	122404	1300	0	Blood ATK UP +7.2%
+Blood ATK UP	7.3	122209	1300	0	Blood ATK UP +7.3%
+Blood ATK UP	7.6	122306	1300	0	Blood ATK UP +7.6%
+Blood ATK UP	7.9	122504	1300	0	Blood ATK UP +7.9%
+Blood ATK UP	8.1	122210	1300	0	Blood ATK UP +8.1%
+Blood ATK UP	8.5	122211	1300	0	Blood ATK UP +8.5%
+Blood ATK UP	8.8	122307	1300	0	Blood ATK UP +8.8%
+Blood ATK UP	8.9	122212	1300	0	Blood ATK UP +8.9%
+Blood ATK UP	9	122405	1300	0	Blood ATK UP +9%
+Blood ATK UP	9.3	122213	1300	0	Blood ATK UP +9.3%
+Blood ATK UP	9.7	122214	1300	0	Blood ATK UP +9.7%
+Blood ATK UP	9.9	122505	1300	0	Blood ATK UP +9.9%
+Blood ATK UP	10.1	122215	1300	0	Blood ATK UP +10.1%
+Blood ATK UP	10.5	122216	1300	0	Blood ATK UP +10.5%
+Blood ATK UP	10.8	122406	1300	0	Blood ATK UP +10.8%
+Blood ATK UP	10.9	122217	1300	0	Blood ATK UP +10.9%
+Blood ATK UP	11.3	122218	1300	0	Blood ATK UP +11.3%
+Blood ATK UP	11.7	122219	1300	0	Blood ATK UP +11.7%
+Blood ATK UP	11.9	122506	1300	0	Blood ATK UP +11.9%
+Blood ATK UP	12.2	122220	1300	0	Blood ATK UP +12.2%
+Blood ATK UP	12.6	122310	1300	0	Blood ATK UP +12.6%
+Blood ATK UP	13.2	122311	1300	0	Blood ATK UP +13.2%
+Blood ATK UP	13.5	122606	1300	0	Blood ATK UP +13.5%
+Blood ATK UP	13.9	122312	1300	0	Blood ATK UP +13.9%
+Blood ATK UP	14.4	122408	1300	0	Blood ATK UP +14.4%
+Blood ATK UP	14.5	122313	1300	0	Blood ATK UP +14.5%
+Blood ATK UP	15.1	122314	1300	0	Blood ATK UP +15.1%
+Blood ATK UP	15.8	122315	1300	0	Blood ATK UP +15.8%
+Blood ATK UP	16.2	122409	1300	0	Blood ATK UP +16.2%
+Blood ATK UP	16.4	122316	1300	0	Blood ATK UP +16.4%
+Blood ATK UP	17	122317	1300	0	Blood ATK UP +17%
+Blood ATK UP	17.6	122318	1300	0	Blood ATK UP +17.6%
+Blood ATK UP	17.8	122509	1300	0	Blood ATK UP +17.8%
+Blood ATK UP	18	122410	1300	0	Blood ATK UP +18%
+Blood ATK UP	18.3	122319	1300	0	Blood ATK UP +18.3%
+Blood ATK UP	18.9	122320	1300	0	Blood ATK UP +18.9%
+Blood ATK UP	19.8	122412	1300	0	Blood ATK UP +19.8%
+Blood ATK UP	20.3	122609	1300	0	Blood ATK UP +20.3%
+Blood ATK UP	20.7	122413	1300	0	Blood ATK UP +20.7%
+Blood ATK UP	20.8	122511	1300	0	Blood ATK UP +20.8%
+Blood ATK UP	21.6	122414	1300	0	Blood ATK UP +21.6%
+Blood ATK UP	21.8	122512	1300	0	Blood ATK UP +21.8%
+Blood ATK UP	22.5	122415	1300	0	Blood ATK UP +22.5%
+Blood ATK UP	22.8	122513	1300	0	Blood ATK UP +22.8%
+Blood ATK UP	23.4	122416	1300	0	Blood ATK UP +23.4%
+Blood ATK UP	23.6	122611	1300	0	Blood ATK UP +23.6%
+Blood ATK UP	23.8	122514	1300	0	Blood ATK UP +23.8%
+Blood ATK UP	24.3	122417	1300	0	Blood ATK UP +24.3%
+Blood ATK UP	24.8	122515	1300	0	Blood ATK UP +24.8%
+Blood ATK UP	25.2	122418	1300	0	Blood ATK UP +25.2%
+Blood ATK UP	25.7	122516	1300	0	Blood ATK UP +25.7%
+Blood ATK UP	25.9	122613	1300	0	Blood ATK UP +25.9%
+Blood ATK UP	26.1	122419	1300	0	Blood ATK UP +26.1%
+Blood ATK UP	26.7	122517	1300	0	Blood ATK UP +26.7%
+Blood ATK UP	27	122420	1300	0	Blood ATK UP +27%
+Blood ATK UP	27.7	122518	1300	0	Blood ATK UP +27.7%
+Blood ATK UP	28.1	122615	1300	0	Blood ATK UP +28.1%
+Blood ATK UP	28.7	122519	1300	0	Blood ATK UP +28.7%
+Blood ATK UP	29.3	122616	1300	0	Blood ATK UP +29.3%
+Blood ATK UP	29.7	122520	1300	0	Blood ATK UP +29.7%
+Blood ATK UP	30.4	122617	1300	0	Blood ATK UP +30.4%
+Blood ATK UP	31.5	122618	1300	0	Blood ATK UP +31.5%
+Blood ATK UP	32.6	122619	1300	0	Blood ATK UP +32.6%
+Blood ATK UP	33.8	122620	1300	0	Blood ATK UP +33.8%
+Bloodtinge scaling	0.3	131101	2200	0	Bloodtinge scaling +0.3
+Bloodtinge scaling	0.6	131102	2200	0	Bloodtinge scaling +0.6
+Bloodtinge scaling	0.7	131201	2200	0	Bloodtinge scaling +0.7
+Bloodtinge scaling	0.9	131103	2200	0	Bloodtinge scaling +0.9
+Bloodtinge scaling	1.1	131301	2200	0	Bloodtinge scaling +1.1
+Bloodtinge scaling	1.2	131104	2200	0	Bloodtinge scaling +1.2
+Bloodtinge scaling	1.4	131202	2200	0	Bloodtinge scaling +1.4
+Bloodtinge scaling	1.5	131105	2200	0	Bloodtinge scaling +1.5
+Bloodtinge scaling	1.7	131501	2200	0	Bloodtinge scaling +1.7
+Bloodtinge scaling	1.8	131106	2200	0	Bloodtinge scaling +1.8
+Bloodtinge scaling	1.9	131601	2200	0	Bloodtinge scaling +1.9
+Bloodtinge scaling	2	131203	2200	0	Bloodtinge scaling +2
+Bloodtinge scaling	2.1	131107	2200	0	Bloodtinge scaling +2.1
+Bloodtinge scaling	2.4	131108	2200	0	Bloodtinge scaling +2.4
+Bloodtinge scaling	2.7	131109	2200	0	Bloodtinge scaling +2.7
+Bloodtinge scaling	3	131110	2200	0	Bloodtinge scaling +3
+Bloodtinge scaling	3.2	131111	2200	0	Bloodtinge scaling +3.2
+Bloodtinge scaling	3.3	131112	2200	0	Bloodtinge scaling +3.3
+Bloodtinge scaling	3.4	131205	2200	0	Bloodtinge scaling +3.4
+Bloodtinge scaling	3.5	131113	2200	0	Bloodtinge scaling +3.5
+Bloodtinge scaling	3.6	131114	2200	0	Bloodtinge scaling +3.6
+Bloodtinge scaling	3.8	131115	2200	0	Bloodtinge scaling +3.8
+Bloodtinge scaling	3.9	131116	2200	0	Bloodtinge scaling +3.9
+Bloodtinge scaling	4.1	131117	2200	0	Bloodtinge scaling +4.1
+Bloodtinge scaling	4.2	131118	2200	0	Bloodtinge scaling +4.2
+Bloodtinge scaling	4.4	131119	2200	0	Bloodtinge scaling +4.4
+Bloodtinge scaling	4.5	131120	2200	0	Bloodtinge scaling +4.5
+Bloodtinge scaling	4.7	131207	2200	0	Bloodtinge scaling +4.7
+Bloodtinge scaling	5	131503	2200	0	Bloodtinge scaling +5
+Bloodtinge scaling	5.3	131305	2200	0	Bloodtinge scaling +5.3
+Bloodtinge scaling	5.4	131208	2200	0	Bloodtinge scaling +5.4
+Bloodtinge scaling	5.6	131603	2200	0	Bloodtinge scaling +5.6
+Bloodtinge scaling	6	131404	2200	0	Bloodtinge scaling +6
+Bloodtinge scaling	6.1	131209	2200	0	Bloodtinge scaling +6.1
+Bloodtinge scaling	6.3	131306	2200	0	Bloodtinge scaling +6.3
+Bloodtinge scaling	6.6	131504	2200	0	Bloodtinge scaling +6.6
+Bloodtinge scaling	6.8	131210	2200	0	Bloodtinge scaling +6.8
+Bloodtinge scaling	7.1	131211	2200	0	Bloodtinge scaling +7.1
+Bloodtinge scaling	7.4	131212	2200	0	Bloodtinge scaling +7.4
+Bloodtinge scaling	7.5	131405	2200	0	Bloodtinge scaling +7.5
+Bloodtinge scaling	7.8	131213	2200	0	Bloodtinge scaling +7.8
+Bloodtinge scaling	8.1	131214	2200	0	Bloodtinge scaling +8.1
+Bloodtinge scaling	8.3	131505	2200	0	Bloodtinge scaling +8.3
+Bloodtinge scaling	8.4	131215	2200	0	Bloodtinge scaling +8.4
+Bloodtinge scaling	8.8	131216	2200	0	Bloodtinge scaling +8.8
+Bloodtinge scaling	9	131406	2200	0	Bloodtinge scaling +9
+Bloodtinge scaling	9.1	131217	2200	0	Bloodtinge scaling +9.1
+Bloodtinge scaling	9.4	131605	2200	0	Bloodtinge scaling +9.4
+Bloodtinge scaling	9.5	131218	2200	0	Bloodtinge scaling +9.5
+Bloodtinge scaling	9.8	131219	2200	0	Bloodtinge scaling +9.8
+Bloodtinge scaling	9.9	131506	2200	0	Bloodtinge scaling +9.9
+Bloodtinge scaling	10.1	131220	2200	0	Bloodtinge scaling +10.1
+Bloodtinge scaling	10.5	131310	2200	0	Bloodtinge scaling +10.5
+Bloodtinge scaling	11	131311	2200	0	Bloodtinge scaling +11
+Bloodtinge scaling	11.3	131606	2200	0	Bloodtinge scaling +11.3
+Bloodtinge scaling	11.6	131312	2200	0	Bloodtinge scaling +11.6
+Bloodtinge scaling	12	131408	2200	0	Bloodtinge scaling +12
+Bloodtinge scaling	12.1	131313	2200	0	Bloodtinge scaling +12.1
+Bloodtinge scaling	12.6	131314	2200	0	Bloodtinge scaling +12.6
+Bloodtinge scaling	13.1	131315	2200	0	Bloodtinge scaling +13.1
+Bloodtinge scaling	13.2	131508	2200	0	Bloodtinge scaling +13.2
+Bloodtinge scaling	13.5	131409	2200	0	Bloodtinge scaling +13.5
+Bloodtinge scaling	13.7	131316	2200	0	Bloodtinge scaling +13.7
+Bloodtinge scaling	14.2	131317	2200	0	Bloodtinge scaling +14.2
+Bloodtinge scaling	14.7	131318	2200	0	Bloodtinge scaling +14.7
+Bloodtinge scaling	14.9	131509	2200	0	Bloodtinge scaling +14.9
+Bloodtinge scaling	15	131410	2200	0	Bloodtinge scaling +15
+Bloodtinge scaling	15.2	131319	2200	0	Bloodtinge scaling +15.2
+Bloodtinge scaling	15.8	131320	2200	0	Bloodtinge scaling +15.8
+Bloodtinge scaling	16.5	131412	2200	0	Bloodtinge scaling +16.5
+Bloodtinge scaling	16.9	131609	2200	0	Bloodtinge scaling +16.9
+Bloodtinge scaling	17.3	131413	2200	0	Bloodtinge scaling +17.3
+Bloodtinge scaling	18	131414	2200	0	Bloodtinge scaling +18
+Bloodtinge scaling	18.2	131512	2200	0	Bloodtinge scaling +18.2
+Bloodtinge scaling	18.8	131415	2200	0	Bloodtinge scaling +18.8
+Bloodtinge scaling	19	131513	2200	0	Bloodtinge scaling +19
+Bloodtinge scaling	19.5	131416	2200	0	Bloodtinge scaling +19.5
+Bloodtinge scaling	19.7	131611	2200	0	Bloodtinge scaling +19.7
+Bloodtinge scaling	19.8	131514	2200	0	Bloodtinge scaling +19.8
+Bloodtinge scaling	20.3	131417	2200	0	Bloodtinge scaling +20.3
+Bloodtinge scaling	20.6	131515	2200	0	Bloodtinge scaling +20.6
+Bloodtinge scaling	21	131418	2200	0	Bloodtinge scaling +21
+Bloodtinge scaling	21.5	131516	2200	0	Bloodtinge scaling +21.5
+Bloodtinge scaling	21.6	131613	2200	0	Bloodtinge scaling +21.6
+Bloodtinge scaling	21.8	131419	2200	0	Bloodtinge scaling +21.8
+Bloodtinge scaling	22.3	131517	2200	0	Bloodtinge scaling +22.3
+Bloodtinge scaling	22.5	131420	2200	0	Bloodtinge scaling +22.5
+Bloodtinge scaling	23.1	131518	2200	0	Bloodtinge scaling +23.1
+Bloodtinge scaling	23.4	131615	2200	0	Bloodtinge scaling +23.4
+Bloodtinge scaling	23.9	131519	2200	0	Bloodtinge scaling +23.9
+Bloodtinge scaling	24.4	131616	2200	0	Bloodtinge scaling +24.4
+Bloodtinge scaling	24.8	131520	2200	0	Bloodtinge scaling +24.8
+Bloodtinge scaling	25.3	131617	2200	0	Bloodtinge scaling +25.3
+Bloodtinge scaling	26.3	131618	2200	0	Bloodtinge scaling +26.3
+Bloodtinge scaling	27.2	131619	2200	0	Bloodtinge scaling +27.2
+Bloodtinge scaling	28.1	131620	2200	0	Bloodtinge scaling +28.1
+Blunt ATK UP	0.4	120101	1100	0	Blunt ATK UP +0.4%
+Blunt ATK UP	0.7	120102	1100	0	Blunt ATK UP +0.7%
+Blunt ATK UP	0.8	120201	1100	0	Blunt ATK UP +0.8%
+Blunt ATK UP	1.1	120103	1100	0	Blunt ATK UP +1.1%
+Blunt ATK UP	1.3	120301	1100	0	Blunt ATK UP +1.3%
+Blunt ATK UP	1.4	120104	1100	0	Blunt ATK UP +1.4%
+Blunt ATK UP	1.6	120202	1100	0	Blunt ATK UP +1.6%
+Blunt ATK UP	1.8	120105	1100	0	Blunt ATK UP +1.8%
+Blunt ATK UP	2	120501	1100	0	Blunt ATK UP +2%
+Blunt ATK UP	2.2	120106	1100	0	Blunt ATK UP +2.2%
+Blunt ATK UP	2.3	120601	1100	0	Blunt ATK UP +2.3%
+Blunt ATK UP	2.4	120203	1100	0	Blunt ATK UP +2.4%
+Blunt ATK UP	2.5	120107	1100	0	Blunt ATK UP +2.5%
+Blunt ATK UP	2.9	120108	1100	0	Blunt ATK UP +2.9%
+Blunt ATK UP	3.2	120109	1100	0	Blunt ATK UP +3.2%
+Blunt ATK UP	3.6	120110	1100	0	Blunt ATK UP +3.6%
+Blunt ATK UP	3.8	120111	1100	0	Blunt ATK UP +3.8%
+Blunt ATK UP	4	120112	1100	0	Blunt ATK UP +4%
+Blunt ATK UP	4.1	120113	1100	0	Blunt ATK UP +4.1%
+Blunt ATK UP	4.3	120114	1100	0	Blunt ATK UP +4.3%
+Blunt ATK UP	4.5	120115	1100	0	Blunt ATK UP +4.5%
+Blunt ATK UP	4.7	120116	1100	0	Blunt ATK UP +4.7%
+Blunt ATK UP	4.9	120117	1100	0	Blunt ATK UP +4.9%
+Blunt ATK UP	5	120118	1100	0	Blunt ATK UP +5%
+Blunt ATK UP	5.2	120119	1100	0	Blunt ATK UP +5.2%
+Blunt ATK UP	5.4	120120	1100	0	Blunt ATK UP +5.4%
+Blunt ATK UP	5.7	120207	1100	0	Blunt ATK UP +5.7%
+Blunt ATK UP	5.9	120503	1100	0	Blunt ATK UP +5.9%
+Blunt ATK UP	6.3	120305	1100	0	Blunt ATK UP +6.3%
+Blunt ATK UP	6.5	120208	1100	0	Blunt ATK UP +6.5%
+Blunt ATK UP	6.7	120603	1100	0	Blunt ATK UP +6.7%
+Blunt ATK UP	7.2	120404	1100	0	Blunt ATK UP +7.2%
+Blunt ATK UP	7.3	120209	1100	0	Blunt ATK UP +7.3%
+Blunt ATK UP	7.6	120306	1100	0	Blunt ATK UP +7.6%
+Blunt ATK UP	7.9	120504	1100	0	Blunt ATK UP +7.9%
+Blunt ATK UP	8.1	120210	1100	0	Blunt ATK UP +8.1%
+Blunt ATK UP	8.5	120211	1100	0	Blunt ATK UP +8.5%
+Blunt ATK UP	8.8	120307	1100	0	Blunt ATK UP +8.8%
+Blunt ATK UP	8.9	120212	1100	0	Blunt ATK UP +8.9%
+Blunt ATK UP	9	120405	1100	0	Blunt ATK UP +9%
+Blunt ATK UP	9.3	120213	1100	0	Blunt ATK UP +9.3%
+Blunt ATK UP	9.7	120214	1100	0	Blunt ATK UP +9.7%
+Blunt ATK UP	9.9	120505	1100	0	Blunt ATK UP +9.9%
+Blunt ATK UP	10.1	120215	1100	0	Blunt ATK UP +10.1%
+Blunt ATK UP	10.5	120216	1100	0	Blunt ATK UP +10.5%
+Blunt ATK UP	10.8	120406	1100	0	Blunt ATK UP +10.8%
+Blunt ATK UP	10.9	120217	1100	0	Blunt ATK UP +10.9%
+Blunt ATK UP	11.3	120218	1100	0	Blunt ATK UP +11.3%
+Blunt ATK UP	11.7	120219	1100	0	Blunt ATK UP +11.7%
+Blunt ATK UP	11.9	120506	1100	0	Blunt ATK UP +11.9%
+Blunt ATK UP	12.2	120220	1100	0	Blunt ATK UP +12.2%
+Blunt ATK UP	12.6	120310	1100	0	Blunt ATK UP +12.6%
+Blunt ATK UP	13.2	120311	1100	0	Blunt ATK UP +13.2%
+Blunt ATK UP	13.5	120606	1100	0	Blunt ATK UP +13.5%
+Blunt ATK UP	13.9	120312	1100	0	Blunt ATK UP +13.9%
+Blunt ATK UP	14.4	120408	1100	0	Blunt ATK UP +14.4%
+Blunt ATK UP	14.5	120313	1100	0	Blunt ATK UP +14.5%
+Blunt ATK UP	15.1	120314	1100	0	Blunt ATK UP +15.1%
+Blunt ATK UP	15.8	120315	1100	0	Blunt ATK UP +15.8%
+Blunt ATK UP	16.2	120409	1100	0	Blunt ATK UP +16.2%
+Blunt ATK UP	16.4	120316	1100	0	Blunt ATK UP +16.4%
+Blunt ATK UP	17	120317	1100	0	Blunt ATK UP +17%
+Blunt ATK UP	17.6	120318	1100	0	Blunt ATK UP +17.6%
+Blunt ATK UP	17.8	120509	1100	0	Blunt ATK UP +17.8%
+Blunt ATK UP	18	120410	1100	0	Blunt ATK UP +18%
+Blunt ATK UP	18.3	120319	1100	0	Blunt ATK UP +18.3%
+Blunt ATK UP	18.9	120320	1100	0	Blunt ATK UP +18.9%
+Blunt ATK UP	19.8	120412	1100	0	Blunt ATK UP +19.8%
+Blunt ATK UP	20.3	120609	1100	0	Blunt ATK UP +20.3%
+Blunt ATK UP	20.7	120413	1100	0	Blunt ATK UP +20.7%
+Blunt ATK UP	20.8	120511	1100	0	Blunt ATK UP +20.8%
+Blunt ATK UP	21.6	120414	1100	0	Blunt ATK UP +21.6%
+Blunt ATK UP	21.8	120512	1100	0	Blunt ATK UP +21.8%
+Blunt ATK UP	22.5	120415	1100	0	Blunt ATK UP +22.5%
+Blunt ATK UP	22.8	120513	1100	0	Blunt ATK UP +22.8%
+Blunt ATK UP	23.4	120416	1100	0	Blunt ATK UP +23.4%
+Blunt ATK UP	23.6	120611	1100	0	Blunt ATK UP +23.6%
+Blunt ATK UP	23.8	120514	1100	0	Blunt ATK UP +23.8%
+Blunt ATK UP	24.3	120417	1100	0	Blunt ATK UP +24.3%
+Blunt ATK UP	24.8	120515	1100	0	Blunt ATK UP +24.8%
+Blunt ATK UP	25.2	120418	1100	0	Blunt ATK UP +25.2%
+Blunt ATK UP	25.7	120516	1100	0	Blunt ATK UP +25.7%
+Blunt ATK UP	25.9	120613	1100	0	Blunt ATK UP +25.9%
+Blunt ATK UP	26.1	120419	1100	0	Blunt ATK UP +26.1%
+Blunt ATK UP	26.7	120517	1100	0	Blunt ATK UP +26.7%
+Blunt ATK UP	27	120420	1100	0	Blunt ATK UP +27%
+Blunt ATK UP	27.7	120518	1100	0	Blunt ATK UP +27.7%
+Blunt ATK UP	28.1	120615	1100	0	Blunt ATK UP +28.1%
+Blunt ATK UP	28.7	120519	1100	0	Blunt ATK UP +28.7%
+Blunt ATK UP	29.3	120616	1100	0	Blunt ATK UP +29.3%
+Blunt ATK UP	29.7	120520	1100	0	Blunt ATK UP +29.7%
+Blunt ATK UP	30.4	120617	1100	0	Blunt ATK UP +30.4%
+Blunt ATK UP	31.5	120618	1100	0	Blunt ATK UP +31.5%
+Blunt ATK UP	32.6	120619	1100	0	Blunt ATK UP +32.6%
+Blunt ATK UP	33.8	120620	1100	0	Blunt ATK UP +33.8%
+Bolt ATK UP	0.3	125101	1600	0	Bolt ATK UP +0.3%
+Bolt ATK UP	0.6	125102	1600	0	Bolt ATK UP +0.6%
+Bolt ATK UP	0.7	125201	1600	0	Bolt ATK UP +0.7%
+Bolt ATK UP	0.9	125103	1600	0	Bolt ATK UP +0.9%
+Bolt ATK UP	1.1	125301	1600	0	Bolt ATK UP +1.1%
+Bolt ATK UP	1.2	125104	1600	0	Bolt ATK UP +1.2%
+Bolt ATK UP	1.4	125202	1600	0	Bolt ATK UP +1.4%
+Bolt ATK UP	1.5	125105	1600	0	Bolt ATK UP +1.5%
+Bolt ATK UP	1.7	125501	1600	0	Bolt ATK UP +1.7%
+Bolt ATK UP	1.8	125106	1600	0	Bolt ATK UP +1.8%
+Bolt ATK UP	1.9	125601	1600	0	Bolt ATK UP +1.9%
+Bolt ATK UP	2	125203	1600	0	Bolt ATK UP +2%
+Bolt ATK UP	2.1	125107	1600	0	Bolt ATK UP +2.1%
+Bolt ATK UP	2.4	125108	1600	0	Bolt ATK UP +2.4%
+Bolt ATK UP	2.7	125109	1600	0	Bolt ATK UP +2.7%
+Bolt ATK UP	3	125110	1600	0	Bolt ATK UP +3%
+Bolt ATK UP	3.2	125111	1600	0	Bolt ATK UP +3.2%
+Bolt ATK UP	3.3	125112	1600	0	Bolt ATK UP +3.3%
+Bolt ATK UP	3.4	125205	1600	0	Bolt ATK UP +3.4%
+Bolt ATK UP	3.5	125113	1600	0	Bolt ATK UP +3.5%
+Bolt ATK UP	3.6	125114	1600	0	Bolt ATK UP +3.6%
+Bolt ATK UP	3.8	125115	1600	0	Bolt ATK UP +3.8%
+Bolt ATK UP	3.9	125116	1600	0	Bolt ATK UP +3.9%
+Bolt ATK UP	4.1	125117	1600	0	Bolt ATK UP +4.1%
+Bolt ATK UP	4.2	125118	1600	0	Bolt ATK UP +4.2%
+Bolt ATK UP	4.4	125119	1600	0	Bolt ATK UP +4.4%
+Bolt ATK UP	4.5	125120	1600	0	Bolt ATK UP +4.5%
+Bolt ATK UP	4.7	125207	1600	0	Bolt ATK UP +4.7%
+Bolt ATK UP	5	125503	1600	0	Bolt ATK UP +5%
+Bolt ATK UP	5.3	125305	1600	0	Bolt ATK UP +5.3%
+Bolt ATK UP	5.4	125208	1600	0	Bolt ATK UP +5.4%
+Bolt ATK UP	5.6	125603	1600	0	Bolt ATK UP +5.6%
+Bolt ATK UP	6	125404	1600	0	Bolt ATK UP +6%
+Bolt ATK UP	6.1	125209	1600	0	Bolt ATK UP +6.1%
+Bolt ATK UP	6.3	125306	1600	0	Bolt ATK UP +6.3%
+Bolt ATK UP	6.6	125504	1600	0	Bolt ATK UP +6.6%
+Bolt ATK UP	6.7	125210	1600	0	Bolt ATK UP +6.7%
+Bolt ATK UP	7.1	125211	1600	0	Bolt ATK UP +7.1%
+Bolt ATK UP	7.3	125307	1600	0	Bolt ATK UP +7.3%
+Bolt ATK UP	7.4	125212	1600	0	Bolt ATK UP +7.4%
+Bolt ATK UP	7.5	125405	1600	0	Bolt ATK UP +7.5%
+Bolt ATK UP	7.8	125213	1600	0	Bolt ATK UP +7.8%
+Bolt ATK UP	8.1	125214	1600	0	Bolt ATK UP +8.1%
+Bolt ATK UP	8.3	125505	1600	0	Bolt ATK UP +8.3%
+Bolt ATK UP	8.4	125215	1600	0	Bolt ATK UP +8.4%
+Bolt ATK UP	8.8	125216	1600	0	Bolt ATK UP +8.8%
+Bolt ATK UP	9	125406	1600	0	Bolt ATK UP +9%
+Bolt ATK UP	9.1	125217	1600	0	Bolt ATK UP +9.1%
+Bolt ATK UP	9.4	125605	1600	0	Bolt ATK UP +9.4%
+Bolt ATK UP	9.5	125218	1600	0	Bolt ATK UP +9.5%
+Bolt ATK UP	9.8	125219	1600	0	Bolt ATK UP +9.8%
+Bolt ATK UP	9.9	125506	1600	0	Bolt ATK UP +9.9%
+Bolt ATK UP	10.1	125220	1600	0	Bolt ATK UP +10.1%
+Bolt ATK UP	10.5	125310	1600	0	Bolt ATK UP +10.5%
+Bolt ATK UP	11	125311	1600	0	Bolt ATK UP +11%
+Bolt ATK UP	11.3	125606	1600	0	Bolt ATK UP +11.3%
+Bolt ATK UP	11.6	125312	1600	0	Bolt ATK UP +11.6%
+Bolt ATK UP	12	125408	1600	0	Bolt ATK UP +12%
+Bolt ATK UP	12.1	125313	1600	0	Bolt ATK UP +12.1%
+Bolt ATK UP	12.6	125314	1600	0	Bolt ATK UP +12.6%
+Bolt ATK UP	13.1	125315	1600	0	Bolt ATK UP +13.1%
+Bolt ATK UP	13.2	125508	1600	0	Bolt ATK UP +13.2%
+Bolt ATK UP	13.5	125409	1600	0	Bolt ATK UP +13.5%
+Bolt ATK UP	13.7	125316	1600	0	Bolt ATK UP +13.7%
+Bolt ATK UP	14.2	125317	1600	0	Bolt ATK UP +14.2%
+Bolt ATK UP	14.7	125318	1600	0	Bolt ATK UP +14.7%
+Bolt ATK UP	14.9	125509	1600	0	Bolt ATK UP +14.9%
+Bolt ATK UP	15	125410	1600	0	Bolt ATK UP +15%
+Bolt ATK UP	15.2	125319	1600	0	Bolt ATK UP +15.2%
+Bolt ATK UP	15.8	125320	1600	0	Bolt ATK UP +15.8%
+Bolt ATK UP	16.5	125412	1600	0	Bolt ATK UP +16.5%
+Bolt ATK UP	16.9	125609	1600	0	Bolt ATK UP +16.9%
+Bolt ATK UP	17.3	125413	1600	0	Bolt ATK UP +17.3%
+Bolt ATK UP	18	125414	1600	0	Bolt ATK UP +18%
+Bolt ATK UP	18.2	125512	1600	0	Bolt ATK UP +18.2%
+Bolt ATK UP	18.8	125415	1600	0	Bolt ATK UP +18.8%
+Bolt ATK UP	19	125513	1600	0	Bolt ATK UP +19%
+Bolt ATK UP	19.5	125416	1600	0	Bolt ATK UP +19.5%
+Bolt ATK UP	19.7	125611	1600	0	Bolt ATK UP +19.7%
+Bolt ATK UP	19.8	125514	1600	0	Bolt ATK UP +19.8%
+Bolt ATK UP	20.3	125417	1600	0	Bolt ATK UP +20.3%
+Bolt ATK UP	20.6	125515	1600	0	Bolt ATK UP +20.6%
+Bolt ATK UP	21	125418	1600	0	Bolt ATK UP +21%
+Bolt ATK UP	21.5	125516	1600	0	Bolt ATK UP +21.5%
+Bolt ATK UP	21.6	125613	1600	0	Bolt ATK UP +21.6%
+Bolt ATK UP	21.8	125419	1600	0	Bolt ATK UP +21.8%
+Bolt ATK UP	22.3	125517	1600	0	Bolt ATK UP +22.3%
+Bolt ATK UP	22.5	125420	1600	0	Bolt ATK UP +22.5%
+Bolt ATK UP	23.1	125518	1600	0	Bolt ATK UP +23.1%
+Bolt ATK UP	23.4	125615	1600	0	Bolt ATK UP +23.4%
+Bolt ATK UP	23.9	125519	1600	0	Bolt ATK UP +23.9%
+Bolt ATK UP	24.4	125616	1600	0	Bolt ATK UP +24.4%
+Bolt ATK UP	24.8	125520	1600	0	Bolt ATK UP +24.8%
+Bolt ATK UP	25.3	125617	1600	0	Bolt ATK UP +25.3%
+Bolt ATK UP	26.3	125618	1600	0	Bolt ATK UP +26.3%
+Bolt ATK UP	27.2	125619	1600	0	Bolt ATK UP +27.2%
+Bolt ATK UP	28.1	125620	1600	0	Bolt ATK UP +28.1%
+Boosts rally potential	0.2	45101	3600	0	Boosts rally potential +0.2%
+Boosts rally potential	0.4	45102	3600	0	Boosts rally potential +0.4%
+Boosts rally potential	0.6	45103	3600	0	Boosts rally potential +0.6%
+Boosts rally potential	0.7	45301	3600	0	Boosts rally potential +0.7%
+Boosts rally potential	0.8	45104	3600	0	Boosts rally potential +0.8%
+Boosts rally potential	0.9	45202	3600	0	Boosts rally potential +0.9%
+Boosts rally potential	1	45105	3600	0	Boosts rally potential +1%
+Boosts rally potential	1.1	45501	3600	0	Boosts rally potential +1.1%
+Boosts rally potential	1.2	45106	3600	0	Boosts rally potential +1.2%
+Boosts rally potential	1.3	45601	3600	0	Boosts rally potential +1.3%
+Boosts rally potential	1.4	45107	3600	0	Boosts rally potential +1.4%
+Boosts rally potential	1.6	45108	3600	0	Boosts rally potential +1.6%
+Boosts rally potential	1.8	45109	3600	0	Boosts rally potential +1.8%
+Boosts rally potential	2	45110	3600	0	Boosts rally potential +2%
+Boosts rally potential	2.1	45111	3600	0	Boosts rally potential +2.1%
+Boosts rally potential	2.2	45112	3600	0	Boosts rally potential +2.2%
+Boosts rally potential	2.3	45113	3600	0	Boosts rally potential +2.3%
+Boosts rally potential	2.4	45114	3600	0	Boosts rally potential +2.4%
+Boosts rally potential	2.5	45115	3600	0	Boosts rally potential +2.5%
+Boosts rally potential	2.6	45116	3600	0	Boosts rally potential +2.6%
+Boosts rally potential	2.7	45117	3600	0	Boosts rally potential +2.7%
+Boosts rally potential	2.8	45118	3600	0	Boosts rally potential +2.8%
+Boosts rally potential	2.9	45119	3600	0	Boosts rally potential +2.9%
+Boosts rally potential	3	45120	3600	0	Boosts rally potential +3%
+Boosts rally potential	3.2	45207	3600	0	Boosts rally potential +3.2%
+Boosts rally potential	3.3	45503	3600	0	Boosts rally potential +3.3%
+Boosts rally potential	3.5	45305	3600	0	Boosts rally potential +3.5%
+Boosts rally potential	3.6	45208	3600	0	Boosts rally potential +3.6%
+Boosts rally potential	3.8	45603	3600	0	Boosts rally potential +3.8%
+Boosts rally potential	4	45404	3600	0	Boosts rally potential +4%
+Boosts rally potential	4.1	45209	3600	0	Boosts rally potential +4.1%
+Boosts rally potential	4.2	45306	3600	0	Boosts rally potential +4.2%
+Boosts rally potential	4.4	45504	3600	0	Boosts rally potential +4.4%
+Boosts rally potential	4.5	45210	3600	0	Boosts rally potential +4.5%
+Boosts rally potential	4.7	45211	3600	0	Boosts rally potential +4.7%
+Boosts rally potential	4.9	45307	3600	0	Boosts rally potential +4.9%
+Boosts rally potential	5	45212	3600	0	Boosts rally potential +5%
+Boosts rally potential	5.2	45213	3600	0	Boosts rally potential +5.2%
+Boosts rally potential	5.4	45214	3600	0	Boosts rally potential +5.4%
+Boosts rally potential	5.5	45505	3600	0	Boosts rally potential +5.5%
+Boosts rally potential	5.6	45215	3600	0	Boosts rally potential +5.6%
+Boosts rally potential	5.9	45216	3600	0	Boosts rally potential +5.9%
+Boosts rally potential	6	45406	3600	0	Boosts rally potential +6%
+Boosts rally potential	6.1	45217	3600	0	Boosts rally potential +6.1%
+Boosts rally potential	6.3	45218	3600	0	Boosts rally potential +6.3%
+Boosts rally potential	6.5	45219	3600	0	Boosts rally potential +6.5%
+Boosts rally potential	6.6	45506	3600	0	Boosts rally potential +6.6%
+Boosts rally potential	6.7	45220	3600	0	Boosts rally potential +6.7%
+Boosts rally potential	7	45310	3600	0	Boosts rally potential +7%
+Boosts rally potential	7.3	45311	3600	0	Boosts rally potential +7.3%
+Boosts rally potential	7.5	45606	3600	0	Boosts rally potential +7.5%
+Boosts rally potential	7.7	45312	3600	0	Boosts rally potential +7.7%
+Boosts rally potential	8	45408	3600	0	Boosts rally potential +8%
+Boosts rally potential	8.1	45313	3600	0	Boosts rally potential +8.1%
+Boosts rally potential	8.4	45314	3600	0	Boosts rally potential +8.4%
+Boosts rally potential	8.7	45315	3600	0	Boosts rally potential +8.7%
+Boosts rally potential	8.8	45508	3600	0	Boosts rally potential +8.8%
+Boosts rally potential	9	45409	3600	0	Boosts rally potential +9%
+Boosts rally potential	9.1	45316	3600	0	Boosts rally potential +9.1%
+Boosts rally potential	9.5	45317	3600	0	Boosts rally potential +9.5%
+Boosts rally potential	9.8	45318	3600	0	Boosts rally potential +9.8%
+Boosts rally potential	9.9	45509	3600	0	Boosts rally potential +9.9%
+Boosts rally potential	10	45410	3600	0	Boosts rally potential +10%
+Boosts rally potential	10.2	45319	3600	0	Boosts rally potential +10.2%
+Boosts rally potential	10.5	45320	3600	0	Boosts rally potential +10.5%
+Boosts rally potential	11	45412	3600	0	Boosts rally potential +11%
+Boosts rally potential	11.3	45609	3600	0	Boosts rally potential +11.3%
+Boosts rally potential	11.5	45413	3600	0	Boosts rally potential +11.5%
+Boosts rally potential	11.6	45511	3600	0	Boosts rally potential +11.6%
+Boosts rally potential	12	45414	3600	0	Boosts rally potential +12%
+Boosts rally potential	12.1	45512	3600	0	Boosts rally potential +12.1%
+Boosts rally potential	12.5	45415	3600	0	Boosts rally potential +12.5%
+Boosts rally potential	12.7	45513	3600	0	Boosts rally potential +12.7%
+Boosts rally potential	13	45416	3600	0	Boosts rally potential +13%
+Boosts rally potential	13.1	45611	3600	0	Boosts rally potential +13.1%
+Boosts rally potential	13.2	45514	3600	0	Boosts rally potential +13.2%
+Boosts rally potential	13.5	45417	3600	0	Boosts rally potential +13.5%
+Boosts rally potential	13.8	45515	3600	0	Boosts rally potential +13.8%
+Boosts rally potential	14	45418	3600	0	Boosts rally potential +14%
+Boosts rally potential	14.3	45516	3600	0	Boosts rally potential +14.3%
+Boosts rally potential	14.4	45613	3600	0	Boosts rally potential +14.4%
+Boosts rally potential	14.5	45419	3600	0	Boosts rally potential +14.5%
+Boosts rally potential	14.9	45517	3600	0	Boosts rally potential +14.9%
+Boosts rally potential	15	45420	3600	0	Boosts rally potential +15%
+Boosts rally potential	15.4	45518	3600	0	Boosts rally potential +15.4%
+Boosts rally potential	15.6	45615	3600	0	Boosts rally potential +15.6%
+Boosts rally potential	16	45519	3600	0	Boosts rally potential +16%
+Boosts rally potential	16.3	45616	3600	0	Boosts rally potential +16.3%
+Boosts rally potential	16.5	45520	3600	0	Boosts rally potential +16.5%
+Boosts rally potential	16.9	45617	3600	0	Boosts rally potential +16.9%
+Boosts rally potential	17.5	45618	3600	0	Boosts rally potential +17.5%
+Boosts rally potential	18.1	45619	3600	0	Boosts rally potential +18.1%
+Boosts rally potential	18.8	45620	3600	0	Boosts rally potential +18.8%
+Charge ATKs UP	0.4	42101	3300	0	Charge ATKs UP +0.4%
+Charge ATKs UP	0.8	42102	3300	0	Charge ATKs UP +0.8%
+Charge ATKs UP	0.9	42201	3300	0	Charge ATKs UP +0.9%
+Charge ATKs UP	1.2	42103	3300	0	Charge ATKs UP +1.2%
+Charge ATKs UP	1.4	42301	3300	0	Charge ATKs UP +1.4%
+Charge ATKs UP	1.6	42104	3300	0	Charge ATKs UP +1.6%
+Charge ATKs UP	1.8	42202	3300	0	Charge ATKs UP +1.8%
+Charge ATKs UP	2	42105	3300	0	Charge ATKs UP +2%
+Charge ATKs UP	2.2	42501	3300	0	Charge ATKs UP +2.2%
+Charge ATKs UP	2.4	42106	3300	0	Charge ATKs UP +2.4%
+Charge ATKs UP	2.5	42601	3300	0	Charge ATKs UP +2.5%
+Charge ATKs UP	2.7	42203	3300	0	Charge ATKs UP +2.7%
+Charge ATKs UP	2.8	42107	3300	0	Charge ATKs UP +2.8%
+Charge ATKs UP	3.2	42108	3300	0	Charge ATKs UP +3.2%
+Charge ATKs UP	3.6	42109	3300	0	Charge ATKs UP +3.6%
+Charge ATKs UP	4	42110	3300	0	Charge ATKs UP +4%
+Charge ATKs UP	4.2	42111	3300	0	Charge ATKs UP +4.2%
+Charge ATKs UP	4.4	42112	3300	0	Charge ATKs UP +4.4%
+Charge ATKs UP	4.5	42205	3300	0	Charge ATKs UP +4.5%
+Charge ATKs UP	4.6	42113	3300	0	Charge ATKs UP +4.6%
+Charge ATKs UP	4.8	42114	3300	0	Charge ATKs UP +4.8%
+Charge ATKs UP	5	42115	3300	0	Charge ATKs UP +5%
+Charge ATKs UP	5.2	42116	3300	0	Charge ATKs UP +5.2%
+Charge ATKs UP	5.4	42117	3300	0	Charge ATKs UP +5.4%
+Charge ATKs UP	5.6	42118	3300	0	Charge ATKs UP +5.6%
+Charge ATKs UP	5.8	42119	3300	0	Charge ATKs UP +5.8%
+Charge ATKs UP	6	42120	3300	0	Charge ATKs UP +6%
+Charge ATKs UP	6.3	42207	3300	0	Charge ATKs UP +6.3%
+Charge ATKs UP	6.6	42503	3300	0	Charge ATKs UP +6.6%
+Charge ATKs UP	7	42305	3300	0	Charge ATKs UP +7%
+Charge ATKs UP	7.2	42208	3300	0	Charge ATKs UP +7.2%
+Charge ATKs UP	7.5	42603	3300	0	Charge ATKs UP +7.5%
+Charge ATKs UP	8	42404	3300	0	Charge ATKs UP +8%
+Charge ATKs UP	8.1	42209	3300	0	Charge ATKs UP +8.1%
+Charge ATKs UP	8.4	42306	3300	0	Charge ATKs UP +8.4%
+Charge ATKs UP	8.8	42504	3300	0	Charge ATKs UP +8.8%
+Charge ATKs UP	9	42210	3300	0	Charge ATKs UP +9%
+Charge ATKs UP	9.5	42211	3300	0	Charge ATKs UP +9.5%
+Charge ATKs UP	9.8	42307	3300	0	Charge ATKs UP +9.8%
+Charge ATKs UP	9.9	42212	3300	0	Charge ATKs UP +9.9%
+Charge ATKs UP	10	42405	3300	0	Charge ATKs UP +10%
+Charge ATKs UP	10.4	42213	3300	0	Charge ATKs UP +10.4%
+Charge ATKs UP	10.8	42214	3300	0	Charge ATKs UP +10.8%
+Charge ATKs UP	11	42505	3300	0	Charge ATKs UP +11%
+Charge ATKs UP	11.2	42308	3300	0	Charge ATKs UP +11.2%
+Charge ATKs UP	11.3	42215	3300	0	Charge ATKs UP +11.3%
+Charge ATKs UP	11.7	42216	3300	0	Charge ATKs UP +11.7%
+Charge ATKs UP	12	42406	3300	0	Charge ATKs UP +12%
+Charge ATKs UP	12.2	42217	3300	0	Charge ATKs UP +12.2%
+Charge ATKs UP	12.5	42605	3300	0	Charge ATKs UP +12.5%
+Charge ATKs UP	12.6	42218	3300	0	Charge ATKs UP +12.6%
+Charge ATKs UP	13.1	42219	3300	0	Charge ATKs UP +13.1%
+Charge ATKs UP	13.2	42506	3300	0	Charge ATKs UP +13.2%
+Charge ATKs UP	13.5	42220	3300	0	Charge ATKs UP +13.5%
+Charge ATKs UP	14	42310	3300	0	Charge ATKs UP +14%
+Charge ATKs UP	14.7	42311	3300	0	Charge ATKs UP +14.7%
+Charge ATKs UP	15	42606	3300	0	Charge ATKs UP +15%
+Charge ATKs UP	15.4	42312	3300	0	Charge ATKs UP +15.4%
+Charge ATKs UP	16	42408	3300	0	Charge ATKs UP +16%
+Charge ATKs UP	16.1	42313	3300	0	Charge ATKs UP +16.1%
+Charge ATKs UP	16.8	42314	3300	0	Charge ATKs UP +16.8%
+Charge ATKs UP	17.5	42315	3300	0	Charge ATKs UP +17.5%
+Charge ATKs UP	17.6	42508	3300	0	Charge ATKs UP +17.6%
+Charge ATKs UP	18	42409	3300	0	Charge ATKs UP +18%
+Charge ATKs UP	18.2	42316	3300	0	Charge ATKs UP +18.2%
+Charge ATKs UP	18.9	42317	3300	0	Charge ATKs UP +18.9%
+Charge ATKs UP	19.6	42318	3300	0	Charge ATKs UP +19.6%
+Charge ATKs UP	19.8	42509	3300	0	Charge ATKs UP +19.8%
+Charge ATKs UP	20	42410	3300	0	Charge ATKs UP +20%
+Charge ATKs UP	20.3	42319	3300	0	Charge ATKs UP +20.3%
+Charge ATKs UP	21	42320	3300	0	Charge ATKs UP +21%
+Charge ATKs UP	22	42412	3300	0	Charge ATKs UP +22%
+Charge ATKs UP	22.5	42609	3300	0	Charge ATKs UP +22.5%
+Charge ATKs UP	23	42413	3300	0	Charge ATKs UP +23%
+Charge ATKs UP	23.1	42511	3300	0	Charge ATKs UP +23.1%
+Charge ATKs UP	24	42414	3300	0	Charge ATKs UP +24%
+Charge ATKs UP	24.2	42512	3300	0	Charge ATKs UP +24.2%
+Charge ATKs UP	25	42415	3300	0	Charge ATKs UP +25%
+Charge ATKs UP	25.3	42513	3300	0	Charge ATKs UP +25.3%
+Charge ATKs UP	26	42416	3300	0	Charge ATKs UP +26%
+Charge ATKs UP	26.3	42611	3300	0	Charge ATKs UP +26.3%
+Charge ATKs UP	26.4	42514	3300	0	Charge ATKs UP +26.4%
+Charge ATKs UP	27	42417	3300	0	Charge ATKs UP +27%
+Charge ATKs UP	27.5	42515	3300	0	Charge ATKs UP +27.5%
+Charge ATKs UP	28	42418	3300	0	Charge ATKs UP +28%
+Charge ATKs UP	28.6	42516	3300	0	Charge ATKs UP +28.6%
+Charge ATKs UP	28.8	42613	3300	0	Charge ATKs UP +28.8%
+Charge ATKs UP	29	42419	3300	0	Charge ATKs UP +29%
+Charge ATKs UP	29.7	42517	3300	0	Charge ATKs UP +29.7%
+Charge ATKs UP	30	42420	3300	0	Charge ATKs UP +30%
+Charge ATKs UP	30.8	42518	3300	0	Charge ATKs UP +30.8%
+Charge ATKs UP	31.3	42615	3300	0	Charge ATKs UP +31.3%
+Charge ATKs UP	31.9	42519	3300	0	Charge ATKs UP +31.9%
+Charge ATKs UP	32.5	42616	3300	0	Charge ATKs UP +32.5%
+Charge ATKs UP	33	42520	3300	0	Charge ATKs UP +33%
+Charge ATKs UP	33.8	42617	3300	0	Charge ATKs UP +33.8%
+Charge ATKs UP	35	42618	3300	0	Charge ATKs UP +35%
+Charge ATKs UP	36.3	42619	3300	0	Charge ATKs UP +36.3%
+Charge ATKs UP	37.5	42620	3300	0	Charge ATKs UP +37.5%
+Fire ATK UP	0.3	124101	1500	0	Fire ATK UP +0.3%
+Fire ATK UP	0.6	124102	1500	0	Fire ATK UP +0.6%
+Fire ATK UP	0.7	124201	1500	0	Fire ATK UP +0.7%
+Fire ATK UP	0.9	124103	1500	0	Fire ATK UP +0.9%
+Fire ATK UP	1.1	124301	1500	0	Fire ATK UP +1.1%
+Fire ATK UP	1.2	124104	1500	0	Fire ATK UP +1.2%
+Fire ATK UP	1.4	124202	1500	0	Fire ATK UP +1.4%
+Fire ATK UP	1.5	124105	1500	0	Fire ATK UP +1.5%
+Fire ATK UP	1.7	124501	1500	0	Fire ATK UP +1.7%
+Fire ATK UP	1.8	124106	1500	0	Fire ATK UP +1.8%
+Fire ATK UP	1.9	124601	1500	0	Fire ATK UP +1.9%
+Fire ATK UP	2	124203	1500	0	Fire ATK UP +2%
+Fire ATK UP	2.1	124107	1500	0	Fire ATK UP +2.1%
+Fire ATK UP	2.4	124108	1500	0	Fire ATK UP +2.4%
+Fire ATK UP	2.7	124109	1500	0	Fire ATK UP +2.7%
+Fire ATK UP	3	124110	1500	0	Fire ATK UP +3%
+Fire ATK UP	3.2	124111	1500	0	Fire ATK UP +3.2%
+Fire ATK UP	3.3	124112	1500	0	Fire ATK UP +3.3%
+Fire ATK UP	3.4	124205	1500	0	Fire ATK UP +3.4%
+Fire ATK UP	3.5	124113	1500	0	Fire ATK UP +3.5%
+Fire ATK UP	3.6	124114	1500	0	Fire ATK UP +3.6%
+Fire ATK UP	3.8	124115	1500	0	Fire ATK UP +3.8%
+Fire ATK UP	3.9	124116	1500	0	Fire ATK UP +3.9%
+Fire ATK UP	4.1	124117	1500	0	Fire ATK UP +4.1%
+Fire ATK UP	4.2	124118	1500	0	Fire ATK UP +4.2%
+Fire ATK UP	4.4	124119	1500	0	Fire ATK UP +4.4%
+Fire ATK UP	4.5	124120	1500	0	Fire ATK UP +4.5%
+Fire ATK UP	4.7	124207	1500	0	Fire ATK UP +4.7%
+Fire ATK UP	5	124503	1500	0	Fire ATK UP +5%
+Fire ATK UP	5.3	124305	1500	0	Fire ATK UP +5.3%
+Fire ATK UP	5.4	124208	1500	0	Fire ATK UP +5.4%
+Fire ATK UP	5.6	124603	1500	0	Fire ATK UP +5.6%
+Fire ATK UP	6	124404	1500	0	Fire ATK UP +6%
+Fire ATK UP	6.1	124209	1500	0	Fire ATK UP +6.1%
+Fire ATK UP	6.3	124306	1500	0	Fire ATK UP +6.3%
+Fire ATK UP	6.6	124504	1500	0	Fire ATK UP +6.6%
+Fire ATK UP	6.7	124210	1500	0	Fire ATK UP +6.7%
+Fire ATK UP	7.1	124211	1500	0	Fire ATK UP +7.1%
+Fire ATK UP	7.3	124307	1500	0	Fire ATK UP +7.3%
+Fire ATK UP	7.4	124212	1500	0	Fire ATK UP +7.4%
+Fire ATK UP	7.5	124405	1500	0	Fire ATK UP +7.5%
+Fire ATK UP	7.8	124213	1500	0	Fire ATK UP +7.8%
+Fire ATK UP	8.1	124214	1500	0	Fire ATK UP +8.1%
+Fire ATK UP	8.3	124505	1500	0	Fire ATK UP +8.3%
+Fire ATK UP	8.4	124215	1500	0	Fire ATK UP +8.4%
+Fire ATK UP	8.8	124216	1500	0	Fire ATK UP +8.8%
+Fire ATK UP	9	124406	1500	0	Fire ATK UP +9%
+Fire ATK UP	9.1	124217	1500	0	Fire ATK UP +9.1%
+Fire ATK UP	9.4	124605	1500	0	Fire ATK UP +9.4%
+Fire ATK UP	9.5	124218	1500	0	Fire ATK UP +9.5%
+Fire ATK UP	9.8	124219	1500	0	Fire ATK UP +9.8%
+Fire ATK UP	9.9	124506	1500	0	Fire ATK UP +9.9%
+Fire ATK UP	10.1	124220	1500	0	Fire ATK UP +10.1%
+Fire ATK UP	10.5	124310	1500	0	Fire ATK UP +10.5%
+Fire ATK UP	11	124311	1500	0	Fire ATK UP +11%
+Fire ATK UP	11.3	124606	1500	0	Fire ATK UP +11.3%
+Fire ATK UP	11.6	124312	1500	0	Fire ATK UP +11.6%
+Fire ATK UP	12	124408	1500	0	Fire ATK UP +12%
+Fire ATK UP	12.1	124313	1500	0	Fire ATK UP +12.1%
+Fire ATK UP	12.6	124314	1500	0	Fire ATK UP +12.6%
+Fire ATK UP	13.1	124315	1500	0	Fire ATK UP +13.1%
+Fire ATK UP	13.2	124508	1500	0	Fire ATK UP +13.2%
+Fire ATK UP	13.5	124409	1500	0	Fire ATK UP +13.5%
+Fire ATK UP	13.7	124316	1500	0	Fire ATK UP +13.7%
+Fire ATK UP	14.2	124317	1500	0	Fire ATK UP +14.2%
+Fire ATK UP	14.7	124318	1500	0	Fire ATK UP +14.7%
+Fire ATK UP	14.9	124509	1500	0	Fire ATK UP +14.9%
+Fire ATK UP	15	124410	1500	0	Fire ATK UP +15%
+Fire ATK UP	15.2	124319	1500	0	Fire ATK UP +15.2%
+Fire ATK UP	15.8	124320	1500	0	Fire ATK UP +15.8%
+Fire ATK UP	16.5	124412	1500	0	Fire ATK UP +16.5%
+Fire ATK UP	16.9	124609	1500	0	Fire ATK UP +16.9%
+Fire ATK UP	17.3	124413	1500	0	Fire ATK UP +17.3%
+Fire ATK UP	18	124414	1500	0	Fire ATK UP +18%
+Fire ATK UP	18.2	124512	1500	0	Fire ATK UP +18.2%
+Fire ATK UP	18.8	124415	1500	0	Fire ATK UP +18.8%
+Fire ATK UP	19	124513	1500	0	Fire ATK UP +19%
+Fire ATK UP	19.5	124416	1500	0	Fire ATK UP +19.5%
+Fire ATK UP	19.7	124611	1500	0	Fire ATK UP +19.7%
+Fire ATK UP	19.8	124514	1500	0	Fire ATK UP +19.8%
+Fire ATK UP	20.3	124417	1500	0	Fire ATK UP +20.3%
+Fire ATK UP	20.6	124515	1500	0	Fire ATK UP +20.6%
+Fire ATK UP	21	124418	1500	0	Fire ATK UP +21%
+Fire ATK UP	21.5	124516	1500	0	Fire ATK UP +21.5%
+Fire ATK UP	21.6	124613	1500	0	Fire ATK UP +21.6%
+Fire ATK UP	21.8	124419	1500	0	Fire ATK UP +21.8%
+Fire ATK UP	22.3	124517	1500	0	Fire ATK UP +22.3%
+Fire ATK UP	22.5	124420	1500	0	Fire ATK UP +22.5%
+Fire ATK UP	23.1	124518	1500	0	Fire ATK UP +23.1%
+Fire ATK UP	23.4	124615	1500	0	Fire ATK UP +23.4%
+Fire ATK UP	23.9	124519	1500	0	Fire ATK UP +23.9%
+Fire ATK UP	24.4	124616	1500	0	Fire ATK UP +24.4%
+Fire ATK UP	24.8	124520	1500	0	Fire ATK UP +24.8%
+Fire ATK UP	25.3	124617	1500	0	Fire ATK UP +25.3%
+Fire ATK UP	26.3	124618	1500	0	Fire ATK UP +26.3%
+Fire ATK UP	27.2	124619	1500	0	Fire ATK UP +27.2%
+Fire ATK UP	28.1	124620	1500	0	Fire ATK UP +28.1%
+HP continues to recover	1	43101	3400	0	HP continues to recover +1
+HP continues to recover	2	43212	3400	0	HP continues to recover +2
+HP continues to recover	3	43315	3400	0	HP continues to recover +3
+HP continues to recover	4	43414	3400	0	HP continues to recover +4
+HP continues to recover	5	43518	3400	0	HP continues to recover +5
+HP continues to recover	6	43620	3400	0	HP continues to recover +6
+HP gradually depletes	-1	44101	3400	1	HP gradually depletes -1
+HP gradually depletes	-2	44106	3400	1	HP gradually depletes -2
+HP gradually depletes	-3	44109	3400	1	HP gradually depletes -3
+HP gradually depletes	-4	44115	3400	1	HP gradually depletes -4
+HP gradually depletes	-5	44208	3400	1	HP gradually depletes -5
+HP gradually depletes	-6	44209	3400	1	HP gradually depletes -6
+HP gradually depletes	-7	44211	3400	1	HP gradually depletes -7
+HP gradually depletes	-8	44214	3400	1	HP gradually depletes -8
+HP gradually depletes	-9	44217	3400	1	HP gradually depletes -9
+HP gradually depletes	-10	44220	3400	1	HP gradually depletes -10
+HP gradually depletes	-11	44312	3400	1	HP gradually depletes -11
+HP gradually depletes	-12	44314	3400	1	HP gradually depletes -12
+HP gradually depletes	-13	44316	3400	1	HP gradually depletes -13
+HP gradually depletes	-14	44318	3400	1	HP gradually depletes -14
+HP gradually depletes	-15	44320	3400	1	HP gradually depletes -15
+HP gradually depletes	-16	44413	3400	1	HP gradually depletes -16
+HP gradually depletes	-17	44414	3400	1	HP gradually depletes -17
+HP gradually depletes	-18	44415	3400	1	HP gradually depletes -18
+HP gradually depletes	-19	44417	3400	1	HP gradually depletes -19
+HP gradually depletes	-20	44418	3400	1	HP gradually depletes -20
+HP gradually depletes	-21	44420	3400	1	HP gradually depletes -21
+HP gradually depletes	-22	44518	3400	1	HP gradually depletes -22
+HP gradually depletes	-23	44520	3400	1	HP gradually depletes -23
+HP gradually depletes	-24	44617	3400	1	HP gradually depletes -24
+HP gradually depletes	-25	44619	3400	1	HP gradually depletes -25
+HP gradually depletes	-26	44620	3400	1	HP gradually depletes -26
+Increases stamina costs	0.1	41101	3100	1	Increases stamina costs 0.1%
+Increases stamina costs	0.2	41102	3100	1	Increases stamina costs 0.2%
+Increases stamina costs	0.3	41103	3100	1	Increases stamina costs 0.3%
+Increases stamina costs	0.4	41104	3100	1	Increases stamina costs 0.4%
+Increases stamina costs	0.5	41105	3100	1	Increases stamina costs 0.5%
+Increases stamina costs	0.6	41106	3100	1	Increases stamina costs 0.6%
+Increases stamina costs	0.7	41107	3100	1	Increases stamina costs 0.7%
+Increases stamina costs	0.8	41108	3100	1	Increases stamina costs 0.8%
+Increases stamina costs	0.9	41109	3100	1	Increases stamina costs 0.9%
+Increases stamina costs	1	41110	3100	1	Increases stamina costs 1%
+Increases stamina costs	1.1	41111	3100	1	Increases stamina costs 1.1%
+Increases stamina costs	1.2	41113	3100	1	Increases stamina costs 1.2%
+Increases stamina costs	1.3	41115	3100	1	Increases stamina costs 1.3%
+Increases stamina costs	1.4	41117	3100	1	Increases stamina costs 1.4%
+Increases stamina costs	1.5	41119	3100	1	Increases stamina costs 1.5%
+Increases stamina costs	1.6	41207	3100	1	Increases stamina costs 1.6%
+Increases stamina costs	1.7	41503	3100	1	Increases stamina costs 1.7%
+Increases stamina costs	1.8	41208	3100	1	Increases stamina costs 1.8%
+Increases stamina costs	1.9	41603	3100	1	Increases stamina costs 1.9%
+Increases stamina costs	2	41209	3100	1	Increases stamina costs 2%
+Increases stamina costs	2.1	41306	3100	1	Increases stamina costs 2.1%
+Increases stamina costs	2.2	41504	3100	1	Increases stamina costs 2.2%
+Increases stamina costs	2.3	41210	3100	1	Increases stamina costs 2.3%
+Increases stamina costs	2.4	41211	3100	1	Increases stamina costs 2.4%
+Increases stamina costs	2.5	41212	3100	1	Increases stamina costs 2.5%
+Increases stamina costs	2.6	41213	3100	1	Increases stamina costs 2.6%
+Increases stamina costs	2.7	41214	3100	1	Increases stamina costs 2.7%
+Increases stamina costs	2.8	41215	3100	1	Increases stamina costs 2.8%
+Increases stamina costs	2.9	41216	3100	1	Increases stamina costs 2.9%
+Increases stamina costs	3	41217	3100	1	Increases stamina costs 3%
+Increases stamina costs	3.1	41605	3100	1	Increases stamina costs 3.1%
+Increases stamina costs	3.2	41218	3100	1	Increases stamina costs 3.2%
+Increases stamina costs	3.3	41219	3100	1	Increases stamina costs 3.3%
+Increases stamina costs	3.4	41220	3100	1	Increases stamina costs 3.4%
+Increases stamina costs	3.5	41310	3100	1	Increases stamina costs 3.5%
+Increases stamina costs	3.7	41311	3100	1	Increases stamina costs 3.7%
+Increases stamina costs	3.8	41606	3100	1	Increases stamina costs 3.8%
+Increases stamina costs	3.9	41312	3100	1	Increases stamina costs 3.9%
+Increases stamina costs	4	41313	3100	1	Increases stamina costs 4%
+Increases stamina costs	4.2	41314	3100	1	Increases stamina costs 4.2%
+Increases stamina costs	4.4	41315	3100	1	Increases stamina costs 4.4%
+Increases stamina costs	4.5	41409	3100	1	Increases stamina costs 4.5%
+Increases stamina costs	4.6	41316	3100	1	Increases stamina costs 4.6%
+Increases stamina costs	4.7	41317	3100	1	Increases stamina costs 4.7%
+Increases stamina costs	4.9	41318	3100	1	Increases stamina costs 4.9%
+Increases stamina costs	5	41410	3100	1	Increases stamina costs 5%
+Increases stamina costs	5.1	41319	3100	1	Increases stamina costs 5.1%
+Increases stamina costs	5.3	41320	3100	1	Increases stamina costs 5.3%
+Increases stamina costs	5.5	41412	3100	1	Increases stamina costs 5.5%
+Increases stamina costs	5.6	41609	3100	1	Increases stamina costs 5.6%
+Increases stamina costs	5.8	41413	3100	1	Increases stamina costs 5.8%
+Increases stamina costs	6	41414	3100	1	Increases stamina costs 6%
+Increases stamina costs	6.1	41512	3100	1	Increases stamina costs 6.1%
+Increases stamina costs	6.3	41415	3100	1	Increases stamina costs 6.3%
+Increases stamina costs	6.5	41416	3100	1	Increases stamina costs 6.5%
+Increases stamina costs	6.6	41514	3100	1	Increases stamina costs 6.6%
+Increases stamina costs	6.7	41417	3100	1	Increases stamina costs 6.7%
+Increases stamina costs	6.9	41515	3100	1	Increases stamina costs 6.9%
+Increases stamina costs	7	41418	3100	1	Increases stamina costs 7%
+Increases stamina costs	7.1	41516	3100	1	Increases stamina costs 7.1%
+Increases stamina costs	7.2	41613	3100	1	Increases stamina costs 7.2%
+Increases stamina costs	7.3	41419	3100	1	Increases stamina costs 7.3%
+Increases stamina costs	7.4	41517	3100	1	Increases stamina costs 7.4%
+Increases stamina costs	7.5	41420	3100	1	Increases stamina costs 7.5%
+Increases stamina costs	7.7	41518	3100	1	Increases stamina costs 7.7%
+Increases stamina costs	7.8	41615	3100	1	Increases stamina costs 7.8%
+Increases stamina costs	8	41519	3100	1	Increases stamina costs 8%
+Increases stamina costs	8.1	41616	3100	1	Increases stamina costs 8.1%
+Increases stamina costs	8.3	41520	3100	1	Increases stamina costs 8.3%
+Increases stamina costs	8.4	41617	3100	1	Increases stamina costs 8.4%
+Increases stamina costs	8.7	41618	3100	1	Increases stamina costs 8.7%
+Increases stamina costs	9.1	41619	3100	1	Increases stamina costs 9.1%
+Increases stamina costs	9.4	41620	3100	1	Increases stamina costs 9.4%
+Phys. UP at full HP	0.4	48101	3900	0	Phys. UP at full HP +0.4%
+Phys. UP at full HP	0.8	48102	3900	0	Phys. UP at full HP +0.8%
+Phys. UP at full HP	0.9	48201	3900	0	Phys. UP at full HP +0.9%
+Phys. UP at full HP	1.1	48103	3900	0	Phys. UP at full HP +1.1%
+Phys. UP at full HP	1.3	48301	3900	0	Phys. UP at full HP +1.3%
+Phys. UP at full HP	1.5	48104	3900	0	Phys. UP at full HP +1.5%
+Phys. UP at full HP	1.7	48202	3900	0	Phys. UP at full HP +1.7%
+Phys. UP at full HP	1.9	48105	3900	0	Phys. UP at full HP +1.9%
+Phys. UP at full HP	2.1	48501	3900	0	Phys. UP at full HP +2.1%
+Phys. UP at full HP	2.3	48106	3900	0	Phys. UP at full HP +2.3%
+Phys. UP at full HP	2.4	48601	3900	0	Phys. UP at full HP +2.4%
+Phys. UP at full HP	2.6	48203	3900	0	Phys. UP at full HP +2.6%
+Phys. UP at full HP	2.7	48107	3900	0	Phys. UP at full HP +2.7%
+Phys. UP at full HP	3	48108	3900	0	Phys. UP at full HP +3%
+Phys. UP at full HP	3.4	48109	3900	0	Phys. UP at full HP +3.4%
+Phys. UP at full HP	3.8	48110	3900	0	Phys. UP at full HP +3.8%
+Phys. UP at full HP	4	48111	3900	0	Phys. UP at full HP +4%
+Phys. UP at full HP	4.2	48112	3900	0	Phys. UP at full HP +4.2%
+Phys. UP at full HP	4.3	48205	3900	0	Phys. UP at full HP +4.3%
+Phys. UP at full HP	4.4	48113	3900	0	Phys. UP at full HP +4.4%
+Phys. UP at full HP	4.6	48114	3900	0	Phys. UP at full HP +4.6%
+Phys. UP at full HP	4.8	48115	3900	0	Phys. UP at full HP +4.8%
+Phys. UP at full HP	4.9	48116	3900	0	Phys. UP at full HP +4.9%
+Phys. UP at full HP	5.1	48117	3900	0	Phys. UP at full HP +5.1%
+Phys. UP at full HP	5.3	48118	3900	0	Phys. UP at full HP +5.3%
+Phys. UP at full HP	5.5	48119	3900	0	Phys. UP at full HP +5.5%
+Phys. UP at full HP	5.7	48120	3900	0	Phys. UP at full HP +5.7%
+Phys. UP at full HP	6	48207	3900	0	Phys. UP at full HP +6%
+Phys. UP at full HP	6.3	48503	3900	0	Phys. UP at full HP +6.3%
+Phys. UP at full HP	6.7	48305	3900	0	Phys. UP at full HP +6.7%
+Phys. UP at full HP	6.8	48208	3900	0	Phys. UP at full HP +6.8%
+Phys. UP at full HP	7.1	48603	3900	0	Phys. UP at full HP +7.1%
+Phys. UP at full HP	7.6	48404	3900	0	Phys. UP at full HP +7.6%
+Phys. UP at full HP	7.7	48209	3900	0	Phys. UP at full HP +7.7%
+Phys. UP at full HP	8	48306	3900	0	Phys. UP at full HP +8%
+Phys. UP at full HP	8.4	48504	3900	0	Phys. UP at full HP +8.4%
+Phys. UP at full HP	8.5	48210	3900	0	Phys. UP at full HP +8.5%
+Phys. UP at full HP	9	48211	3900	0	Phys. UP at full HP +9%
+Phys. UP at full HP	9.3	48307	3900	0	Phys. UP at full HP +9.3%
+Phys. UP at full HP	9.4	48212	3900	0	Phys. UP at full HP +9.4%
+Phys. UP at full HP	9.5	48405	3900	0	Phys. UP at full HP +9.5%
+Phys. UP at full HP	9.8	48213	3900	0	Phys. UP at full HP +9.8%
+Phys. UP at full HP	10.3	48214	3900	0	Phys. UP at full HP +10.3%
+Phys. UP at full HP	10.5	48505	3900	0	Phys. UP at full HP +10.5%
+Phys. UP at full HP	10.6	48308	3900	0	Phys. UP at full HP +10.6%
+Phys. UP at full HP	10.7	48215	3900	0	Phys. UP at full HP +10.7%
+Phys. UP at full HP	11.1	48216	3900	0	Phys. UP at full HP +11.1%
+Phys. UP at full HP	11.4	48406	3900	0	Phys. UP at full HP +11.4%
+Phys. UP at full HP	11.5	48217	3900	0	Phys. UP at full HP +11.5%
+Phys. UP at full HP	11.9	48605	3900	0	Phys. UP at full HP +11.9%
+Phys. UP at full HP	12	48218	3900	0	Phys. UP at full HP +12%
+Phys. UP at full HP	12.4	48219	3900	0	Phys. UP at full HP +12.4%
+Phys. UP at full HP	12.5	48506	3900	0	Phys. UP at full HP +12.5%
+Phys. UP at full HP	12.8	48220	3900	0	Phys. UP at full HP +12.8%
+Phys. UP at full HP	13.3	48310	3900	0	Phys. UP at full HP +13.3%
+Phys. UP at full HP	14	48311	3900	0	Phys. UP at full HP +14%
+Phys. UP at full HP	14.3	48606	3900	0	Phys. UP at full HP +14.3%
+Phys. UP at full HP	14.6	48312	3900	0	Phys. UP at full HP +14.6%
+Phys. UP at full HP	15.2	48408	3900	0	Phys. UP at full HP +15.2%
+Phys. UP at full HP	15.3	48313	3900	0	Phys. UP at full HP +15.3%
+Phys. UP at full HP	16	48314	3900	0	Phys. UP at full HP +16%
+Phys. UP at full HP	16.6	48315	3900	0	Phys. UP at full HP +16.6%
+Phys. UP at full HP	16.7	48508	3900	0	Phys. UP at full HP +16.7%
+Phys. UP at full HP	17.1	48409	3900	0	Phys. UP at full HP +17.1%
+Phys. UP at full HP	17.3	48316	3900	0	Phys. UP at full HP +17.3%
+Phys. UP at full HP	18	48317	3900	0	Phys. UP at full HP +18%
+Phys. UP at full HP	18.6	48318	3900	0	Phys. UP at full HP +18.6%
+Phys. UP at full HP	18.8	48509	3900	0	Phys. UP at full HP +18.8%
+Phys. UP at full HP	19	48410	3900	0	Phys. UP at full HP +19%
+Phys. UP at full HP	19.3	48319	3900	0	Phys. UP at full HP +19.3%
+Phys. UP at full HP	20	48320	3900	0	Phys. UP at full HP +20%
+Phys. UP at full HP	20.9	48412	3900	0	Phys. UP at full HP +20.9%
+Phys. UP at full HP	21.4	48609	3900	0	Phys. UP at full HP +21.4%
+Phys. UP at full HP	21.9	48413	3900	0	Phys. UP at full HP +21.9%
+Phys. UP at full HP	22.8	48414	3900	0	Phys. UP at full HP +22.8%
+Phys. UP at full HP	23	48512	3900	0	Phys. UP at full HP +23%
+Phys. UP at full HP	23.8	48415	3900	0	Phys. UP at full HP +23.8%
+Phys. UP at full HP	24	48513	3900	0	Phys. UP at full HP +24%
+Phys. UP at full HP	24.7	48416	3900	0	Phys. UP at full HP +24.7%
+Phys. UP at full HP	24.9	48611	3900	0	Phys. UP at full HP +24.9%
+Phys. UP at full HP	25.1	48514	3900	0	Phys. UP at full HP +25.1%
+Phys. UP at full HP	25.7	48417	3900	0	Phys. UP at full HP +25.7%
+Phys. UP at full HP	26.1	48515	3900	0	Phys. UP at full HP +26.1%
+Phys. UP at full HP	26.6	48418	3900	0	Phys. UP at full HP +26.6%
+Phys. UP at full HP	27.2	48516	3900	0	Phys. UP at full HP +27.2%
+Phys. UP at full HP	27.3	48613	3900	0	Phys. UP at full HP +27.3%
+Phys. UP at full HP	27.6	48419	3900	0	Phys. UP at full HP +27.6%
+Phys. UP at full HP	28.2	48517	3900	0	Phys. UP at full HP +28.2%
+Phys. UP at full HP	28.5	48420	3900	0	Phys. UP at full HP +28.5%
+Phys. UP at full HP	29.3	48518	3900	0	Phys. UP at full HP +29.3%
+Phys. UP at full HP	29.7	48615	3900	0	Phys. UP at full HP +29.7%
+Phys. UP at full HP	30.3	48519	3900	0	Phys. UP at full HP +30.3%
+Phys. UP at full HP	30.9	48616	3900	0	Phys. UP at full HP +30.9%
+Phys. UP at full HP	31.4	48520	3900	0	Phys. UP at full HP +31.4%
+Phys. UP at full HP	32.1	48617	3900	0	Phys. UP at full HP +32.1%
+Phys. UP at full HP	33.3	48618	3900	0	Phys. UP at full HP +33.3%
+Phys. UP at full HP	34.4	48619	3900	0	Phys. UP at full HP +34.4%
+Phys. UP at full HP	35.6	48620	3900	0	Phys. UP at full HP +35.6%
+Phys. UP near death	0.4	49101	4000	0	Phys. UP near death +0.4%
+Phys. UP near death	0.8	49102	4000	0	Phys. UP near death +0.8%
+Phys. UP near death	0.9	49201	4000	0	Phys. UP near death +0.9%
+Phys. UP near death	1.2	49103	4000	0	Phys. UP near death +1.2%
+Phys. UP near death	1.4	49301	4000	0	Phys. UP near death +1.4%
+Phys. UP near death	1.6	49104	4000	0	Phys. UP near death +1.6%
+Phys. UP near death	1.8	49202	4000	0	Phys. UP near death +1.8%
+Phys. UP near death	2	49105	4000	0	Phys. UP near death +2%
+Phys. UP near death	2.2	49501	4000	0	Phys. UP near death +2.2%
+Phys. UP near death	2.4	49106	4000	0	Phys. UP near death +2.4%
+Phys. UP near death	2.5	49601	4000	0	Phys. UP near death +2.5%
+Phys. UP near death	2.7	49203	4000	0	Phys. UP near death +2.7%
+Phys. UP near death	2.8	49107	4000	0	Phys. UP near death +2.8%
+Phys. UP near death	3.2	49108	4000	0	Phys. UP near death +3.2%
+Phys. UP near death	3.6	49109	4000	0	Phys. UP near death +3.6%
+Phys. UP near death	4	49110	4000	0	Phys. UP near death +4%
+Phys. UP near death	4.2	49111	4000	0	Phys. UP near death +4.2%
+Phys. UP near death	4.4	49112	4000	0	Phys. UP near death +4.4%
+Phys. UP near death	4.5	49205	4000	0	Phys. UP near death +4.5%
+Phys. UP near death	4.6	49113	4000	0	Phys. UP near death +4.6%
+Phys. UP near death	4.8	49114	4000	0	Phys. UP near death +4.8%
+Phys. UP near death	5	49115	4000	0	Phys. UP near death +5%
+Phys. UP near death	5.2	49116	4000	0	Phys. UP near death +5.2%
+Phys. UP near death	5.4	49117	4000	0	Phys. UP near death +5.4%
+Phys. UP near death	5.6	49118	4000	0	Phys. UP near death +5.6%
+Phys. UP near death	5.8	49119	4000	0	Phys. UP near death +5.8%
+Phys. UP near death	6	49120	4000	0	Phys. UP near death +6%
+Phys. UP near death	6.3	49207	4000	0	Phys. UP near death +6.3%
+Phys. UP near death	6.6	49503	4000	0	Phys. UP near death +6.6%
+Phys. UP near death	7	49305	4000	0	Phys. UP near death +7%
+Phys. UP near death	7.2	49208	4000	0	Phys. UP near death +7.2%
+Phys. UP near death	7.5	49603	4000	0	Phys. UP near death +7.5%
+Phys. UP near death	8	49404	4000	0	Phys. UP near death +8%
+Phys. UP near death	8.1	49209	4000	0	Phys. UP near death +8.1%
+Phys. UP near death	8.4	49306	4000	0	Phys. UP near death +8.4%
+Phys. UP near death	8.8	49504	4000	0	Phys. UP near death +8.8%
+Phys. UP near death	9	49210	4000	0	Phys. UP near death +9%
+Phys. UP near death	9.5	49211	4000	0	Phys. UP near death +9.5%
+Phys. UP near death	9.8	49307	4000	0	Phys. UP near death +9.8%
+Phys. UP near death	9.9	49212	4000	0	Phys. UP near death +9.9%
+Phys. UP near death	10	49405	4000	0	Phys. UP near death +10%
+Phys. UP near death	10.4	49213	4000	0	Phys. UP near death +10.4%
+Phys. UP near death	10.8	49214	4000	0	Phys. UP near death +10.8%
+Phys. UP near death	11	49505	4000	0	Phys. UP near death +11%
+Phys. UP near death	11.2	49308	4000	0	Phys. UP near death +11.2%
+Phys. UP near death	11.3	49215	4000	0	Phys. UP near death +11.3%
+Phys. UP near death	11.7	49216	4000	0	Phys. UP near death +11.7%
+Phys. UP near death	12	49406	4000	0	Phys. UP near death +12%
+Phys. UP near death	12.2	49217	4000	0	Phys. UP near death +12.2%
+Phys. UP near death	12.5	49605	4000	0	Phys. UP near death +12.5%
+Phys. UP near death	12.6	49218	4000	0	Phys. UP near death +12.6%
+Phys. UP near death	13.1	49219	4000	0	Phys. UP near death +13.1%
+Phys. UP near death	13.2	49506	4000	0	Phys. UP near death +13.2%
+Phys. UP near death	13.5	49220	4000	0	Phys. UP near death +13.5%
+Phys. UP near death	14	49310	4000	0	Phys. UP near death +14%
+Phys. UP near death	14.7	49311	4000	0	Phys. UP near death +14.7%
+Phys. UP near death	15	49606	4000	0	Phys. UP near death +15%
+Phys. UP near death	15.4	49312	4000	0	Phys. UP near death +15.4%
+Phys. UP near death	16	49408	4000	0	Phys. UP near death +16%
+Phys. UP near death	16.1	49313	4000	0	Phys. UP near death +16.1%
+Phys. UP near death	16.8	49314	4000	0	Phys. UP near death +16.8%
+Phys. UP near death	17.5	49315	4000	0	Phys. UP near death +17.5%
+Phys. UP near death	17.6	49508	4000	0	Phys. UP near death +17.6%
+Phys. UP near death	18	49409	4000	0	Phys. UP near death +18%
+Phys. UP near death	18.2	49316	4000	0	Phys. UP near death +18.2%
+Phys. UP near death	18.9	49317	4000	0	Phys. UP near death +18.9%
+Phys. UP near death	19.6	49318	4000	0	Phys. UP near death +19.6%
+Phys. UP near death	19.8	49509	4000	0	Phys. UP near death +19.8%
+Phys. UP near death	20	49410	4000	0	Phys. UP near death +20%
+Phys. UP near death	20.3	49319	4000	0	Phys. UP near death +20.3%
+Phys. UP near death	21	49320	4000	0	Phys. UP near death +21%
+Phys. UP near death	22	49412	4000	0	Phys. UP near death +22%
+Phys. UP near death	22.5	49609	4000	0	Phys. UP near death +22.5%
+Phys. UP near death	23	49413	4000	0	Phys. UP near death +23%
+Phys. UP near death	23.1	49511	4000	0	Phys. UP near death +23.1%
+Phys. UP near death	24	49414	4000	0	Phys. UP near death +24%
+Phys. UP near death	24.2	49512	4000	0	Phys. UP near death +24.2%
+Phys. UP near death	25	49415	4000	0	Phys. UP near death +25%
+Phys. UP near death	25.3	49513	4000	0	Phys. UP near death +25.3%
+Phys. UP near death	26	49416	4000	0	Phys. UP near death +26%
+Phys. UP near death	26.3	49611	4000	0	Phys. UP near death +26.3%
+Phys. UP near death	26.4	49514	4000	0	Phys. UP near death +26.4%
+Phys. UP near death	27	49417	4000	0	Phys. UP near death +27%
+Phys. UP near death	27.5	49515	4000	0	Phys. UP near death +27.5%
+Phys. UP near death	28	49418	4000	0	Phys. UP near death +28%
+Phys. UP near death	28.6	49516	4000	0	Phys. UP near death +28.6%
+Phys. UP near death	28.8	49613	4000	0	Phys. UP near death +28.8%
+Phys. UP near death	29	49419	4000	0	Phys. UP near death +29%
+Phys. UP near death	29.7	49517	4000	0	Phys. UP near death +29.7%
+Phys. UP near death	30	49420	4000	0	Phys. UP near death +30%
+Phys. UP near death	30.8	49518	4000	0	Phys. UP near death +30.8%
+Phys. UP near death	31.3	49615	4000	0	Phys. UP near death +31.3%
+Phys. UP near death	31.9	49519	4000	0	Phys. UP near death +31.9%
+Phys. UP near death	32.5	49616	4000	0	Phys. UP near death +32.5%
+Phys. UP near death	33	49520	4000	0	Phys. UP near death +33%
+Phys. UP near death	33.8	49617	4000	0	Phys. UP near death +33.8%
+Phys. UP near death	35	49618	4000	0	Phys. UP near death +35%
+Phys. UP near death	36.3	49619	4000	0	Phys. UP near death +36.3%
+Phys. UP near death	37.5	49620	4000	0	Phys. UP near death +37.5%
+Physical ATK UP	0.3	126101	1700	0	Physical ATK UP +0.3%
+Physical ATK UP	0.6	126102	1700	0	Physical ATK UP +0.6%
+Physical ATK UP	0.7	126201	1700	0	Physical ATK UP +0.7%
+Physical ATK UP	0.9	126103	1700	0	Physical ATK UP +0.9%
+Physical ATK UP	1.1	126301	1700	0	Physical ATK UP +1.1%
+Physical ATK UP	1.2	126104	1700	0	Physical ATK UP +1.2%
+Physical ATK UP	1.4	126202	1700	0	Physical ATK UP +1.4%
+Physical ATK UP	1.5	126105	1700	0	Physical ATK UP +1.5%
+Physical ATK UP	1.7	126501	1700	0	Physical ATK UP +1.7%
+Physical ATK UP	1.8	126106	1700	0	Physical ATK UP +1.8%
+Physical ATK UP	1.9	126601	1700	0	Physical ATK UP +1.9%
+Physical ATK UP	2	126203	1700	0	Physical ATK UP +2%
+Physical ATK UP	2.1	126107	1700	0	Physical ATK UP +2.1%
+Physical ATK UP	2.4	126108	1700	0	Physical ATK UP +2.4%
+Physical ATK UP	2.7	126109	1700	0	Physical ATK UP +2.7%
+Physical ATK UP	3	126110	1700	0	Physical ATK UP +3%
+Physical ATK UP	3.2	126111	1700	0	Physical ATK UP +3.2%
+Physical ATK UP	3.3	126112	1700	0	Physical ATK UP +3.3%
+Physical ATK UP	3.4	126205	1700	0	Physical ATK UP +3.4%
+Physical ATK UP	3.5	126113	1700	0	Physical ATK UP +3.5%
+Physical ATK UP	3.6	126114	1700	0	Physical ATK UP +3.6%
+Physical ATK UP	3.8	126115	1700	0	Physical ATK UP +3.8%
+Physical ATK UP	3.9	126116	1700	0	Physical ATK UP +3.9%
+Physical ATK UP	4.1	126117	1700	0	Physical ATK UP +4.1%
+Physical ATK UP	4.2	126118	1700	0	Physical ATK UP +4.2%
+Physical ATK UP	4.4	126119	1700	0	Physical ATK UP +4.4%
+Physical ATK UP	4.5	126120	1700	0	Physical ATK UP +4.5%
+Physical ATK UP	4.7	126207	1700	0	Physical ATK UP +4.7%
+Physical ATK UP	5	126503	1700	0	Physical ATK UP +5%
+Physical ATK UP	5.3	126305	1700	0	Physical ATK UP +5.3%
+Physical ATK UP	5.4	126208	1700	0	Physical ATK UP +5.4%
+Physical ATK UP	5.6	126603	1700	0	Physical ATK UP +5.6%
+Physical ATK UP	6	126404	1700	0	Physical ATK UP +6%
+Physical ATK UP	6.1	126209	1700	0	Physical ATK UP +6.1%
+Physical ATK UP	6.3	126306	1700	0	Physical ATK UP +6.3%
+Physical ATK UP	6.6	126504	1700	0	Physical ATK UP +6.6%
+Physical ATK UP	6.7	126210	1700	0	Physical ATK UP +6.7%
+Physical ATK UP	7.1	126211	1700	0	Physical ATK UP +7.1%
+Physical ATK UP	7.3	126307	1700	0	Physical ATK UP +7.3%
+Physical ATK UP	7.4	126212	1700	0	Physical ATK UP +7.4%
+Physical ATK UP	7.5	126405	1700	0	Physical ATK UP +7.5%
+Physical ATK UP	7.8	126213	1700	0	Physical ATK UP +7.8%
+Physical ATK UP	8.1	126214	1700	0	Physical ATK UP +8.1%
+Physical ATK UP	8.3	126505	1700	0	Physical ATK UP +8.3%
+Physical ATK UP	8.4	126215	1700	0	Physical ATK UP +8.4%
+Physical ATK UP	8.8	126216	1700	0	Physical ATK UP +8.8%
+Physical ATK UP	9	126406	1700	0	Physical ATK UP +9%
+Physical ATK UP	9.1	126217	1700	0	Physical ATK UP +9.1%
+Physical ATK UP	9.4	126605	1700	0	Physical ATK UP +9.4%
+Physical ATK UP	9.5	126218	1700	0	Physical ATK UP +9.5%
+Physical ATK UP	9.8	126219	1700	0	Physical ATK UP +9.8%
+Physical ATK UP	9.9	126506	1700	0	Physical ATK UP +9.9%
+Physical ATK UP	10.1	126220	1700	0	Physical ATK UP +10.1%
+Physical ATK UP	10.5	126310	1700	0	Physical ATK UP +10.5%
+Physical ATK UP	11	126311	1700	0	Physical ATK UP +11%
+Physical ATK UP	11.3	126606	1700	0	Physical ATK UP +11.3%
+Physical ATK UP	11.6	126312	1700	0	Physical ATK UP +11.6%
+Physical ATK UP	12	126408	1700	0	Physical ATK UP +12%
+Physical ATK UP	12.1	126313	1700	0	Physical ATK UP +12.1%
+Physical ATK UP	12.6	126314	1700	0	Physical ATK UP +12.6%
+Physical ATK UP	13.1	126315	1700	0	Physical ATK UP +13.1%
+Physical ATK UP	13.2	126508	1700	0	Physical ATK UP +13.2%
+Physical ATK UP	13.5	126409	1700	0	Physical ATK UP +13.5%
+Physical ATK UP	13.7	126316	1700	0	Physical ATK UP +13.7%
+Physical ATK UP	14.2	126317	1700	0	Physical ATK UP +14.2%
+Physical ATK UP	14.7	126318	1700	0	Physical ATK UP +14.7%
+Physical ATK UP	14.9	126509	1700	0	Physical ATK UP +14.9%
+Physical ATK UP	15	126410	1700	0	Physical ATK UP +15%
+Physical ATK UP	15.2	126319	1700	0	Physical ATK UP +15.2%
+Physical ATK UP	15.8	126320	1700	0	Physical ATK UP +15.8%
+Physical ATK UP	16.5	126412	1700	0	Physical ATK UP +16.5%
+Physical ATK UP	16.9	126609	1700	0	Physical ATK UP +16.9%
+Physical ATK UP	17.3	126413	1700	0	Physical ATK UP +17.3%
+Physical ATK UP	18	126414	1700	0	Physical ATK UP +18%
+Physical ATK UP	18.2	126512	1700	0	Physical ATK UP +18.2%
+Physical ATK UP	18.8	126415	1700	0	Physical ATK UP +18.8%
+Physical ATK UP	19	126513	1700	0	Physical ATK UP +19%
+Physical ATK UP	19.5	126416	1700	0	Physical ATK UP +19.5%
+Physical ATK UP	19.7	126611	1700	0	Physical ATK UP +19.7%
+Physical ATK UP	19.8	126514	1700	0	Physical ATK UP +19.8%
+Physical ATK UP	20.3	126417	1700	0	Physical ATK UP +20.3%
+Physical ATK UP	20.6	126515	1700	0	Physical ATK UP +20.6%
+Physical ATK UP	21	126418	1700	0	Physical ATK UP +21%
+Physical ATK UP	21.5	126516	1700	0	Physical ATK UP +21.5%
+Physical ATK UP	21.6	126613	1700	0	Physical ATK UP +21.6%
+Physical ATK UP	21.8	126419	1700	0	Physical ATK UP +21.8%
+Physical ATK UP	22.3	126517	1700	0	Physical ATK UP +22.3%
+Physical ATK UP	22.5	126420	1700	0	Physical ATK UP +22.5%
+Physical ATK UP	23.1	126518	1700	0	Physical ATK UP +23.1%
+Physical ATK UP	23.4	126615	1700	0	Physical ATK UP +23.4%
+Physical ATK UP	23.9	126519	1700	0	Physical ATK UP +23.9%
+Physical ATK UP	24.4	126616	1700	0	Physical ATK UP +24.4%
+Physical ATK UP	24.8	126520	1700	0	Physical ATK UP +24.8%
+Physical ATK UP	25.3	126617	1700	0	Physical ATK UP +25.3%
+Physical ATK UP	26.3	126618	1700	0	Physical ATK UP +26.3%
+Physical ATK UP	27.2	126619	1700	0	Physical ATK UP +27.2%
+Physical ATK UP	28.1	126620	1700	0	Physical ATK UP +28.1%
+Reduces stamina costs	0.1	40101	3100	0	Reduces stamina costs 0.1%
+Reduces stamina costs	0.2	40102	3100	0	Reduces stamina costs 0.2%
+Reduces stamina costs	0.3	40103	3100	0	Reduces stamina costs 0.3%
+Reduces stamina costs	0.4	40104	3100	0	Reduces stamina costs 0.4%
+Reduces stamina costs	0.5	40105	3100	0	Reduces stamina costs 0.5%
+Reduces stamina costs	0.6	40106	3100	0	Reduces stamina costs 0.6%
+Reduces stamina costs	0.7	40107	3100	0	Reduces stamina costs 0.7%
+Reduces stamina costs	0.8	40108	3100	0	Reduces stamina costs 0.8%
+Reduces stamina costs	0.9	40109	3100	0	Reduces stamina costs 0.9%
+Reduces stamina costs	1	40110	3100	0	Reduces stamina costs 1%
+Reduces stamina costs	1.1	40111	3100	0	Reduces stamina costs 1.1%
+Reduces stamina costs	1.2	40113	3100	0	Reduces stamina costs 1.2%
+Reduces stamina costs	1.3	40115	3100	0	Reduces stamina costs 1.3%
+Reduces stamina costs	1.4	40117	3100	0	Reduces stamina costs 1.4%
+Reduces stamina costs	1.5	40119	3100	0	Reduces stamina costs 1.5%
+Reduces stamina costs	1.6	40207	3100	0	Reduces stamina costs 1.6%
+Reduces stamina costs	1.7	40503	3100	0	Reduces stamina costs 1.7%
+Reduces stamina costs	1.8	40208	3100	0	Reduces stamina costs 1.8%
+Reduces stamina costs	1.9	40603	3100	0	Reduces stamina costs 1.9%
+Reduces stamina costs	2	40209	3100	0	Reduces stamina costs 2%
+Reduces stamina costs	2.1	40306	3100	0	Reduces stamina costs 2.1%
+Reduces stamina costs	2.2	40504	3100	0	Reduces stamina costs 2.2%
+Reduces stamina costs	2.3	40210	3100	0	Reduces stamina costs 2.3%
+Reduces stamina costs	2.4	40211	3100	0	Reduces stamina costs 2.4%
+Reduces stamina costs	2.5	40212	3100	0	Reduces stamina costs 2.5%
+Reduces stamina costs	2.6	40213	3100	0	Reduces stamina costs 2.6%
+Reduces stamina costs	2.7	40214	3100	0	Reduces stamina costs 2.7%
+Reduces stamina costs	2.8	40215	3100	0	Reduces stamina costs 2.8%
+Reduces stamina costs	2.9	40216	3100	0	Reduces stamina costs 2.9%
+Reduces stamina costs	3	40217	3100	0	Reduces stamina costs 3%
+Reduces stamina costs	3.1	40605	3100	0	Reduces stamina costs 3.1%
+Reduces stamina costs	3.2	40218	3100	0	Reduces stamina costs 3.2%
+Reduces stamina costs	3.3	40219	3100	0	Reduces stamina costs 3.3%
+Reduces stamina costs	3.4	40220	3100	0	Reduces stamina costs 3.4%
+Reduces stamina costs	3.5	40310	3100	0	Reduces stamina costs 3.5%
+Reduces stamina costs	3.7	40311	3100	0	Reduces stamina costs 3.7%
+Reduces stamina costs	3.8	40606	3100	0	Reduces stamina costs 3.8%
+Reduces stamina costs	3.9	40312	3100	0	Reduces stamina costs 3.9%
+Reduces stamina costs	4	40313	3100	0	Reduces stamina costs 4%
+Reduces stamina costs	4.2	40314	3100	0	Reduces stamina costs 4.2%
+Reduces stamina costs	4.4	40315	3100	0	Reduces stamina costs 4.4%
+Reduces stamina costs	4.5	40409	3100	0	Reduces stamina costs 4.5%
+Reduces stamina costs	4.6	40316	3100	0	Reduces stamina costs 4.6%
+Reduces stamina costs	4.7	40317	3100	0	Reduces stamina costs 4.7%
+Reduces stamina costs	4.9	40318	3100	0	Reduces stamina costs 4.9%
+Reduces stamina costs	5	40410	3100	0	Reduces stamina costs 5%
+Reduces stamina costs	5.1	40319	3100	0	Reduces stamina costs 5.1%
+Reduces stamina costs	5.3	40320	3100	0	Reduces stamina costs 5.3%
+Reduces stamina costs	5.5	40412	3100	0	Reduces stamina costs 5.5%
+Reduces stamina costs	5.6	40609	3100	0	Reduces stamina costs 5.6%
+Reduces stamina costs	5.8	40413	3100	0	Reduces stamina costs 5.8%
+Reduces stamina costs	6	40414	3100	0	Reduces stamina costs 6%
+Reduces stamina costs	6.1	40512	3100	0	Reduces stamina costs 6.1%
+Reduces stamina costs	6.3	40415	3100	0	Reduces stamina costs 6.3%
+Reduces stamina costs	6.5	40416	3100	0	Reduces stamina costs 6.5%
+Reduces stamina costs	6.6	40514	3100	0	Reduces stamina costs 6.6%
+Reduces stamina costs	6.8	40417	3100	0	Reduces stamina costs 6.8%
+Reduces stamina costs	6.9	40515	3100	0	Reduces stamina costs 6.9%
+Reduces stamina costs	7	40418	3100	0	Reduces stamina costs 7%
+Reduces stamina costs	7.2	40516	3100	0	Reduces stamina costs 7.2%
+Reduces stamina costs	7.3	40419	3100	0	Reduces stamina costs 7.3%
+Reduces stamina costs	7.4	40517	3100	0	Reduces stamina costs 7.4%
+Reduces stamina costs	7.5	40420	3100	0	Reduces stamina costs 7.5%
+Reduces stamina costs	7.7	40518	3100	0	Reduces stamina costs 7.7%
+Reduces stamina costs	7.8	40615	3100	0	Reduces stamina costs 7.8%
+Reduces stamina costs	8	40519	3100	0	Reduces stamina costs 8%
+Reduces stamina costs	8.1	40616	3100	0	Reduces stamina costs 8.1%
+Reduces stamina costs	8.3	40520	3100	0	Reduces stamina costs 8.3%
+Reduces stamina costs	8.4	40617	3100	0	Reduces stamina costs 8.4%
+Reduces stamina costs	8.8	40618	3100	0	Reduces stamina costs 8.8%
+Reduces stamina costs	9.1	40619	3100	0	Reduces stamina costs 9.1%
+Reduces stamina costs	9.4	40620	3100	0	Reduces stamina costs 9.4%
+SKL scaling	0.3	130101	2100	0	SKL scaling +0.3
+SKL scaling	0.6	130102	2100	0	SKL scaling +0.6
+SKL scaling	0.7	130201	2100	0	SKL scaling +0.7
+SKL scaling	0.9	130103	2100	0	SKL scaling +0.9
+SKL scaling	1.1	130301	2100	0	SKL scaling +1.1
+SKL scaling	1.2	130104	2100	0	SKL scaling +1.2
+SKL scaling	1.4	130202	2100	0	SKL scaling +1.4
+SKL scaling	1.5	130105	2100	0	SKL scaling +1.5
+SKL scaling	1.7	130501	2100	0	SKL scaling +1.7
+SKL scaling	1.8	130106	2100	0	SKL scaling +1.8
+SKL scaling	1.9	130601	2100	0	SKL scaling +1.9
+SKL scaling	2	130203	2100	0	SKL scaling +2
+SKL scaling	2.1	130107	2100	0	SKL scaling +2.1
+SKL scaling	2.4	130108	2100	0	SKL scaling +2.4
+SKL scaling	2.7	130109	2100	0	SKL scaling +2.7
+SKL scaling	3	130110	2100	0	SKL scaling +3
+SKL scaling	3.2	130111	2100	0	SKL scaling +3.2
+SKL scaling	3.3	130112	2100	0	SKL scaling +3.3
+SKL scaling	3.4	130205	2100	0	SKL scaling +3.4
+SKL scaling	3.5	130113	2100	0	SKL scaling +3.5
+SKL scaling	3.6	130114	2100	0	SKL scaling +3.6
+SKL scaling	3.8	130115	2100	0	SKL scaling +3.8
+SKL scaling	3.9	130116	2100	0	SKL scaling +3.9
+SKL scaling	4.1	130117	2100	0	SKL scaling +4.1
+SKL scaling	4.2	130118	2100	0	SKL scaling +4.2
+SKL scaling	4.4	130119	2100	0	SKL scaling +4.4
+SKL scaling	4.5	130120	2100	0	SKL scaling +4.5
+SKL scaling	4.7	130207	2100	0	SKL scaling +4.7
+SKL scaling	5	130503	2100	0	SKL scaling +5
+SKL scaling	5.3	130305	2100	0	SKL scaling +5.3
+SKL scaling	5.4	130208	2100	0	SKL scaling +5.4
+SKL scaling	5.6	130603	2100	0	SKL scaling +5.6
+SKL scaling	6	130404	2100	0	SKL scaling +6
+SKL scaling	6.1	130209	2100	0	SKL scaling +6.1
+SKL scaling	6.3	130306	2100	0	SKL scaling +6.3
+SKL scaling	6.6	130504	2100	0	SKL scaling +6.6
+SKL scaling	6.8	130210	2100	0	SKL scaling +6.8
+SKL scaling	7.1	130211	2100	0	SKL scaling +7.1
+SKL scaling	7.4	130212	2100	0	SKL scaling +7.4
+SKL scaling	7.5	130405	2100	0	SKL scaling +7.5
+SKL scaling	7.8	130213	2100	0	SKL scaling +7.8
+SKL scaling	8.1	130214	2100	0	SKL scaling +8.1
+SKL scaling	8.3	130505	2100	0	SKL scaling +8.3
+SKL scaling	8.4	130215	2100	0	SKL scaling +8.4
+SKL scaling	8.8	130216	2100	0	SKL scaling +8.8
+SKL scaling	9	130406	2100	0	SKL scaling +9
+SKL scaling	9.1	130217	2100	0	SKL scaling +9.1
+SKL scaling	9.4	130605	2100	0	SKL scaling +9.4
+SKL scaling	9.5	130218	2100	0	SKL scaling +9.5
+SKL scaling	9.8	130219	2100	0	SKL scaling +9.8
+SKL scaling	9.9	130506	2100	0	SKL scaling +9.9
+SKL scaling	10.1	130220	2100	0	SKL scaling +10.1
+SKL scaling	10.5	130310	2100	0	SKL scaling +10.5
+SKL scaling	11	130311	2100	0	SKL scaling +11
+SKL scaling	11.3	130606	2100	0	SKL scaling +11.3
+SKL scaling	11.6	130312	2100	0	SKL scaling +11.6
+SKL scaling	12	130408	2100	0	SKL scaling +12
+SKL scaling	12.1	130313	2100	0	SKL scaling +12.1
+SKL scaling	12.6	130314	2100	0	SKL scaling +12.6
+SKL scaling	13.1	130315	2100	0	SKL scaling +13.1
+SKL scaling	13.2	130508	2100	0	SKL scaling +13.2
+SKL scaling	13.5	130409	2100	0	SKL scaling +13.5
+SKL scaling	13.7	130316	2100	0	SKL scaling +13.7
+SKL scaling	14.2	130317	2100	0	SKL scaling +14.2
+SKL scaling	14.7	130318	2100	0	SKL scaling +14.7
+SKL scaling	14.9	130509	2100	0	SKL scaling +14.9
+SKL scaling	15	130410	2100	0	SKL scaling +15
+SKL scaling	15.2	130319	2100	0	SKL scaling +15.2
+SKL scaling	15.8	130320	2100	0	SKL scaling +15.8
+SKL scaling	16.5	130412	2100	0	SKL scaling +16.5
+SKL scaling	16.9	130609	2100	0	SKL scaling +16.9
+SKL scaling	17.3	130413	2100	0	SKL scaling +17.3
+SKL scaling	18	130414	2100	0	SKL scaling +18
+SKL scaling	18.2	130512	2100	0	SKL scaling +18.2
+SKL scaling	18.8	130415	2100	0	SKL scaling +18.8
+SKL scaling	19	130513	2100	0	SKL scaling +19
+SKL scaling	19.5	130416	2100	0	SKL scaling +19.5
+SKL scaling	19.7	130611	2100	0	SKL scaling +19.7
+SKL scaling	19.8	130514	2100	0	SKL scaling +19.8
+SKL scaling	20.3	130417	2100	0	SKL scaling +20.3
+SKL scaling	20.6	130515	2100	0	SKL scaling +20.6
+SKL scaling	21	130418	2100	0	SKL scaling +21
+SKL scaling	21.5	130516	2100	0	SKL scaling +21.5
+SKL scaling	21.6	130613	2100	0	SKL scaling +21.6
+SKL scaling	21.8	130419	2100	0	SKL scaling +21.8
+SKL scaling	22.3	130517	2100	0	SKL scaling +22.3
+SKL scaling	22.5	130420	2100	0	SKL scaling +22.5
+SKL scaling	23.1	130518	2100	0	SKL scaling +23.1
+SKL scaling	23.4	130615	2100	0	SKL scaling +23.4
+SKL scaling	23.9	130519	2100	0	SKL scaling +23.9
+SKL scaling	24.4	130616	2100	0	SKL scaling +24.4
+SKL scaling	24.8	130520	2100	0	SKL scaling +24.8
+SKL scaling	25.3	130617	2100	0	SKL scaling +25.3
+SKL scaling	26.3	130618	2100	0	SKL scaling +26.3
+SKL scaling	27.2	130619	2100	0	SKL scaling +27.2
+SKL scaling	28.1	130620	2100	0	SKL scaling +28.1
+STR scaling	0.3	129101	2000	0	STR scaling +0.3
+STR scaling	0.6	129102	2000	0	STR scaling +0.6
+STR scaling	0.7	129201	2000	0	STR scaling +0.7
+STR scaling	0.9	129103	2000	0	STR scaling +0.9
+STR scaling	1.1	129301	2000	0	STR scaling +1.1
+STR scaling	1.2	129104	2000	0	STR scaling +1.2
+STR scaling	1.4	129202	2000	0	STR scaling +1.4
+STR scaling	1.5	129105	2000	0	STR scaling +1.5
+STR scaling	1.7	129501	2000	0	STR scaling +1.7
+STR scaling	1.8	129106	2000	0	STR scaling +1.8
+STR scaling	1.9	129601	2000	0	STR scaling +1.9
+STR scaling	2	129203	2000	0	STR scaling +2
+STR scaling	2.1	129107	2000	0	STR scaling +2.1
+STR scaling	2.4	129108	2000	0	STR scaling +2.4
+STR scaling	2.7	129109	2000	0	STR scaling +2.7
+STR scaling	3	129110	2000	0	STR scaling +3
+STR scaling	3.2	129111	2000	0	STR scaling +3.2
+STR scaling	3.3	129112	2000	0	STR scaling +3.3
+STR scaling	3.4	129205	2000	0	STR scaling +3.4
+STR scaling	3.5	129113	2000	0	STR scaling +3.5
+STR scaling	3.6	129114	2000	0	STR scaling +3.6
+STR scaling	3.8	129115	2000	0	STR scaling +3.8
+STR scaling	3.9	129116	2000	0	STR scaling +3.9
+STR scaling	4.1	129117	2000	0	STR scaling +4.1
+STR scaling	4.2	129118	2000	0	STR scaling +4.2
+STR scaling	4.4	129119	2000	0	STR scaling +4.4
+STR scaling	4.5	129120	2000	0	STR scaling +4.5
+STR scaling	4.7	129207	2000	0	STR scaling +4.7
+STR scaling	5	129503	2000	0	STR scaling +5
+STR scaling	5.3	129305	2000	0	STR scaling +5.3
+STR scaling	5.4	129208	2000	0	STR scaling +5.4
+STR scaling	5.6	129603	2000	0	STR scaling +5.6
+STR scaling	6	129404	2000	0	STR scaling +6
+STR scaling	6.1	129209	2000	0	STR scaling +6.1
+STR scaling	6.3	129306	2000	0	STR scaling +6.3
+STR scaling	6.6	129504	2000	0	STR scaling +6.6
+STR scaling	6.8	129210	2000	0	STR scaling +6.8
+STR scaling	7.1	129211	2000	0	STR scaling +7.1
+STR scaling	7.4	129212	2000	0	STR scaling +7.4
+STR scaling	7.5	129405	2000	0	STR scaling +7.5
+STR scaling	7.8	129213	2000	0	STR scaling +7.8
+STR scaling	8.1	129214	2000	0	STR scaling +8.1
+STR scaling	8.3	129505	2000	0	STR scaling +8.3
+STR scaling	8.4	129215	2000	0	STR scaling +8.4
+STR scaling	8.8	129216	2000	0	STR scaling +8.8
+STR scaling	9	129406	2000	0	STR scaling +9
+STR scaling	9.1	129217	2000	0	STR scaling +9.1
+STR scaling	9.4	129605	2000	0	STR scaling +9.4
+STR scaling	9.5	129218	2000	0	STR scaling +9.5
+STR scaling	9.8	129219	2000	0	STR scaling +9.8
+STR scaling	9.9	129506	2000	0	STR scaling +9.9
+STR scaling	10.1	129220	2000	0	STR scaling +10.1
+STR scaling	10.5	129310	2000	0	STR scaling +10.5
+STR scaling	11	129311	2000	0	STR scaling +11
+STR scaling	11.3	129606	2000	0	STR scaling +11.3
+STR scaling	11.6	129312	2000	0	STR scaling +11.6
+STR scaling	12	129408	2000	0	STR scaling +12
+STR scaling	12.1	129313	2000	0	STR scaling +12.1
+STR scaling	12.6	129314	2000	0	STR scaling +12.6
+STR scaling	13.1	129315	2000	0	STR scaling +13.1
+STR scaling	13.2	129508	2000	0	STR scaling +13.2
+STR scaling	13.5	129409	2000	0	STR scaling +13.5
+STR scaling	13.7	129316	2000	0	STR scaling +13.7
+STR scaling	14.2	129317	2000	0	STR scaling +14.2
+STR scaling	14.7	129318	2000	0	STR scaling +14.7
+STR scaling	14.9	129509	2000	0	STR scaling +14.9
+STR scaling	15	129410	2000	0	STR scaling +15
+STR scaling	15.2	129319	2000	0	STR scaling +15.2
+STR scaling	15.8	129320	2000	0	STR scaling +15.8
+STR scaling	16.5	129412	2000	0	STR scaling +16.5
+STR scaling	16.9	129609	2000	0	STR scaling +16.9
+STR scaling	17.3	129413	2000	0	STR scaling +17.3
+STR scaling	18	129414	2000	0	STR scaling +18
+STR scaling	18.2	129512	2000	0	STR scaling +18.2
+STR scaling	18.8	129415	2000	0	STR scaling +18.8
+STR scaling	19	129513	2000	0	STR scaling +19
+STR scaling	19.5	129416	2000	0	STR scaling +19.5
+STR scaling	19.7	129611	2000	0	STR scaling +19.7
+STR scaling	19.8	129514	2000	0	STR scaling +19.8
+STR scaling	20.3	129417	2000	0	STR scaling +20.3
+STR scaling	20.6	129515	2000	0	STR scaling +20.6
+STR scaling	21	129418	2000	0	STR scaling +21
+STR scaling	21.5	129516	2000	0	STR scaling +21.5
+STR scaling	21.6	129613	2000	0	STR scaling +21.6
+STR scaling	21.8	129419	2000	0	STR scaling +21.8
+STR scaling	22.3	129517	2000	0	STR scaling +22.3
+STR scaling	22.5	129420	2000	0	STR scaling +22.5
+STR scaling	23.1	168518	2000	0	STR scaling +23.1
+STR scaling	23.4	129615	2000	0	STR scaling +23.4
+STR scaling	23.9	168519	2000	0	STR scaling +23.9
+STR scaling	24.4	129616	2000	0	STR scaling +24.4
+STR scaling	24.8	168520	2000	0	STR scaling +24.8
+STR scaling	25.3	129617	2000	0	STR scaling +25.3
+STR scaling	26.3	129618	2000	0	STR scaling +26.3
+STR scaling	27.2	129619	2000	0	STR scaling +27.2
+STR scaling	28.1	129620	2000	0	STR scaling +28.1
+STR scaling	36.5	129518	2000	0	STR scaling +36.5
+STR scaling	50.75	129519	2000	0	STR scaling +50.75
+STR scaling	65	129520	2000	0	STR scaling +65
+Thrust ATK UP	0.4	121101	1200	0	Thrust ATK UP +0.4%
+Thrust ATK UP	0.7	121102	1200	0	Thrust ATK UP +0.7%
+Thrust ATK UP	0.8	121201	1200	0	Thrust ATK UP +0.8%
+Thrust ATK UP	1.1	121103	1200	0	Thrust ATK UP +1.1%
+Thrust ATK UP	1.3	121301	1200	0	Thrust ATK UP +1.3%
+Thrust ATK UP	1.4	121104	1200	0	Thrust ATK UP +1.4%
+Thrust ATK UP	1.6	121202	1200	0	Thrust ATK UP +1.6%
+Thrust ATK UP	1.8	121105	1200	0	Thrust ATK UP +1.8%
+Thrust ATK UP	2	121501	1200	0	Thrust ATK UP +2%
+Thrust ATK UP	2.2	121106	1200	0	Thrust ATK UP +2.2%
+Thrust ATK UP	2.3	121601	1200	0	Thrust ATK UP +2.3%
+Thrust ATK UP	2.4	121203	1200	0	Thrust ATK UP +2.4%
+Thrust ATK UP	2.5	121107	1200	0	Thrust ATK UP +2.5%
+Thrust ATK UP	2.9	121108	1200	0	Thrust ATK UP +2.9%
+Thrust ATK UP	3.2	121109	1200	0	Thrust ATK UP +3.2%
+Thrust ATK UP	3.6	121110	1200	0	Thrust ATK UP +3.6%
+Thrust ATK UP	3.8	121111	1200	0	Thrust ATK UP +3.8%
+Thrust ATK UP	4	121112	1200	0	Thrust ATK UP +4%
+Thrust ATK UP	4.1	121113	1200	0	Thrust ATK UP +4.1%
+Thrust ATK UP	4.3	121114	1200	0	Thrust ATK UP +4.3%
+Thrust ATK UP	4.5	121115	1200	0	Thrust ATK UP +4.5%
+Thrust ATK UP	4.7	121116	1200	0	Thrust ATK UP +4.7%
+Thrust ATK UP	4.9	121117	1200	0	Thrust ATK UP +4.9%
+Thrust ATK UP	5	121118	1200	0	Thrust ATK UP +5%
+Thrust ATK UP	5.2	121119	1200	0	Thrust ATK UP +5.2%
+Thrust ATK UP	5.4	121120	1200	0	Thrust ATK UP +5.4%
+Thrust ATK UP	5.7	121207	1200	0	Thrust ATK UP +5.7%
+Thrust ATK UP	5.9	121503	1200	0	Thrust ATK UP +5.9%
+Thrust ATK UP	6.3	121305	1200	0	Thrust ATK UP +6.3%
+Thrust ATK UP	6.5	121208	1200	0	Thrust ATK UP +6.5%
+Thrust ATK UP	6.7	121603	1200	0	Thrust ATK UP +6.7%
+Thrust ATK UP	7.2	121404	1200	0	Thrust ATK UP +7.2%
+Thrust ATK UP	7.3	121209	1200	0	Thrust ATK UP +7.3%
+Thrust ATK UP	7.6	121306	1200	0	Thrust ATK UP +7.6%
+Thrust ATK UP	7.9	121504	1200	0	Thrust ATK UP +7.9%
+Thrust ATK UP	8.1	121210	1200	0	Thrust ATK UP +8.1%
+Thrust ATK UP	8.5	121211	1200	0	Thrust ATK UP +8.5%
+Thrust ATK UP	8.8	121307	1200	0	Thrust ATK UP +8.8%
+Thrust ATK UP	8.9	121212	1200	0	Thrust ATK UP +8.9%
+Thrust ATK UP	9	121405	1200	0	Thrust ATK UP +9%
+Thrust ATK UP	9.3	121213	1200	0	Thrust ATK UP +9.3%
+Thrust ATK UP	9.7	121214	1200	0	Thrust ATK UP +9.7%
+Thrust ATK UP	9.9	121505	1200	0	Thrust ATK UP +9.9%
+Thrust ATK UP	10.1	121215	1200	0	Thrust ATK UP +10.1%
+Thrust ATK UP	10.5	121216	1200	0	Thrust ATK UP +10.5%
+Thrust ATK UP	10.8	121406	1200	0	Thrust ATK UP +10.8%
+Thrust ATK UP	10.9	121217	1200	0	Thrust ATK UP +10.9%
+Thrust ATK UP	11.3	121218	1200	0	Thrust ATK UP +11.3%
+Thrust ATK UP	11.7	121219	1200	0	Thrust ATK UP +11.7%
+Thrust ATK UP	11.9	121506	1200	0	Thrust ATK UP +11.9%
+Thrust ATK UP	12.2	121220	1200	0	Thrust ATK UP +12.2%
+Thrust ATK UP	12.6	121310	1200	0	Thrust ATK UP +12.6%
+Thrust ATK UP	13.2	121311	1200	0	Thrust ATK UP +13.2%
+Thrust ATK UP	13.5	121606	1200	0	Thrust ATK UP +13.5%
+Thrust ATK UP	13.9	121312	1200	0	Thrust ATK UP +13.9%
+Thrust ATK UP	14.4	121408	1200	0	Thrust ATK UP +14.4%
+Thrust ATK UP	14.5	121313	1200	0	Thrust ATK UP +14.5%
+Thrust ATK UP	15.1	121314	1200	0	Thrust ATK UP +15.1%
+Thrust ATK UP	15.8	121315	1200	0	Thrust ATK UP +15.8%
+Thrust ATK UP	16.2	121409	1200	0	Thrust ATK UP +16.2%
+Thrust ATK UP	16.4	121316	1200	0	Thrust ATK UP +16.4%
+Thrust ATK UP	17	121317	1200	0	Thrust ATK UP +17%
+Thrust ATK UP	17.6	121318	1200	0	Thrust ATK UP +17.6%
+Thrust ATK UP	17.8	121509	1200	0	Thrust ATK UP +17.8%
+Thrust ATK UP	18	121410	1200	0	Thrust ATK UP +18%
+Thrust ATK UP	18.3	121319	1200	0	Thrust ATK UP +18.3%
+Thrust ATK UP	18.9	121320	1200	0	Thrust ATK UP +18.9%
+Thrust ATK UP	19.8	121412	1200	0	Thrust ATK UP +19.8%
+Thrust ATK UP	20.3	121609	1200	0	Thrust ATK UP +20.3%
+Thrust ATK UP	20.7	121413	1200	0	Thrust ATK UP +20.7%
+Thrust ATK UP	20.8	121511	1200	0	Thrust ATK UP +20.8%
+Thrust ATK UP	21.6	121414	1200	0	Thrust ATK UP +21.6%
+Thrust ATK UP	21.8	121512	1200	0	Thrust ATK UP +21.8%
+Thrust ATK UP	22.5	121415	1200	0	Thrust ATK UP +22.5%
+Thrust ATK UP	22.8	121513	1200	0	Thrust ATK UP +22.8%
+Thrust ATK UP	23.4	121416	1200	0	Thrust ATK UP +23.4%
+Thrust ATK UP	23.6	121611	1200	0	Thrust ATK UP +23.6%
+Thrust ATK UP	23.8	121514	1200	0	Thrust ATK UP +23.8%
+Thrust ATK UP	24.3	121417	1200	0	Thrust ATK UP +24.3%
+Thrust ATK UP	24.8	121515	1200	0	Thrust ATK UP +24.8%
+Thrust ATK UP	25.2	121418	1200	0	Thrust ATK UP +25.2%
+Thrust ATK UP	25.7	121516	1200	0	Thrust ATK UP +25.7%
+Thrust ATK UP	25.9	121613	1200	0	Thrust ATK UP +25.9%
+Thrust ATK UP	26.1	121419	1200	0	Thrust ATK UP +26.1%
+Thrust ATK UP	26.7	121517	1200	0	Thrust ATK UP +26.7%
+Thrust ATK UP	27	121420	1200	0	Thrust ATK UP +27%
+Thrust ATK UP	27.7	121518	1200	0	Thrust ATK UP +27.7%
+Thrust ATK UP	28.1	121615	1200	0	Thrust ATK UP +28.1%
+Thrust ATK UP	28.7	121519	1200	0	Thrust ATK UP +28.7%
+Thrust ATK UP	29.3	121616	1200	0	Thrust ATK UP +29.3%
+Thrust ATK UP	29.7	121520	1200	0	Thrust ATK UP +29.7%
+Thrust ATK UP	30.4	121617	1200	0	Thrust ATK UP +30.4%
+Thrust ATK UP	31.5	121618	1200	0	Thrust ATK UP +31.5%
+Thrust ATK UP	32.6	121619	1200	0	Thrust ATK UP +32.6%
+Thrust ATK UP	33.8	121620	1200	0	Thrust ATK UP +33.8%
+WPN durability DOWN	-2	47101	3700	1	WPN durability DOWN -2
+WPN durability DOWN	-4	47102	3700	1	WPN durability DOWN -4
+WPN durability DOWN	-4.5	47201	3700	1	WPN durability DOWN -4.5
+WPN durability DOWN	-6	47103	3700	1	WPN durability DOWN -6
+WPN durability DOWN	-7	47301	3700	1	WPN durability DOWN -7
+WPN durability DOWN	-8	47104	3700	1	WPN durability DOWN -8
+WPN durability DOWN	-9	47202	3700	1	WPN durability DOWN -9
+WPN durability DOWN	-10	47105	3700	1	WPN durability DOWN -10
+WPN durability DOWN	-11	47501	3700	1	WPN durability DOWN -11
+WPN durability DOWN	-12	47106	3700	1	WPN durability DOWN -12
+WPN durability DOWN	-12.5	47601	3700	1	WPN durability DOWN -12.5
+WPN durability DOWN	-13.5	47203	3700	1	WPN durability DOWN -13.5
+WPN durability DOWN	-14	47107	3700	1	WPN durability DOWN -14
+WPN durability DOWN	-16	47108	3700	1	WPN durability DOWN -16
+WPN durability DOWN	-18	47109	3700	1	WPN durability DOWN -18
+WPN durability DOWN	-20	47110	3700	1	WPN durability DOWN -20
+WPN durability DOWN	-21	47111	3700	1	WPN durability DOWN -21
+WPN durability DOWN	-22	47112	3700	1	WPN durability DOWN -22
+WPN durability DOWN	-22.5	47205	3700	1	WPN durability DOWN -22.5
+WPN durability DOWN	-23	47113	3700	1	WPN durability DOWN -23
+WPN durability DOWN	-24	47114	3700	1	WPN durability DOWN -24
+WPN durability DOWN	-25	47115	3700	1	WPN durability DOWN -25
+WPN durability DOWN	-26	47116	3700	1	WPN durability DOWN -26
+WPN durability DOWN	-27	47117	3700	1	WPN durability DOWN -27
+WPN durability DOWN	-28	47118	3700	1	WPN durability DOWN -28
+WPN durability DOWN	-29	47119	3700	1	WPN durability DOWN -29
+WPN durability DOWN	-30	47120	3700	1	WPN durability DOWN -30
+WPN durability DOWN	-31.5	47207	3700	1	WPN durability DOWN -31.5
+WPN durability DOWN	-33	47503	3700	1	WPN durability DOWN -33
+WPN durability DOWN	-35	47305	3700	1	WPN durability DOWN -35
+WPN durability DOWN	-36	47208	3700	1	WPN durability DOWN -36
+WPN durability DOWN	-37.5	47603	3700	1	WPN durability DOWN -37.5
+WPN durability DOWN	-40	47404	3700	1	WPN durability DOWN -40
+WPN durability DOWN	-40.5	47209	3700	1	WPN durability DOWN -40.5
+WPN durability DOWN	-42	47306	3700	1	WPN durability DOWN -42
+WPN durability DOWN	-44	47504	3700	1	WPN durability DOWN -44
+WPN durability DOWN	-45	47210	3700	1	WPN durability DOWN -45
+WPN durability DOWN	-47.3	47211	3700	1	WPN durability DOWN -47.3
+WPN durability DOWN	-49	47307	3700	1	WPN durability DOWN -49
+WPN durability DOWN	-49.5	47212	3700	1	WPN durability DOWN -49.5
+WPN durability DOWN	-50	47405	3700	1	WPN durability DOWN -50
+WPN durability DOWN	-51.8	47213	3700	1	WPN durability DOWN -51.8
+WPN durability DOWN	-54	47214	3700	1	WPN durability DOWN -54
+WPN durability DOWN	-55	47505	3700	1	WPN durability DOWN -55
+WPN durability DOWN	-56	47308	3700	1	WPN durability DOWN -56
+WPN durability DOWN	-56.3	47215	3700	1	WPN durability DOWN -56.3
+WPN durability DOWN	-58.5	47216	3700	1	WPN durability DOWN -58.5
+WPN durability DOWN	-60	47406	3700	1	WPN durability DOWN -60
+WPN durability DOWN	-60.8	47217	3700	1	WPN durability DOWN -60.8
+WPN durability DOWN	-62.5	47605	3700	1	WPN durability DOWN -62.5
+WPN durability DOWN	-63	47218	3700	1	WPN durability DOWN -63
+WPN durability DOWN	-65.3	47219	3700	1	WPN durability DOWN -65.3
+WPN durability DOWN	-66	47506	3700	1	WPN durability DOWN -66
+WPN durability DOWN	-67.5	47220	3700	1	WPN durability DOWN -67.5
+WPN durability DOWN	-70	47310	3700	1	WPN durability DOWN -70
+WPN durability DOWN	-73.5	47311	3700	1	WPN durability DOWN -73.5
+WPN durability DOWN	-75	47606	3700	1	WPN durability DOWN -75
+WPN durability DOWN	-77	47312	3700	1	WPN durability DOWN -77
+WPN durability DOWN	-80	47408	3700	1	WPN durability DOWN -80
+WPN durability DOWN	-80.5	47313	3700	1	WPN durability DOWN -80.5
+WPN durability DOWN	-84	47314	3700	1	WPN durability DOWN -84
+WPN durability DOWN	-87.5	47315	3700	1	WPN durability DOWN -87.5
+WPN durability DOWN	-88	47508	3700	1	WPN durability DOWN -88
+WPN durability DOWN	-90	47409	3700	1	WPN durability DOWN -90
+WPN durability DOWN	-91	47316	3700	1	WPN durability DOWN -91
+WPN durability DOWN	-94.5	47317	3700	1	WPN durability DOWN -94.5
+WPN durability DOWN	-98	47318	3700	1	WPN durability DOWN -98
+WPN durability DOWN	-99	47509	3700	1	WPN durability DOWN -99
+WPN durability DOWN	-100	47410	3700	1	WPN durability DOWN -100
+WPN durability DOWN	-101.5	47319	3700	1	WPN durability DOWN -101.5
+WPN durability DOWN	-105	47320	3700	1	WPN durability DOWN -105
+WPN durability DOWN	-110	47412	3700	1	WPN durability DOWN -110
+WPN durability DOWN	-112.5	47609	3700	1	WPN durability DOWN -112.5
+WPN durability DOWN	-115	47413	3700	1	WPN durability DOWN -115
+WPN durability DOWN	-115.5	47511	3700	1	WPN durability DOWN -115.5
+WPN durability DOWN	-120	47414	3700	1	WPN durability DOWN -120
+WPN durability DOWN	-121	47512	3700	1	WPN durability DOWN -121
+WPN durability DOWN	-125	47415	3700	1	WPN durability DOWN -125
+WPN durability DOWN	-126.5	47513	3700	1	WPN durability DOWN -126.5
+WPN durability DOWN	-130	47416	3700	1	WPN durability DOWN -130
+WPN durability DOWN	-131.3	47611	3700	1	WPN durability DOWN -131.3
+WPN durability DOWN	-132	47514	3700	1	WPN durability DOWN -132
+WPN durability DOWN	-135	47417	3700	1	WPN durability DOWN -135
+WPN durability DOWN	-137.5	47515	3700	1	WPN durability DOWN -137.5
+WPN durability DOWN	-140	47418	3700	1	WPN durability DOWN -140
+WPN durability DOWN	-143	47516	3700	1	WPN durability DOWN -143
+WPN durability DOWN	-143.8	47613	3700	1	WPN durability DOWN -143.8
+WPN durability DOWN	-145	47419	3700	1	WPN durability DOWN -145
+WPN durability DOWN	-148.5	47517	3700	1	WPN durability DOWN -148.5
+WPN durability DOWN	-150	47420	3700	1	WPN durability DOWN -150
+WPN durability DOWN	-154	47518	3700	1	WPN durability DOWN -154
+WPN durability DOWN	-156.3	47615	3700	1	WPN durability DOWN -156.3
+WPN durability DOWN	-159.5	47519	3700	1	WPN durability DOWN -159.5
+WPN durability DOWN	-162.5	47616	3700	1	WPN durability DOWN -162.5
+WPN durability DOWN	-165	47520	3700	1	WPN durability DOWN -165
+WPN durability DOWN	-168.8	47617	3700	1	WPN durability DOWN -168.8
+WPN durability DOWN	-175	47618	3700	1	WPN durability DOWN -175
+WPN durability DOWN	-181.3	47619	3700	1	WPN durability DOWN -181.3
+WPN durability DOWN	-187.5	47620	3700	1	WPN durability DOWN -187.5
+WPN durability UP	0.4	46101	3700	0	WPN durability UP +0.4
+WPN durability UP	0.8	46102	3700	0	WPN durability UP +0.8
+WPN durability UP	0.9	46201	3700	0	WPN durability UP +0.9
+WPN durability UP	1.2	46103	3700	0	WPN durability UP +1.2
+WPN durability UP	1.4	46301	3700	0	WPN durability UP +1.4
+WPN durability UP	1.6	46104	3700	0	WPN durability UP +1.6
+WPN durability UP	1.8	46202	3700	0	WPN durability UP +1.8
+WPN durability UP	2	46105	3700	0	WPN durability UP +2
+WPN durability UP	2.2	46501	3700	0	WPN durability UP +2.2
+WPN durability UP	2.4	46106	3700	0	WPN durability UP +2.4
+WPN durability UP	2.5	46601	3700	0	WPN durability UP +2.5
+WPN durability UP	2.7	46203	3700	0	WPN durability UP +2.7
+WPN durability UP	2.8	46107	3700	0	WPN durability UP +2.8
+WPN durability UP	3.2	46108	3700	0	WPN durability UP +3.2
+WPN durability UP	3.6	46109	3700	0	WPN durability UP +3.6
+WPN durability UP	4	46110	3700	0	WPN durability UP +4
+WPN durability UP	4.2	46111	3700	0	WPN durability UP +4.2
+WPN durability UP	4.4	46112	3700	0	WPN durability UP +4.4
+WPN durability UP	4.5	46205	3700	0	WPN durability UP +4.5
+WPN durability UP	4.6	46113	3700	0	WPN durability UP +4.6
+WPN durability UP	4.8	46114	3700	0	WPN durability UP +4.8
+WPN durability UP	5	46115	3700	0	WPN durability UP +5
+WPN durability UP	5.2	46116	3700	0	WPN durability UP +5.2
+WPN durability UP	5.4	46117	3700	0	WPN durability UP +5.4
+WPN durability UP	5.6	46118	3700	0	WPN durability UP +5.6
+WPN durability UP	5.8	46119	3700	0	WPN durability UP +5.8
+WPN durability UP	6	46120	3700	0	WPN durability UP +6
+WPN durability UP	6.3	46207	3700	0	WPN durability UP +6.3
+WPN durability UP	6.6	46503	3700	0	WPN durability UP +6.6
+WPN durability UP	7	46305	3700	0	WPN durability UP +7
+WPN durability UP	7.2	46208	3700	0	WPN durability UP +7.2
+WPN durability UP	7.5	46603	3700	0	WPN durability UP +7.5
+WPN durability UP	8	46404	3700	0	WPN durability UP +8
+WPN durability UP	8.1	46209	3700	0	WPN durability UP +8.1
+WPN durability UP	8.4	46306	3700	0	WPN durability UP +8.4
+WPN durability UP	8.8	46504	3700	0	WPN durability UP +8.8
+WPN durability UP	9	46210	3700	0	WPN durability UP +9
+WPN durability UP	9.5	46211	3700	0	WPN durability UP +9.5
+WPN durability UP	9.8	46307	3700	0	WPN durability UP +9.8
+WPN durability UP	9.9	46212	3700	0	WPN durability UP +9.9
+WPN durability UP	10	46405	3700	0	WPN durability UP +10
+WPN durability UP	10.4	46213	3700	0	WPN durability UP +10.4
+WPN durability UP	10.8	46214	3700	0	WPN durability UP +10.8
+WPN durability UP	11	46505	3700	0	WPN durability UP +11
+WPN durability UP	11.2	46308	3700	0	WPN durability UP +11.2
+WPN durability UP	11.3	46215	3700	0	WPN durability UP +11.3
+WPN durability UP	11.7	46216	3700	0	WPN durability UP +11.7
+WPN durability UP	12	46406	3700	0	WPN durability UP +12
+WPN durability UP	12.2	46217	3700	0	WPN durability UP +12.2
+WPN durability UP	12.5	46605	3700	0	WPN durability UP +12.5
+WPN durability UP	12.6	46218	3700	0	WPN durability UP +12.6
+WPN durability UP	13.1	46219	3700	0	WPN durability UP +13.1
+WPN durability UP	13.2	46506	3700	0	WPN durability UP +13.2
+WPN durability UP	13.5	46220	3700	0	WPN durability UP +13.5
+WPN durability UP	14	46310	3700	0	WPN durability UP +14
+WPN durability UP	14.7	46311	3700	0	WPN durability UP +14.7
+WPN durability UP	15	46606	3700	0	WPN durability UP +15
+WPN durability UP	15.4	46312	3700	0	WPN durability UP +15.4
+WPN durability UP	16	46408	3700	0	WPN durability UP +16
+WPN durability UP	16.1	46313	3700	0	WPN durability UP +16.1
+WPN durability UP	16.8	46314	3700	0	WPN durability UP +16.8
+WPN durability UP	17.5	46315	3700	0	WPN durability UP +17.5
+WPN durability UP	17.6	46508	3700	0	WPN durability UP +17.6
+WPN durability UP	18	46409	3700	0	WPN durability UP +18
+WPN durability UP	18.2	46316	3700	0	WPN durability UP +18.2
+WPN durability UP	18.9	46317	3700	0	WPN durability UP +18.9
+WPN durability UP	19.6	46318	3700	0	WPN durability UP +19.6
+WPN durability UP	19.8	46509	3700	0	WPN durability UP +19.8
+WPN durability UP	20	46410	3700	0	WPN durability UP +20
+WPN durability UP	20.3	46319	3700	0	WPN durability UP +20.3
+WPN durability UP	21	46320	3700	0	WPN durability UP +21
+WPN durability UP	22	46412	3700	0	WPN durability UP +22
+WPN durability UP	22.5	46609	3700	0	WPN durability UP +22.5
+WPN durability UP	23	46413	3700	0	WPN durability UP +23
+WPN durability UP	23.1	46511	3700	0	WPN durability UP +23.1
+WPN durability UP	24	46414	3700	0	WPN durability UP +24
+WPN durability UP	24.2	46512	3700	0	WPN durability UP +24.2
+WPN durability UP	25	46415	3700	0	WPN durability UP +25
+WPN durability UP	25.3	46513	3700	0	WPN durability UP +25.3
+WPN durability UP	26	46416	3700	0	WPN durability UP +26
+WPN durability UP	26.3	46611	3700	0	WPN durability UP +26.3
+WPN durability UP	26.4	46514	3700	0	WPN durability UP +26.4
+WPN durability UP	27	46417	3700	0	WPN durability UP +27
+WPN durability UP	27.5	46515	3700	0	WPN durability UP +27.5
+WPN durability UP	28	46418	3700	0	WPN durability UP +28
+WPN durability UP	28.6	46516	3700	0	WPN durability UP +28.6
+WPN durability UP	28.8	46613	3700	0	WPN durability UP +28.8
+WPN durability UP	29	46419	3700	0	WPN durability UP +29
+WPN durability UP	29.7	46517	3700	0	WPN durability UP +29.7
+WPN durability UP	30	46420	3700	0	WPN durability UP +30
+WPN durability UP	30.8	46518	3700	0	WPN durability UP +30.8
+WPN durability UP	31.3	46615	3700	0	WPN durability UP +31.3
+WPN durability UP	31.9	46519	3700	0	WPN durability UP +31.9
+WPN durability UP	32.5	46616	3700	0	WPN durability UP +32.5
+WPN durability UP	33	46520	3700	0	WPN durability UP +33
+WPN durability UP	33.8	46617	3700	0	WPN durability UP +33.8
+WPN durability UP	35	46618	3700	0	WPN durability UP +35
+WPN durability UP	36.3	46619	3700	0	WPN durability UP +36.3
+WPN durability UP	37.5	46620	3700	0	WPN durability UP +37.5

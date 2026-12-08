@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main, 'milestone-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish single exe
+        run: >
+          dotnet publish src/HuntersPracticeTool/HuntersPracticeTool.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:Version=0.2.${{ github.run_number }} -o publish
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HuntersPracticeTool
+          path: publish/HuntersPracticeTool.exe
+
+      # Rolling test build: every push replaces the "latest-test" pre-release, so the
+      # download link never changes:
+      # https://github.com/<owner>/<repo>/releases/download/latest-test/HuntersPracticeTool.exe
+      - name: Update latest test build
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-test --cleanup-tag --yes || true
+          git push origin :refs/tags/latest-test || true
+          gh release create latest-test publish/HuntersPracticeTool.exe \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Latest test build (0.2.${{ github.run_number }})" \
+            --notes "Build 0.2.${{ github.run_number }} from branch \`${GITHUB_REF_NAME}\`, commit ${GITHUB_SHA::7}.
+
+          Download **HuntersPracticeTool.exe** below and replace your old copy. The version is shown at the top right of the tool."

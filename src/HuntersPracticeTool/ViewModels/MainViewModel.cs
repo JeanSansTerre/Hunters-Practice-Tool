@@ -1,0 +1,625 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Windows.Threading;
+using HuntersPracticeTool.Game;
+using HuntersPracticeTool.Hotkeys;
+using HuntersPracticeTool.Settings;
+using HuntersPracticeTool.Updates;
+using Microsoft.Win32;
+using HuntersPracticeTool.Native;
+using static HuntersPracticeTool.Native.NativeMethods;
+
+namespace HuntersPracticeTool.ViewModels;
+
+public sealed partial class MainViewModel : ViewModelBase, IDisposable
+{
+    private const int EscapeKey = 0x1B;
+    private const int BackspaceKey = 0x08;
+    private const int DeleteKey = 0x2E;
+
+    private readonly GameConnection _game = new();
+    private readonly InfiniteItems _infiniteItems = new();
+    private readonly DispatcherTimer _tick;
+    private readonly KeyboardHook _keyboard;
+    private readonly CancellationTokenSource _cts = new();
+    private bool _attachRunning;
+    private DateTime _nextAttach = DateTime.MinValue;
+
+    private string _statusText = "Starting...";
+    private string _lastAction = "";
+    private bool _isAttached;
+    private string _imageBaseText = "-";
+    private string _hpText = "-";
+    private double _hpFraction;
+    private string _staminaText = "-";
+    private string _positionText = "-";
+    private HotkeyActionViewModel? _recording;
+    private bool _infiniteItemsOn;
+    private string _updateStatus = "";
+    private UpdateInfo? _update;
+    private bool _updating;
+    private ConfirmPopup? _popup;
+    private DateTime? _closeConfirmUntil;
+    private bool _closing;
+    private ushort _padPrev;
+
+    public MainViewModel()
+    {
+        Settings = AppSettings.Load();
+
+        foreach (var info in DebugFlagTable.All)
+        {
+            var vm = new FlagViewModel(info, WriteFlag);
+            (info.Category switch { "Enemies" => EnemyFlags, "Everyone" => EveryoneFlags, _ => PlayerFlags }).Add(vm);
+            AllFlags.Add(vm);
+        }
+
+        // Hotkey actions. No default keys: the user binds what they want.
+        HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
+        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
+        HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
+        HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
+        AddMilestone2Hotkeys();
+        foreach (var f in AllFlags)
+            HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
+        foreach (var a in HotkeyActions)
+            if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
+
+        HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
+        HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.CategoryOrder), System.ComponentModel.ListSortDirection.Ascending));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+
+        MigrateStartPaths();
+        StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
+        StartLauncherCommand = new RelayCommand(() => Start(launcher: true)); // usable while the game runs
+        BrowseGameCommand = new RelayCommand(() => Browse(launcher: false));
+        BrowseLauncherCommand = new RelayCommand(() => Browse(launcher: true));
+        SaveTokenCommand = new RelayCommand(p => SaveToken(p as System.Windows.Controls.PasswordBox));
+        CheckUpdatesCommand = new RelayCommand(() => _ = CheckUpdatesAsync(userAsked: true), () => !_updating);
+        InstallUpdateCommand = new RelayCommand(() => _ = InstallUpdateAsync(), () => _update is not null && !_updating);
+        OpenTokenPageCommand = new RelayCommand(() =>
+            Process.Start(new ProcessStartInfo("https://github.com/settings/personal-access-tokens/new") { UseShellExecute = true }));
+        RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
+        SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
+        AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
+        CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
+        QuitoutCommand = new RelayCommand(() => DoQuitout(), () => IsAttached);
+        RecordHotkeyCommand = new RelayCommand(p => StartRecording(p as HotkeyActionViewModel));
+        ClearHotkeyCommand = new RelayCommand(p => ClearHotkey(p as HotkeyActionViewModel));
+        OpenSettingsFolderCommand = new RelayCommand(() =>
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{AppSettings.FilePath}\"") { UseShellExecute = true }));
+
+        InitMilestone2();
+        InitItems();
+
+        _keyboard = new KeyboardHook();
+        _keyboard.KeyPressed += OnKeyPressed;
+        if (!_keyboard.IsInstalled) LastAction = "Warning: global hotkeys could not be installed.";
+
+        _tick = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(100) };
+        _tick.Tick += (_, _) => Tick();
+        _tick.Start();
+
+        if (HasToken && Settings.CheckUpdatesAtStartup) _ = CheckUpdatesAsync(userAsked: false);
+    }
+
+    // ---------- Bindable state ----------
+
+    public AppSettings Settings { get; }
+    public string Version
+    {
+        get
+        {
+            var asm = typeof(MainViewModel).Assembly;
+            var v = "v" + (asm.GetName().Version?.ToString(3) ?? "?");
+            // InformationalVersion is "x.y.z+<commit sha>" when built from git.
+            var info = (System.Reflection.AssemblyInformationalVersionAttribute?)Attribute.GetCustomAttribute(
+                asm, typeof(System.Reflection.AssemblyInformationalVersionAttribute));
+            var plus = info?.InformationalVersion.IndexOf('+') ?? -1;
+            if (plus >= 0 && info!.InformationalVersion.Length >= plus + 8)
+                v += " (" + info.InformationalVersion.Substring(plus + 1, 7) + ")";
+            return v;
+        }
+    }
+
+    public ObservableCollection<FlagViewModel> PlayerFlags { get; } = new();
+    public ObservableCollection<FlagViewModel> EnemyFlags { get; } = new();
+    public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
+    public List<FlagViewModel> AllFlags { get; } = new();
+    public ObservableCollection<HotkeyActionViewModel> HotkeyActions { get; } = new();
+    public System.Windows.Data.ListCollectionView HotkeyView { get; }
+
+    public RelayCommand StartGameCommand { get; }
+    public RelayCommand BrowseGameCommand { get; }
+    public RelayCommand StartLauncherCommand { get; }
+    public RelayCommand BrowseLauncherCommand { get; }
+    public RelayCommand SaveTokenCommand { get; }
+    public RelayCommand CheckUpdatesCommand { get; }
+    public RelayCommand InstallUpdateCommand { get; }
+    public RelayCommand OpenTokenPageCommand { get; }
+    public RelayCommand RefillHpCommand { get; }
+    public RelayCommand SetHpCommand { get; }
+
+    public string SetHpValue
+    {
+        get => Settings.SetHpValue.ToString();
+        set
+        {
+            if (int.TryParse(value, out var v) && v >= 1 && v <= 9999) { Settings.SetHpValue = v; Settings.Save(); }
+            OnPropertyChanged();
+        }
+    }
+    public RelayCommand AllFlagsOffCommand { get; }
+    public RelayCommand CloseGameCommand { get; }
+    public RelayCommand QuitoutCommand { get; }
+    public RelayCommand RecordHotkeyCommand { get; }
+    public RelayCommand ClearHotkeyCommand { get; }
+    public RelayCommand OpenSettingsFolderCommand { get; }
+
+    public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
+    public string LastAction { get => _lastAction; private set => Set(ref _lastAction, value); }
+    public bool IsAttached { get => _isAttached; private set => Set(ref _isAttached, value); }
+    public string ImageBaseText { get => _imageBaseText; private set => Set(ref _imageBaseText, value); }
+    public string HpText { get => _hpText; private set => Set(ref _hpText, value); }
+    public double HpFraction { get => _hpFraction; private set => Set(ref _hpFraction, value); }
+    public string StaminaText { get => _staminaText; private set => Set(ref _staminaText, value); }
+    public string PositionText { get => _positionText; private set => Set(ref _positionText, value); }
+
+    public string GameExePath => Settings.GameExePath ?? "(not set)";
+    public string LauncherExePath => Settings.LauncherExePath ?? "(not set)";
+
+    public bool InfiniteItemsOn
+    {
+        get => _infiniteItemsOn;
+        set
+        {
+            if (value == _infiniteItemsOn) return;
+            if (value)
+            {
+                var error = _infiniteItems.Enable(_game);
+                if (error is not null) { LastAction = "Infinite items: " + error; OnPropertyChanged(); return; }
+            }
+            else _infiniteItems.Disable(_game);
+            _infiniteItemsOn = value;
+            LastAction = "Infinite items: " + (value ? "ON" : "OFF");
+            OnPropertyChanged();
+        }
+    }
+
+    public bool HasToken => Updater.UnprotectToken(Settings.GitHubTokenProtected) is not null;
+    public string TokenStatus => HasToken ? "Token saved." : "No token yet.";
+    public string UpdateStatus
+    {
+        get => _updateStatus;
+        private set { if (Set(ref _updateStatus, value) && _updating) LastAction = value; }
+    }
+    public bool UpdateAvailable => _update is not null;
+    public bool NoUpdateAvailable => _update is null;
+    public string UpdateButtonText => _update is null ? "" : $"Update to {_update.Version.ToString(3)}";
+
+    public bool GamepadCloseCombo
+    {
+        get => Settings.GamepadCloseCombo;
+        set { Settings.GamepadCloseCombo = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool CheckUpdatesAtStartup
+    {
+        get => Settings.CheckUpdatesAtStartup;
+        set { Settings.CheckUpdatesAtStartup = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool AlwaysOnTop
+    {
+        get => Settings.AlwaysOnTop;
+        set { Settings.AlwaysOnTop = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool HotkeysEnabled
+    {
+        get => Settings.HotkeysEnabled;
+        set { Settings.HotkeysEnabled = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool HotkeysOnlyWhenGameFocused
+    {
+        get => Settings.HotkeysOnlyWhenGameFocused;
+        set { Settings.HotkeysOnlyWhenGameFocused = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    // ---------- Main loop ----------
+
+    private void Tick()
+    {
+        PollGamepad();
+        if (_closeConfirmUntil is { } until && DateTime.UtcNow > until) CancelClose();
+        if (_attachRunning) return;
+
+        if (!_game.IsAttached)
+        {
+            if (IsAttached) OnDetached();
+            if (DateTime.UtcNow >= _nextAttach) BeginAttach();
+            return;
+        }
+
+        var p = _game.ReadPlayer();
+        if (p.Valid)
+        {
+            var hpPlausible = p.MaxHp > 0 && p.MaxHp < 100000;
+            HpText = hpPlausible ? $"{p.Hp} / {p.MaxHp}" : p.Hp.ToString();
+            HpFraction = hpPlausible ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
+            StaminaText = $"{p.Stamina} / {p.MaxStamina}";
+            PositionText = p.HasPosition ? $"{p.X:F2}, {p.Y:F2}, {p.Z:F2}" : "-";
+        }
+        else
+        {
+            HpText = "(no character loaded)";
+            HpFraction = 0;
+            StaminaText = "-";
+            PositionText = "-";
+        }
+
+        foreach (var f in AllFlags)
+            if (_game.TryReadFlag(f.Info, out var on)) f.SyncFromGame(on);
+
+        TickMilestone2();
+    }
+
+    private void BeginAttach()
+    {
+        _attachRunning = true;
+        Task.Run(() =>
+        {
+            try { _game.TryAttach(_cts.Token); }
+            catch (OperationCanceledException) { }
+            catch (Exception ex) { Debug.WriteLine(ex); }
+        }).ContinueWith(_ =>
+        {
+            _attachRunning = false;
+            _nextAttach = DateTime.UtcNow.AddSeconds(2);
+            StatusText = _game.StatusText;
+            if (_game.IsAttached) OnAttached();
+        }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    private void OnAttached()
+    {
+        IsAttached = true;
+        ImageBaseText = $"0x{_game.ImageBase:X}";
+        foreach (var f in AllFlags) f.IsAvailable = true;
+        CommandManagerInvalidate();
+    }
+
+    private void OnDetached()
+    {
+        _game.Detach();
+        _infiniteItems.Forget();
+        _infiniteItemsOn = false;
+        OnPropertyChanged(nameof(InfiniteItemsOn));
+        IsAttached = false;
+        StatusText = "Game closed. Waiting for it to start...";
+        ImageBaseText = "-";
+        HpText = StaminaText = PositionText = "-";
+        HpFraction = 0;
+        foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
+        DetachMilestone2();
+        DetachItems();
+        CommandManagerInvalidate();
+    }
+
+    private static void CommandManagerInvalidate() => System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+
+    // ---------- Actions ----------
+
+    private bool WriteFlag(DebugFlagInfo info, bool value)
+    {
+        var ok = _game.WriteFlag(info, value);
+        LastAction = ok ? $"{info.Name}: {(value ? "ON" : "OFF")}" : $"Could not change {info.Name} (game not attached?)";
+        return ok;
+    }
+
+    private void ToggleFlag(FlagViewModel f)
+    {
+        if (!IsAttached) return;
+        f.IsChecked = !f.IsChecked;
+    }
+
+    private void DisableAllFlags()
+    {
+        foreach (var f in AllFlags) if (f.IsChecked) f.IsChecked = false;
+        InfiniteItemsOn = false;
+        BossesCantDie = false;
+        BossesRefillHp = false;
+        LastAction = "Every cheat turned off";
+    }
+
+    private void SetHp()
+    {
+        var v = _game.SetHp(Settings.SetHpValue);
+        LastAction = v > 0 ? $"HP set to {v}" : "Could not set HP (no character loaded?)";
+    }
+
+    private bool RefillHp()
+    {
+        var ok = _game.RefillHp();
+        LastAction = ok ? "Full HP" : "Could not set full HP (no character loaded?)";
+        return ok;
+    }
+
+    private void MigrateStartPaths()
+    {
+        // Builds up to 0.1.4 had one path; on LanternEngine it was usually the launcher.
+        if (Settings.LauncherExePath is null && Settings.GameExePath is { } p
+            && Path.GetFileName(p).Equals("Lantern Engine.exe", StringComparison.OrdinalIgnoreCase))
+        {
+            Settings.LauncherExePath = p;
+            var game = Path.Combine(Path.GetDirectoryName(p)!, "Bloodborne.exe");
+            Settings.GameExePath = File.Exists(game) ? game : null;
+            Settings.Save();
+        }
+    }
+
+    private void Start(bool launcher)
+    {
+        var path = launcher ? Settings.LauncherExePath : Settings.GameExePath;
+        if (path is null || !File.Exists(path))
+        {
+            if (!Browse(launcher)) return;
+            path = launcher ? Settings.LauncherExePath : Settings.GameExePath;
+        }
+        try
+        {
+            Process.Start(new ProcessStartInfo(path!) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(path!)! });
+            LastAction = launcher ? "Launcher started." : "Game started. The tool attaches by itself once it is running.";
+            _nextAttach = DateTime.UtcNow.AddSeconds(3);
+        }
+        catch (Exception ex)
+        {
+            LastAction = "Could not start it: " + ex.Message;
+        }
+    }
+
+    private bool Browse(bool launcher)
+    {
+        var current = launcher ? Settings.LauncherExePath : Settings.GameExePath;
+        var other = launcher ? Settings.GameExePath : Settings.LauncherExePath;
+        var dlg = new OpenFileDialog
+        {
+            Title = launcher ? "Pick the launcher (LanternEngine: Lantern Engine.exe)"
+                             : "Pick the exe that starts the game directly (LanternEngine: Bloodborne.exe)",
+            Filter = "Programs (*.exe)|*.exe",
+            FileName = launcher ? "Lantern Engine.exe" : "Bloodborne.exe",
+        };
+        var dir = Path.GetDirectoryName(current ?? other ?? "");
+        if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) dlg.InitialDirectory = dir;
+        if (dlg.ShowDialog() != true) return false;
+
+        if (launcher) Settings.LauncherExePath = dlg.FileName; else Settings.GameExePath = dlg.FileName;
+        // Fill in the other one when it sits in the same folder (LanternEngine ships both).
+        var folder = Path.GetDirectoryName(dlg.FileName)!;
+        var sibling = Path.Combine(folder, launcher ? "Bloodborne.exe" : "Lantern Engine.exe");
+        if (File.Exists(sibling))
+        {
+            if (launcher && Settings.GameExePath is null) Settings.GameExePath = sibling;
+            if (!launcher && Settings.LauncherExePath is null) Settings.LauncherExePath = sibling;
+        }
+        Settings.Save();
+        OnPropertyChanged(nameof(GameExePath));
+        OnPropertyChanged(nameof(LauncherExePath));
+        return true;
+    }
+
+    // ---------- Updates ----------
+
+    private void SaveToken(System.Windows.Controls.PasswordBox? box)
+    {
+        if (box is null) return;
+        var token = box.Password.Trim();
+        box.Clear();
+        Settings.GitHubTokenProtected = token.Length == 0 ? null : Updater.ProtectToken(token);
+        Settings.Save();
+        OnPropertyChanged(nameof(HasToken));
+        OnPropertyChanged(nameof(TokenStatus));
+        UpdateStatus = token.Length == 0 ? "Token removed." : "Token saved.";
+        if (token.Length > 0) _ = CheckUpdatesAsync(userAsked: true);
+    }
+
+    private async Task CheckUpdatesAsync(bool userAsked)
+    {
+        var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
+        if (token is null) { if (userAsked) UpdateStatus = "Save a GitHub token first (steps below)."; return; }
+        _updating = true;
+        CommandManagerInvalidate();
+        if (userAsked) UpdateStatus = "Checking...";
+        try
+        {
+            var info = await Updater.CheckAsync(token, _cts.Token);
+            var current = Updater.CurrentVersion;
+            _update = info.Version > new Version(current.Major, current.Minor, Math.Max(current.Build, 0)) ? info : null;
+            UpdateStatus = _update is null
+                ? $"You have the latest build ({current.ToString(3)})."
+                : $"Build {info.Version.ToString(3)} is available.";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _update = null;
+            if (userAsked) UpdateStatus = "Update check failed: " + ex.Message;
+        }
+        finally
+        {
+            _updating = false;
+            OnPropertyChanged(nameof(UpdateAvailable));
+            OnPropertyChanged(nameof(NoUpdateAvailable));
+            OnPropertyChanged(nameof(UpdateButtonText));
+            if (userAsked) LastAction = UpdateStatus;
+            CommandManagerInvalidate();
+        }
+    }
+
+    private async Task InstallUpdateAsync()
+    {
+        var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
+        if (token is null || _update is null) return;
+        _updating = true;
+        CommandManagerInvalidate();
+        try
+        {
+            Settings.Save();
+            var progress = new Progress<double>(f => UpdateStatus = $"Downloading build {_update.Version.ToString(3)}... {f:P0}");
+            await Updater.DownloadAndRestartAsync(token, _update, progress, _cts.Token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            UpdateStatus = "Update failed: " + ex.Message;
+            _updating = false;
+            CommandManagerInvalidate();
+        }
+    }
+
+    // ---------- Close game ----------
+
+    private string CloseHotkeyText =>
+        HotkeyActions.FirstOrDefault(a => a.Id == "CloseGame")?.Binding is { Key: > 0 } b ? KeyNames.Describe(b) : "";
+
+    private void AskCloseGame()
+    {
+        if (!IsAttached || _closing) return;
+        var keys = new List<string>();
+        if (CloseHotkeyText.Length > 0) keys.Add(CloseHotkeyText + " again");
+        if (GamepadCloseCombo) keys.Add("A");
+        var how = keys.Count > 0 ? "Press " + string.Join(" or ", keys) + " to close it." : "";
+        var cancel = GamepadCloseCombo ? "B or wait 5 s to cancel." : "Wait 5 s to cancel.";
+        _popup ??= new ConfirmPopup();
+        _popup.Ask("Close the game?", (how + " " + cancel).Trim());
+        _closeConfirmUntil = DateTime.UtcNow.AddSeconds(5);
+    }
+
+    private void CancelClose()
+    {
+        _closeConfirmUntil = null;
+        _popup?.Hide();
+    }
+
+    private async void ConfirmClose()
+    {
+        CancelClose();
+        if (_closing) return;
+        _closing = true;
+        CommandManagerInvalidate();
+        LastAction = "Closing the game...";
+        try
+        {
+            var found = await GameConnection.CloseGameAsync(TimeSpan.FromSeconds(8));
+            LastAction = found ? "Game closed." : "Game was not running.";
+        }
+        catch (Exception ex) { LastAction = "Could not close the game: " + ex.Message; }
+        finally { _closing = false; CommandManagerInvalidate(); }
+    }
+
+    private void DoQuitout()
+    {
+        CancelClose();
+        LastAction = _game.Quitout() ? "Quitout: back to the title screen." : "Quitout failed (no game loaded?)";
+    }
+
+    private void OnCloseGameHotkey()
+    {
+        if (_closeConfirmUntil is not null) ConfirmClose();
+        else AskCloseGame();
+    }
+
+    private void CloseGameFromTool()
+    {
+        var answer = System.Windows.MessageBox.Show(System.Windows.Application.Current.MainWindow!,
+            "Close the game?", "Hunter's Practice Tool", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+        if (answer == System.Windows.MessageBoxResult.Yes) ConfirmClose();
+    }
+
+    private void PollGamepad()
+    {
+        if (!GamepadCloseCombo || !IsAttached) { _padPrev = 0; return; }
+        var now = XInput.HeldButtons();
+        bool Pressed(ushort b) => (now & b) == b && (_padPrev & b) != b;
+        const ushort combo = XInput.Back | XInput.Start;
+        if (_closeConfirmUntil is not null)
+        {
+            if (Pressed(XInput.A)) ConfirmClose();
+            else if (Pressed(XInput.B)) CancelClose();
+        }
+        else if (Pressed(combo))
+        {
+            AskCloseGame();
+        }
+        _padPrev = now;
+    }
+
+    // ---------- Hotkeys ----------
+
+    private void StartRecording(HotkeyActionViewModel? action)
+    {
+        if (action is null) return;
+        if (_recording is not null) _recording.IsRecording = false;
+        _recording = action;
+        action.IsRecording = true;
+    }
+
+    private void ClearHotkey(HotkeyActionViewModel? action)
+    {
+        if (action is null) return;
+        action.Binding = null;
+        Settings.Hotkeys.Remove(action.Id);
+        Settings.Save();
+    }
+
+    private void OnKeyPressed(KeyChord chord)
+    {
+        if (_recording is { } rec)
+        {
+            rec.IsRecording = false;
+            _recording = null;
+            if (chord.Key == EscapeKey) return;
+            if (chord.Key is BackspaceKey or DeleteKey && !chord.Ctrl && !chord.Alt && !chord.Shift)
+            {
+                ClearHotkey(rec);
+                return;
+            }
+            var binding = new HotkeyBinding { Key = chord.Key, Ctrl = chord.Ctrl, Alt = chord.Alt, Shift = chord.Shift };
+            // One key per action: unbind anything else using this chord.
+            foreach (var other in HotkeyActions.Where(a => a != rec && a.Matches(chord)).ToList())
+                ClearHotkey(other);
+            rec.Binding = binding;
+            Settings.Hotkeys[rec.Id] = binding;
+            Settings.Save();
+            return;
+        }
+
+        if (!HotkeysEnabled || !IsAttached) return;
+        if (HotkeysOnlyWhenGameFocused && !GameIsFocused()) return;
+
+        foreach (var a in HotkeyActions.Where(a => a.Matches(chord)))
+            a.Run();
+    }
+
+    private bool GameIsFocused()
+    {
+        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+        return pid != 0 && pid == (uint)_game.ProcessId;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _tick.Stop();
+        _popup?.Close();
+        DisposeItems();
+        DisposeMilestone2();
+        _keyboard.Dispose();
+        if (_infiniteItemsOn) _infiniteItems.Disable(_game);
+        _game.Dispose();
+        Settings.Save();
+    }
+}
