@@ -457,6 +457,7 @@ public sealed class ItemSpawner
     // The weapon's slot shapes are WeaponGenParam (row = base weapon id) bytes +0x2D..+0x2F: 1 radial, 2 triangle, 3 waning
     // (masks 1, 2, 4). Slots open with upgrades: +1, +6, +9.
     private static readonly int[] SlotOpenLevels = [1, 6, 9];
+    public string LastSlotLog { get; private set; } = "";
 
     /// <summary>Opens the gem slots the right-hand weapon should have at its level. Returns a message.</summary>
     public async Task<string> OpenRightWeaponSlotsAsync()
@@ -487,15 +488,24 @@ public sealed class ItemSpawner
         var shapes = new byte[3];
         if (!m.Read(row.Value.Data + 0x2D, shapes)) return "Couldn't read the weapon's slot shapes.";
         var opened = 0; var open = 0;
+        var log = new System.Text.StringBuilder();
         for (var i = 0; i < 3; i++)
         {
-            if (shapes[i] is 0 or > 4 || level < SlotOpenLevels[i]) continue;
-            open++;
             var entry = item + 0x30 + (ulong)i * 0x10;
-            if (!m.TryRead(entry + 8, out int shape) || !m.TryRead(entry + 0xC, out uint gem)) continue;
-            if (shape != 0 || gem != 0x80000000) continue;    // already open (maybe with a gem in it)
-            if (m.TryWrite(entry + 8, 1 << (shapes[i] - 1)) && m.TryWrite(entry + 0xC, 0u)) opened++;
+            var okRead = m.TryRead(entry + 8, out int shape) & m.TryRead(entry + 0xC, out uint gem);
+            log.Append($" [{i}: shape {shapes[i]} read {(okRead ? $"{shape:X}/{gem:X8}" : "failed")}");
+            if (shapes[i] is 0 or > 4 || level < SlotOpenLevels[i]) { log.Append(" stays closed]"); continue; }
+            open++;
+            if (!okRead || shape != 0 || gem != 0x80000000) { log.Append(" not closed, left]"); continue; }
+            var w = m.TryWrite(entry + 8, 1 << (shapes[i] - 1)) & m.TryWrite(entry + 0xC, 0u);
+            if (w) opened++;
+            log.Append(w ? " opened]" : " write failed]");
         }
-        return open == 0 ? $"This weapon has no gem slots at +{level}." : $"+{level}: {open} gem slot(s) should be open, {opened} opened now.";
+        await Task.Delay(1000);
+        var after = new System.Text.StringBuilder(" after 1 s:");
+        for (var i = 0; i < 3; i++)
+            after.Append(m.TryRead(item + 0x38 + (ulong)i * 0x10, out int sh) && m.TryRead(item + 0x3C + (ulong)i * 0x10, out uint g) ? $" {sh:X}/{g:X8}" : " ?");
+        LastSlotLog = $"item {item:X} id {id}" + log + after;
+        return (open == 0 ? $"This weapon has no gem slots at +{level}." : $"+{level}: {open} gem slot(s) should be open, {opened} opened now.") + "\n" + LastSlotLog;
     }
 }
