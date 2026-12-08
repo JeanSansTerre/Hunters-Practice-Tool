@@ -87,7 +87,7 @@ public sealed partial class MainViewModel
         _ when NegativeTypes.Contains(t) => "Curses",
         "ATK UP" => "All attack",
         _ when t.EndsWith(" ATK UP") => "Attack type",
-        _ when t.StartsWith("ATK vs ") || t == "Charge ATKs UP" => "Attack vs foes",
+        _ when t.StartsWith("ATK vs ") => "Attack vs foes",
         _ when t.Contains("full HP") || t.Contains("near death") => "Full HP / near death",
         _ when t.EndsWith(" scaling") => "Scaling",
         _ when t.StartsWith("Add ") && t.EndsWith(" ATK") => "Added damage",
