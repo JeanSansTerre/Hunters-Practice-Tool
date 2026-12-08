@@ -45,7 +45,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.50", "Boss HP: 50%", () => SetBossHp(0.5)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
-        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 to 33%)", ShadowsPractice));
+        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
@@ -494,7 +494,7 @@ public sealed partial class MainViewModel
     private int _bossBarTarget;
     public int BossBarTarget { get => _bossBarTarget; set => Set(ref _bossBarTarget, value); }
 
-    // Shadows of Yharnam (bar name ids 212010/212020/212030): Romain's practice button, bars 1 and 3 (from the top) to 33%.
+    // Shadows of Yharnam (bar name ids 212010/212020/212030): Romain's practice button, bars 1 and 3 (from the top) to just above 30% (1 HP over).
     private static readonly int[] ShadowNameIds = [212010, 212020, 212030];
     public RelayCommand ShadowsPracticeCommand { get; private set; } = null!;
 
@@ -503,9 +503,9 @@ public sealed partial class MainViewModel
         if (!IsAttached) return;
         var bars = _game.ReadBossBars();
         if (bars.Count < 3 || !bars.All(b => ShadowNameIds.Contains(b.NameId))) { LastAction = "The Shadows of Yharnam's three bars aren't on screen"; return; }
-        var n = _game.SetBossHp(1.0 / 3, 0) + _game.SetBossHp(1.0 / 3, 2);
+        var n = _game.SetBossHp(0.3, 0, justAbove: true) + _game.SetBossHp(0.3, 2, justAbove: true);
         _hpHold.Clear(); _linkedHold.Clear();
-        LastAction = n == 2 ? "Shadows: bars 1 and 3 set to 33% HP" : "Shadows: couldn't set both bars";
+        LastAction = n == 2 ? "Shadows: bars 1 and 3 set just above 30% HP" : "Shadows: couldn't set both bars";
     }
 
     private void SetBossHp(double fraction)

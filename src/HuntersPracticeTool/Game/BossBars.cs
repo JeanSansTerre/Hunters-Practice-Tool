@@ -136,7 +136,7 @@ public sealed partial class GameConnection
     }
 
     /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>
-    public int SetBossHp(double fraction, int barFromTop = -1)
+    public int SetBossHp(double fraction, int barFromTop = -1, bool justAbove = false)
     {
         if (!IsAttached) return 0;
         var m = Memory!;
@@ -159,7 +159,7 @@ public sealed partial class GameConnection
             var data = m.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);
             if (data == 0 || !m.TryRead(data + Offsets.Data_MaxHp, out int max) || max <= 0 || max > 1_000_000) continue;
             if (!m.TryRead(data + Offsets.Data_Hp, out int hp) || hp <= 0) continue; // already dead
-            var v = fraction <= 0 ? 0 : Math.Max(1, (int)Math.Round(max * fraction));
+            var v = fraction <= 0 ? 0 : justAbove ? Math.Min(max, (int)Math.Floor(max * fraction) + 1) : Math.Max(1, (int)Math.Round(max * fraction));
             if (m.TryWrite(data + Offsets.Data_Hp, v)) done++;
         }
         return done;

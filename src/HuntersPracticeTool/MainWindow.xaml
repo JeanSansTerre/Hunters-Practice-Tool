@@ -260,7 +260,7 @@
                                     <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25"/>
                                     <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0"/>
                                     <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" Margin="8,0,0,0"
-                                            ToolTip="Shadows of Yharnam only: sets the top and bottom bars to a third of their HP"/>
+                                            ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
                                 </WrapPanel>
                                 <CheckBox Content="Bosses can't die (only the boss, not other enemies)" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
                                           ToolTip="Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
