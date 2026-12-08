@@ -52,11 +52,9 @@ public sealed partial class MainViewModel
         // +0x31 "debug info display". Same object and offset as DS3/Sekiro's DamageMan HitboxView (+0x30) that borgCode's
         // SilkySouls3 and SekiroTool switch on for their hitbox view.
         ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
-        DebugViews.Add(new("Attack hitboxes (damage spheres)", "Debug menu: DamageMan デバッグ球表示, the switch DS3/Sekiro tools use for hitboxes.", () => Dmg(0x30), W));
+        DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres, DamageMan +0x30, as in DS3/Sekiro tools).", () => Dmg(0x30), W));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
         DebugViews.Add(new("Attack hit info", "Debug menu: DamageMan デバッグ情報表示 (text next to hits).", () => Dmg(0x31), W));
-        DebugViews.Add(new("All Draw Hit (character hit capsules?)", "Debug menu: All Draw Hit, for every character.",
-            () => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553E880)) is var p && p != 0 ? p + 0x32 : 0, W));
-        DebugViews.Add(new("Damage hit positions", "Debug menu: ダメージヒット位置表示 (show where hits land).", () => G(0x553E89C), W));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
     }
@@ -78,8 +76,9 @@ public sealed partial class MainViewModel
         new("Skill", 0x60, 1, 3),
         new("Bloodtinge", 0x68, 1, 4),
         new("Arcane", 0x70, 1, 5),
-        new("Insight", 0x84, 0, -1),
     ];
+
+    public StatRow Insight { get; } = new("Insight", 0x84, 0, -1);
 
     private string _levelText = "-", _playerToolStatus = "";
     public string LevelText { get => _levelText; private set => Set(ref _levelText, value); }
@@ -139,6 +138,7 @@ public sealed partial class MainViewModel
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
             if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
+        if (!Insight.Editing) Insight.Box = ReadPlayerInt(Insight.Offset)?.ToString() ?? "";
     }
 
     /// <summary>Arrows and mouse wheel.</summary>
