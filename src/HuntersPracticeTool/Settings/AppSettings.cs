@@ -30,6 +30,8 @@ public sealed class AppSettings
     public bool HotkeysEnabled { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
     /// <summary>Always-on-top boss HP window.</summary>
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;

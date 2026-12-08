@@ -24,6 +24,9 @@ public partial class MainWindow : Window
             Left = l;
             Top = t;
         }
+        // The size the user left it at (Romain kept widening it at every start).
+        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(w, SystemParameters.VirtualScreenWidth);
+        if (_vm.Settings.WindowHeight is { } h && h >= MinHeight) Height = Math.Min(h, SystemParameters.VirtualScreenHeight);
     }
 
     private void LampList_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -86,6 +89,7 @@ public partial class MainWindow : Window
     {
         _vm.Settings.WindowLeft = Left;
         _vm.Settings.WindowTop = Top;
+        if (WindowState == WindowState.Normal) { _vm.Settings.WindowWidth = Width; _vm.Settings.WindowHeight = Height; }
         _vm.Dispose();
         base.OnClosing(e);
     }

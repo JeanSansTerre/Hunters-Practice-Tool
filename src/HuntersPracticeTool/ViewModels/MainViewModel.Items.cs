@@ -17,6 +17,45 @@ public sealed partial class MainViewModel
 
     public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
 
+    // The tabs shown: the game's goods are split like its own inventory menus (Romain: key items and runes apart).
+    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Key items", "Caryll runes", "Weapons", "Armor"];
+    private const int GroupConsumables = 0, GroupKey = 1, GroupRunes = 2, GroupWeapons = 3, GroupArmor = 4;
+    private int _itemGroup;
+
+    private static int GroupOf(ItemEntry e) => e.Category switch
+    {
+        ItemCategory.Weapon => GroupWeapons,
+        ItemCategory.Armor => GroupArmor,
+        _ => e.Id switch
+        {
+            >= 1600 and < 1650 => GroupRunes,
+            120 or 130 or 131 or 700 => GroupKey,                // Notebook, Vileblood Register, League Staff, Tiny Music Box
+            >= 200 and < 300 => GroupKey,                        // bells
+            >= 4000 and < 5000 => GroupKey,                      // keys, workshop tools, badges, quest items, messenger hats
+            >= 6100 and < 6600 => GroupKey,                      // chalices
+            _ => GroupConsumables,
+        },
+    };
+
+    private static ItemCategory CategoryOfGroup(int g) => g switch
+    {
+        GroupWeapons => ItemCategory.Weapon,
+        GroupArmor => ItemCategory.Armor,
+        _ => ItemCategory.Consumable,
+    };
+
+    public int ItemGroup
+    {
+        get => _itemGroup;
+        set
+        {
+            if (!Set(ref _itemGroup, Math.Clamp(value, 0, ItemGroups.Count - 1))) return;
+            _itemCategory = CategoryOfGroup(_itemGroup);
+            FilterItems();
+            OnPropertyChanged(nameof(IsWeapon));
+        }
+    }
+
     // Weapon variants: Uncanny = id + 10000, Lost = id + 20000 (Chikage 2000000, Uncanny 2010000, Lost 2020000).
     // The list shows each weapon once; the variant is picked apart (Romain).
     public static IReadOnlyList<string> WeaponVariants { get; } = ["Normal", "Lost", "Uncanny"];
@@ -68,12 +107,6 @@ public sealed partial class MainViewModel
         FilterItems();
     }
 
-    public ItemCategory ItemCategory
-    {
-        get => _itemCategory;
-        set { if (Set(ref _itemCategory, value)) { FilterItems(); OnPropertyChanged(nameof(IsWeapon)); } }
-    }
-
     // The upgrade box follows the selected item (a search can list any category).
     public bool IsWeapon => (_selectedItem?.Category ?? _itemCategory) == ItemCategory.Weapon;
 
@@ -98,23 +131,25 @@ public sealed partial class MainViewModel
     private void FilterItems()
     {
         ItemList.Clear();
-        if (!_catalog.TryGetValue(_itemCategory, out var list)) list = [];
+        var all = _catalog.TryGetValue(_itemCategory, out var full) ? full : [];
+        var list = all.Where(e => GroupOf(e) == _itemGroup).ToList();
         var q = _itemSearch.Trim();
         var number = int.TryParse(q, out _);
         if (q.Length > 0 && !number)
         {
             // A name search looks in every category (Romain), the current one first.
-            foreach (var cat in ItemCategories.OrderBy(c => c == _itemCategory ? 0 : 1))
-                if (_catalog.TryGetValue(cat, out var l))
-                    foreach (var e in l)
-                        if (!HiddenWeapon(e) && e.Name.Contains(q, StringComparison.OrdinalIgnoreCase)) ItemList.Add(e);
+            var matches = ItemCategories.SelectMany(c => _catalog.TryGetValue(c, out var l) ? l : [])
+                .Where(e => !HiddenWeapon(e) && e.Name.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(e => GroupOf(e) == _itemGroup ? 0 : 1);
+            foreach (var e in matches) ItemList.Add(e);
         }
         else
-            foreach (var e in list)
-                if ((q.Length == 0 && !HiddenWeapon(e)) || (q.Length > 0 && e.Id.ToString().Contains(q)))
+            // Empty: this tab's items. A number: ids of this game category that contain it (any tab).
+            foreach (var e in q.Length == 0 ? list : all)
+                if (q.Length == 0 ? !HiddenWeapon(e) : e.Id.ToString().Contains(q))
                     ItemList.Add(e);
         // A typed number that isn't in the list can still be given.
-        if (int.TryParse(q, out var id) && id > 0 && !list.Any(e => e.Id == id))
+        if (int.TryParse(q, out var id) && id > 0 && !all.Any(e => e.Id == id))
             ItemList.Insert(0, new ItemEntry(_itemCategory, id, "Item id " + id));
         if (SelectedItem is null || !ItemList.Contains(SelectedItem)) SelectedItem = ItemList.FirstOrDefault();
     }
