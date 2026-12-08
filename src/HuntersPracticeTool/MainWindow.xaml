@@ -310,7 +310,7 @@
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                         </ListBox>
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="0,0,4,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
                                      Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
@@ -322,7 +322,7 @@
                         </StackPanel>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
                             <Grid Width="80" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
@@ -362,7 +362,32 @@
                         </StackPanel>
                         <TextBlock Text="{Binding ItemNamesSource}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <ListBox ItemsSource="{Binding ItemList}" SelectedItem="{Binding SelectedItem}" MouseDoubleClick="ItemList_DoubleClick"/>
+                    <Grid>
+                        <ListBox ItemsSource="{Binding ItemList}" SelectedItem="{Binding SelectedItem}" MouseDoubleClick="ItemList_DoubleClick"
+                                 Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}"/>
+                        <!-- Gem maker: shape, then up to three effects, each a value the game defines -->
+                        <DockPanel Visibility="{Binding IsGemMaker, Converter={StaticResource BoolToVis}}">
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                                <TextBlock Text="Shape" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}"/>
+                                <ListBox ItemsSource="{Binding GemShapes}" SelectedIndex="{Binding GemShape}">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                <TextBlock Text="{Binding GemSummary}" Foreground="{StaticResource Fg}" TextWrapping="Wrap"/>
+                                <Button Content="Make gem" Command="{Binding MakeGemCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" MinWidth="100"/>
+                            </StackPanel>
+                            <UniformGrid Columns="3">
+                                <ContentControl Content="{Binding GemSlots[0]}" ContentTemplate="{StaticResource GemSlotTemplate}" Margin="0,0,4,0"/>
+                                <ContentControl Content="{Binding GemSlots[1]}" ContentTemplate="{StaticResource GemSlotTemplate}" Margin="2,0,2,0"/>
+                                <ContentControl Content="{Binding GemSlots[2]}" ContentTemplate="{StaticResource GemSlotTemplate}" Margin="4,0,0,0"/>
+                            </UniformGrid>
+                        </DockPanel>
+                    </Grid>
                 </DockPanel>
             </TabItem>
 

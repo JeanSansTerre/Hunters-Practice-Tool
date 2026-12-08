@@ -1,0 +1,75 @@
+# Caryll runes as the game hands them out (body gems). GemGenParam id, name, shape bit, GemeffectParam ids, effect.
+# Generated from the game's GemGenParam, GemeffectParam, ItemLotParam and menu text.
+100401	Anti-Clockwise Metamorphosis	1	1105000	Boosts max stamina +10%
+100402	Anti-Clockwise Metamorphosis	1	1105001	Boosts max stamina +15%
+100403	Anti-Clockwise Metamorphosis	1	1105002	Boosts max stamina +20%
+101301	Arcane Lake	1	1118000	Arcane DMG reduction +5%
+101302	Arcane Lake	1	1118001	Arcane DMG reduction +7%
+101303	Arcane Lake	1	1118002	Arcane DMG reduction +10%
+102401	Beast	1	1129000,1140000	Temp. boost to transform +20 / Falling damage reduced 30%
+102402	Beast	1	1129001,1140001	Temp. boost to transform +50 / Falling damage reduced 50%
+102403	Beast	1	1129002,1140002	Temp. boost to transform +100 / Falling damage reduced 100%
+200040	Beast's Embrace	2	2128001,2128002,2128003,2128004,2128005	Temp. boost to transform +15
+100601	Blood Rapture	1	1108000	V.ATKs restore HP +200
+100602	Blood Rapture	1	1108001	V.ATKs restore HP +250
+100603	Blood Rapture	1	1108002	V.ATKs restore HP +300
+100501	Clawmark	1	1107000	Ups visceral attack ATK +10%
+100502	Clawmark	1	1107001	Ups visceral attack ATK +20%
+100503	Clawmark	1	1107002	Ups visceral attack ATK +30%
+102001	Clear Deep Sea	1	1125000	Add slow poison RES +100
+102002	Clear Deep Sea	1	1125001	Add slow poison RES +200
+102003	Clear Deep Sea	1	1125002	Add slow poison RES +300
+100301	Clockwise Metamorphosis	1	1103000	Boosts max HP +5%
+100302	Clockwise Metamorphosis	1	1103001	Boosts max HP +10%
+100303	Clockwise Metamorphosis	1	1103002	Boosts max HP +15%
+102901	Communion	1	1134000	Max vials held UP +1
+102902	Communion	1	1134001	Max vials held UP +2
+102903	Communion	1	1134002	Max vials held UP +3
+102904	Communion	1	1134003	Max vials held UP +4
+102905	Communion	1	1134004	Max vials held UP +5
+200010	Corruption	2	2108001	Cont. heal near death +1
+102201	Deep Sea	1	1127000	Add frenzy RES +100
+102202	Deep Sea	1	1127001	Add frenzy RES +200
+102203	Deep Sea	1	1127002	Add frenzy RES +300
+101601	Dissipating Lake	1	1121000	Bolt DMG reduction +5%
+101602	Dissipating Lake	1	1121001	Bolt DMG reduction +7%
+101603	Dissipating Lake	1	1121002	Bolt DMG reduction +10%
+100201	Eye	1	1102000	More items from fallen enemies (tier 1)
+100202	Eye	1	1102001	More items from fallen enemies (tier 2)
+100203	Eye	1	1102002	More items from fallen enemies (tier 3)
+101401	Fading Lake	1	1119000	Fire DMG reduction +5%
+101402	Fading Lake	1	1119001	Fire DMG reduction +7%
+101403	Fading Lake	1	1119002	Fire DMG reduction +10%
+103101	Formless Oedon	1	1136000	Max QS bullets held UP +1
+103102	Formless Oedon	1	1136001	Max QS bullets held UP +2
+103103	Formless Oedon	1	1136002	Max QS bullets held UP +3
+103104	Formless Oedon	1	1136003	Max QS bullets held UP +4
+103105	Formless Oedon	1	1136004	Max QS bullets held UP +5
+102301	Great Deep Sea	1	1128000	Add all types of RES +50
+102302	Great Deep Sea	1	1128001	Add all types of RES +100
+102303	Great Deep Sea	1	1128002	Add all types of RES +150
+101801	Great Lake	1	1123000	All DMG reduction +3%
+101802	Great Lake	1	1123001	All DMG reduction +4%
+101803	Great Lake	1	1123002	All DMG reduction +5%
+104000	Guidance	1	1141000	Boosts rally potential +10%
+104001	Guidance	1	1141001	Boosts rally potential +20%
+104002	Guidance	1	1141002	Boosts rally potential +30%
+100801	Heir	1	1112000	More Blood Echoes from V.ATKs (tier 1)
+100802	Heir	1	1112001	More Blood Echoes from V.ATKs (tier 2)
+100803	Heir	1	1112002	More Blood Echoes from V.ATKs (tier 3)
+200020	Hunter	2	2110001	Stamina recovery speed UP
+200030	Impurity	2	2127001	Boosts max HP during co-op +2%
+101701	Lake	1	1122000	Phys. DMG reduction +3%
+101702	Lake	1	1122001	Phys. DMG reduction +5%
+101703	Lake	1	1122002	Phys. DMG reduction +7%
+200050	Milkweed	2	2129001,2129002,2129003	Small increase in item discovery
+100001	Moon	1	1100000	More echoes from slain enemies (tier 1)
+100002	Moon	1	1100001	More echoes from slain enemies (tier 2)
+100003	Moon	1	1100002	More echoes from slain enemies (tier 3)
+100701	Oedon Writhe	1	1110000	V.ATKs grant QS bullets +1
+100702	Oedon Writhe	1	1110001	V.ATKs grant QS bullets +2
+100703	Oedon Writhe	1	1110002	V.ATKs grant QS bullets +3
+200000	Radiance	2	2107001	Vial HP recovery UP
+102101	Stunning Deep Sea	1	1126000	Add rapid poison RES +100
+102102	Stunning Deep Sea	1	1126001	Add rapid poison RES +200
+102103	Stunning Deep Sea	1	1126002	Add rapid poison RES +300

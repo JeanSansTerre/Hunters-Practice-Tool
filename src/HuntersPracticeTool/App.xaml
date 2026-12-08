@@ -176,5 +176,13 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Gem maker effect line: title, effect type list, value list -->
+        <DataTemplate x:Key="GemSlotTemplate">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Foreground="{StaticResource Muted}" Margin="0,0,0,2"/>
+                <ListBox DockPanel.Dock="Bottom" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}" Height="150" Margin="0,4,0,0"/>
+                <ListBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}"/>
+            </DockPanel>
+        </DataTemplate>
     </Application.Resources>
 </Application>

@@ -7,6 +7,8 @@ public enum ItemCategory : uint
     Armor = 0x10000000,
     Rune = 0x20000000,
     Consumable = 0x40000000,
+    // Blood gems and Caryll runes: made by the game's gem code (GiveGemAsync), never passed to the add-item function.
+    Gem = 0x80000000,
 }
 
 /// <summary>
@@ -23,7 +25,14 @@ public sealed class ItemSpawner
     private const ulong AddItemFn = 0x14CDFD0;
     private const int Flag = 0x100, Equip = 0x108, Category = 0x110, Id = 0x114, Count = 0x118,
         Orig = 0x120, AddFn = 0x128, Result = 0x130, Frames = 0x138,
-        WarpFlag = 0x140, WarpRes = 0x148, WarpFn = 0x168, WarpBlock = 0x180, WarpPos = 0x190, WarpRot = 0x1A0, CaveSize = 0x1000;
+        WarpFlag = 0x140, WarpRes = 0x148, WarpFn = 0x168, WarpBlock = 0x180, WarpPos = 0x190, WarpRot = 0x1A0, CaveSize = 0x1000,
+        GemFlag = 0x1B0, GemMan = 0x1B8, GemHandle = 0x1C0, GemCreateFn = 0x1C8, GemAddFn = 0x1D0, GemReleaseFn = 0x1D8,
+        GemResult = 0x1E0, GemRecipe = 0x200, GemCode = 0x400;
+    // Blood gems (the debug menu's "Get gem", image 0x14D6120): create the gem from a recipe (GemGenParam id and row, shape,
+    // up to six GemeffectParam ids and rows) with 0x1A87E20(&handle, G, &recipe), G = [0x553E990]; add it with 0x14CDA70
+    // (EquipGameData, 0, &handle, 1, 0, 1, 0); release the handle with 0x1A8BC00.
+    private const ulong GemCreateFnOff = 0x1A87E20, GemAddFnOff = 0x14CDA70, GemReleaseFnOff = 0x1A8BC00, GemManPtr = 0x553E990;
+    private const int GemGenSlot = 42, GemEffectSlot = 43;
     // bbhost's player warp (src/engine/world_chr.cpp): PreparePlayerWarp(WorldRes*, const int* block, const vec4* pos,
     // const vec4* rot), WorldRes = [image+0x553B148]. Moves the player inside a map the way the game's own warps do.
     private const ulong PreparePlayerWarpFn = 0x154B110;
@@ -35,8 +44,37 @@ public sealed class ItemSpawner
 
     // push rdi; call [orig]; pop rdi; inc [frames];
     // if [flag]: add item (SysV args, 7th on the stack); flag = 0;
-    // if [warpFlag]: PreparePlayerWarp(WorldRes, &block, &pos, &rot); warpFlag = 0; ret   (source: /tmp/stub/stub.asm, nasm)
+    // if [warpFlag]: PreparePlayerWarp(WorldRes, &block, &pos, &rot); warpFlag = 0; jmp gem part   (source: stub.asm, nasm)
     private static readonly byte[] Stub =
+    [
+        0x57, 0xFF, 0x15, 0x19, 0x01, 0x00, 0x00, 0x5F, 0x48, 0xFF, 0x05, 0x29, 0x01, 0x00, 0x00, 0x48, 0x83, 0x3D,
+        0xE9, 0x00, 0x00, 0x00, 0x00, 0x74, 0x4F, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x04, 0x24, 0x00, 0x00,
+        0x00, 0x00, 0x48, 0x8B, 0x3D, 0xDB, 0x00, 0x00, 0x00, 0x8B, 0x35, 0xDD, 0x00, 0x00, 0x00, 0x8B, 0x15, 0xDB,
+        0x00, 0x00, 0x00, 0x8B, 0x0D, 0xD9, 0x00, 0x00, 0x00, 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00, 0x41, 0xB9, 0x01,
+        0x00, 0x00, 0x00, 0xFF, 0x15, 0xD7, 0x00, 0x00, 0x00, 0x48, 0x89, 0x05, 0xD8, 0x00, 0x00, 0x00, 0x48, 0x83,
+        0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x98, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x48, 0x83, 0x3D, 0xD0,
+        0x00, 0x00, 0x00, 0x00, 0x74, 0x35, 0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3D, 0xCB, 0x00, 0x00, 0x00, 0x48,
+        0x8D, 0x35, 0xFC, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x15, 0x05, 0x01, 0x00, 0x00, 0x48, 0x8D, 0x0D, 0x0E, 0x01,
+        0x00, 0x00, 0xFF, 0x15, 0xD0, 0x00, 0x00, 0x00, 0x48, 0x83, 0xC4, 0x08, 0x48, 0xC7, 0x05, 0x99, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0xE9, 0x54, 0x03, 0x00, 0x00, 0xC3,
+    ];
+
+    // At cave + 0x400 (past the data): if [gemFlag]: create(&handle, G, &recipe); add(EquipGameData, 0, &handle, 1, 0, 1, 0);
+    // release(&handle); gemFlag = 0; ret   (the same three calls as the debug menu's "Get gem")
+    private static readonly byte[] GemStub =
+    [
+        0x48, 0x83, 0x3D, 0xA8, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x7B, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x05,
+        0xA6, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8D, 0x3D, 0x9F, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35,
+        0x90, 0xFD, 0xFF, 0xFF, 0x48, 0x8D, 0x15, 0xD1, 0xFD, 0xFF, 0xFF, 0xFF, 0x15, 0x93, 0xFD, 0xFF, 0xFF, 0x48,
+        0xC7, 0x04, 0x24, 0x00, 0x00, 0x00, 0x00, 0x48, 0x8B, 0x3D, 0xC4, 0xFC, 0xFF, 0xFF, 0x31, 0xF6, 0x48, 0x8D,
+        0x15, 0x73, 0xFD, 0xFF, 0xFF, 0xB9, 0x01, 0x00, 0x00, 0x00, 0x45, 0x31, 0xC0, 0x41, 0xB9, 0x01, 0x00, 0x00,
+        0x00, 0xFF, 0x15, 0x6F, 0xFD, 0xFF, 0xFF, 0x48, 0x89, 0x05, 0x78, 0xFD, 0xFF, 0xFF, 0x48, 0x8D, 0x3D, 0x51,
+        0xFD, 0xFF, 0xFF, 0xFF, 0x15, 0x63, 0xFD, 0xFF, 0xFF, 0x48, 0x83, 0xC4, 0x10, 0x5B, 0x48, 0xC7, 0x05, 0x2B,
+        0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xC3,
+    ];
+
+    // The helper of 0.1.124 to 0.1.190 (items and warps, no gems): recognised so a running game moves to this one.
+    private static readonly byte[] PreviousStub =
     [
         0x57, 0xFF, 0x15, 0x19, 0x01, 0x00, 0x00, 0x5F, 0x48, 0xFF, 0x05, 0x29, 0x01, 0x00, 0x00, 0x48, 0x83, 0x3D,
         0xE9, 0x00, 0x00, 0x00, 0x00, 0x74, 0x4F, 0x53, 0x48, 0x83, 0xEC, 0x10, 0x48, 0xC7, 0x04, 0x24, 0x00, 0x00,
@@ -68,7 +106,7 @@ public sealed class ItemSpawner
 
     public string Status { get; private set; } = "Not set up yet (it is set up the first time you give an item).";
 
-    public void Reset() => _cave = 0;
+    public void Reset() { _cave = 0; _gemRows = null; _effectRows = null; }
 
     private bool Install()
     {
@@ -81,7 +119,14 @@ public sealed class ItemSpawner
         var pacer = _game.Abs(PacerUpdate);
         var current = new byte[Stub.Length];
         var readable = m.Read(target, current);
-        bool legacy = readable && current.AsSpan(0, LegacyStub.Length).SequenceEqual(LegacyStub);
+        bool legacy = readable && (current.AsSpan(0, LegacyStub.Length).SequenceEqual(LegacyStub)
+            || current.AsSpan(0, PreviousStub.Length).SequenceEqual(PreviousStub));
+        if (!legacy && readable && IsOurJump(current))
+        {
+            // Through the trampoline: look at the helper it points to.
+            var old = new byte[PreviousStub.Length];
+            if (m.Read(BitConverter.ToUInt64(current, 6), old) && old.AsSpan().SequenceEqual(PreviousStub)) legacy = true;
+        }
         if (target == pacer || legacy)
         {
             var cave = m.AllocExecutableNear(site, CaveSize);
@@ -95,10 +140,13 @@ public sealed class ItemSpawner
                 if (!m.Read(jump, pad)) { Status = "The game's code padding can't be read (other version or port?)."; return false; }
                 if (pad.Any(b => b != 0) && !IsOurJump(pad)) { Status = "The game's code padding isn't empty (other version or port?)."; return false; }
             }
-            if (!m.Write(cave, Stub) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
-                || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn)))
+            if (!m.Write(cave, Stub) || !m.Write(cave + GemCode, GemStub) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
+                || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn))
+                || !m.TryWrite(cave + GemFlag, 0UL) || !m.TryWrite(cave + GemCreateFn, _game.Abs(GemCreateFnOff))
+                || !m.TryWrite(cave + GemAddFn, _game.Abs(GemAddFnOff)) || !m.TryWrite(cave + GemReleaseFn, _game.Abs(GemReleaseFnOff)))
             { Status = "Couldn't write the helper."; return false; }
             m.FlushCode(cave, Stub.Length);
+            m.FlushCode(cave + GemCode, GemStub.Length);
             var dest = cave;
             if (jump != 0)
             {
@@ -124,7 +172,9 @@ public sealed class ItemSpawner
                 target = BitConverter.ToUInt64(current, 6);
                 readable = m.Read(target, current);
             }
-            if (!readable || !current.AsSpan().SequenceEqual(Stub)) { Status = "Another program changed this part of the game's code; items are off."; return false; }
+            var gemPart = new byte[GemStub.Length];
+            if (!readable || !current.AsSpan().SequenceEqual(Stub) || !m.Read(target + GemCode, gemPart) || !gemPart.AsSpan().SequenceEqual(GemStub))
+            { Status = "Another program changed this part of the game's code; items are off."; return false; }
             _cave = target;
         }
         Status = "Ready.";
@@ -196,5 +246,67 @@ public sealed class ItemSpawner
         return frames1 == frames0
             ? "The game isn't running its frames (paused, loading or in a menu?). Nothing was given."
             : "The game didn't take the item in time.";
+    }
+
+    private Dictionary<uint, ulong>? _gemRows, _effectRows;
+
+    private Dictionary<uint, ulong>? RowsOf(int slot)
+    {
+        var tables = new ParamTables(_game.Memory!, _game.ImageBase);
+        var t = tables.FindSlot(slot);
+        var rows = t is null ? null : tables.Rows(t.Value);
+        return rows?.ToDictionary(r => r.Id, r => r.Data);
+    }
+
+    /// <summary>
+    /// Gives one blood gem (or Caryll rune): <paramref name="genId"/> is its GemGenParam row, <paramref name="shapeMask"/> the
+    /// game's shape bit (1 radial, 2 triangle, 4 waning, 8 circle, 63 droplet), <paramref name="effects"/> its GemeffectParam
+    /// rows. Returns an error message, or null when it worked.
+    /// </summary>
+    public async Task<string?> GiveGemAsync(int genId, int shapeMask, IReadOnlyList<int> effects)
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var m = _game.Memory!;
+        var player = m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8);
+        if (player == 0) return "No character loaded.";
+        var man = m.ResolvePointerChain(_game.Abs(GemManPtr));
+        if (man == 0) return "The game's item manager isn't there yet.";
+        _gemRows ??= RowsOf(GemGenSlot);
+        _effectRows ??= RowsOf(GemEffectSlot);
+        if (_gemRows is null || _effectRows is null) return "Couldn't read the game's gem tables.";
+        if (!_gemRows.TryGetValue((uint)genId, out var genRow)) return $"The game has no gem {genId}.";
+        if (effects.Count is 0 or > 6) return "A gem needs 1 to 6 effects.";
+
+        var recipe = new byte[0x80];
+        BitConverter.TryWriteBytes(recipe.AsSpan(0x00), genId);
+        BitConverter.TryWriteBytes(recipe.AsSpan(0x08), genRow);
+        BitConverter.TryWriteBytes(recipe.AsSpan(0x10), shapeMask);
+        for (var i = 0; i < 6; i++)
+        {
+            var id = i < effects.Count ? effects[i] : -1;
+            var row = 0UL;
+            if (id >= 0 && !_effectRows.TryGetValue((uint)id, out row)) return $"The game has no gem effect {id}.";
+            BitConverter.TryWriteBytes(recipe.AsSpan(0x18 + i * 0x10), id);
+            BitConverter.TryWriteBytes(recipe.AsSpan(0x20 + i * 0x10), row);
+        }
+        if (!m.TryRead(_cave + Frames, out ulong frames0)) { _cave = 0; return "Helper lost (game restarted?). Try again."; }
+        for (var i = 0; i < 40 && m.TryRead(_cave + GemFlag, out ulong busy) && busy != 0; i++) await Task.Delay(25);
+        if (!m.Write(_cave + GemRecipe, recipe) || !m.TryWrite(_cave + Equip, player + 0x1D0) || !m.TryWrite(_cave + GemMan, man)
+            || !m.TryWrite(_cave + GemResult, 0UL) || !m.TryWrite(_cave + GemFlag, 1UL))
+            return "Couldn't write the request.";
+        for (var i = 0; i < 80; i++)
+        {
+            await Task.Delay(25);
+            if (m.TryRead(_cave + GemFlag, out ulong f) && f == 0)
+            {
+                m.TryRead(_cave + GemResult, out int slot);
+                return slot < 0 ? "The game refused the gem (storage full?)." : null;
+            }
+        }
+        m.TryRead(_cave + Frames, out ulong frames1);
+        m.TryWrite(_cave + GemFlag, 0UL);
+        return frames1 == frames0
+            ? "The game isn't running its frames (paused, loading or in a menu?). Nothing was given."
+            : "The game didn't take the gem in time.";
     }
 }

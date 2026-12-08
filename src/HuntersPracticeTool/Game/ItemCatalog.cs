@@ -7,13 +7,8 @@ namespace HuntersPracticeTool.Game;
 
 public sealed record ItemEntry(ItemCategory Category, int Id, string Name)
 {
-    public override string ToString() => Category switch
-    {
-        // Names only (Romain); the tag tells weapons and armor apart in a search over every tab.
-        ItemCategory.Weapon => $"{Name}  (weapon)",
-        ItemCategory.Armor => $"{Name}  (armor)",
-        _ => Name,
-    };
+    // Names only, no ids or "(weapon)" tags (Romain).
+    public override string ToString() => Name;
 }
 
 /// <summary>

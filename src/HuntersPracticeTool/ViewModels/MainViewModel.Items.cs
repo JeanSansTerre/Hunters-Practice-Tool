@@ -15,12 +15,13 @@ public sealed partial class MainViewModel
     private string _itemStatus = "";
     private bool _giving;
 
-    public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
+    public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor, ItemCategory.Gem];
 
     // The tabs shown: the game's goods are split like its own inventory menus (Romain: key items and runes apart).
-    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Materials", "Hunter tools", "Key items", "Caryll runes", "Weapons", "Firearms", "Armor"];
-    private const int GroupConsumables = 0, GroupMaterials = 1, GroupTools = 2, GroupKey = 3, GroupRunes = 4,
-        GroupWeapons = 5, GroupFirearms = 6, GroupArmor = 7, GroupHidden = -1;
+    public static IReadOnlyList<string> ItemGroups { get; } =
+        ["Consumables", "Materials", "Hunter tools", "Key items", "Caryll runes", "Blood gems", "Gem maker", "Weapons", "Firearms", "Armor"];
+    private const int GroupConsumables = 0, GroupMaterials = 1, GroupTools = 2, GroupKey = 3, GroupRunes = 4, GroupGems = 5,
+        GroupMaker = 6, GroupWeapons = 7, GroupFirearms = 8, GroupArmor = 9, GroupHidden = -1;
 
     // From Fextralife's Hunter Tools and Firearms pages (Romain's pick).
     private static readonly HashSet<int> HunterTools = [1310, 2000, 2010, 2020, 2050, 2060, 2070, 2080, 2110, 2120, 2130, 2140];
@@ -35,10 +36,11 @@ public sealed partial class MainViewModel
     {
         ItemCategory.Weapon => Firearms.Contains(e.Id) ? GroupFirearms : GroupWeapons,
         ItemCategory.Armor => GroupArmor,
+        ItemCategory.Gem => GemsById.TryGetValue(e.Id, out var g) && g.IsRune ? GroupRunes : GroupGems,
         _ => e.Id switch
         {
             _ when HunterTools.Contains(e.Id) => GroupTools,
-            >= 1600 and < 1650 => GroupRunes,
+            >= 1600 and < 1650 => GroupHidden,                   // rune items: cut content; runes are body gems (Romain)
             >= 3000 and < 4000 => GroupMaterials,                // blood stones
             >= 7000 and < 7300 => GroupMaterials,                // ritual materials
             >= 1650 and < 1700 => GroupHidden,                   // petrified blood gems: cut content (Romain)
@@ -54,6 +56,7 @@ public sealed partial class MainViewModel
     {
         GroupWeapons or GroupFirearms => ItemCategory.Weapon,
         GroupArmor => ItemCategory.Armor,
+        GroupRunes or GroupGems or GroupMaker => ItemCategory.Gem,
         _ => ItemCategory.Consumable,
     };
 
@@ -66,6 +69,8 @@ public sealed partial class MainViewModel
             _itemCategory = CategoryOfGroup(_itemGroup);
             FilterItems();
             OnPropertyChanged(nameof(IsWeapon));
+            OnPropertyChanged(nameof(IsGemMaker));
+            OnPropertyChanged(nameof(IsItemList));
         }
     }
 
@@ -132,6 +137,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("GiveBloodBullets", "Give 5 Blood Bullets", () => _ = GiveBloodBulletsAsync()));
         HotkeyActions.Add(new HotkeyActionViewModel("GiveItem", "Give the selected item", () => _ = GiveItemAsync()));
         ReloadItemCatalog();
+        InitGemMaker();
     }
 
     public void ReloadItemCatalog()
@@ -141,6 +147,9 @@ public sealed partial class MainViewModel
         if (_catalog.TryGetValue(ItemCategory.Consumable, out var goods))
             _catalog[ItemCategory.Consumable] = goods.Select(e => e.Name.StartsWith("Caryll Rune:", StringComparison.OrdinalIgnoreCase)
                 ? e with { Name = e.Name["Caryll Rune:".Length..].Trim().Trim('"', '“', '”').Trim() } : e).ToList();
+        // Blood gems "Name: effects"; runes "Name: effect" (the game's names and effect text).
+        _catalog[ItemCategory.Gem] = GemCatalog.Runes.Concat(GemCatalog.FixedGems)
+            .Select(g => new ItemEntry(ItemCategory.Gem, g.GenId, $"{g.Name}: {g.EffectText}")).ToList();
         _weaponIds = _catalog.TryGetValue(ItemCategory.Weapon, out var w) ? w.Select(e => e.Id).ToHashSet() : new();
         OnPropertyChanged(nameof(ItemNamesSource));
         FilterItems();
@@ -190,8 +199,8 @@ public sealed partial class MainViewModel
             foreach (var e in q.Length == 0 ? list : all)
                 if (q.Length == 0 ? !HiddenWeapon(e) : e.Id.ToString().Contains(q))
                     ItemList.Add(e);
-        // A typed number that isn't in the list can still be given.
-        if (int.TryParse(q, out var id) && id > 0 && !all.Any(e => e.Id == id))
+        // A typed number that isn't in the list can still be given (not for gems: they need a recipe).
+        if (_itemCategory != ItemCategory.Gem && int.TryParse(q, out var id) && id > 0 && !all.Any(e => e.Id == id))
             ItemList.Insert(0, new ItemEntry(_itemCategory, id, "Item id " + id));
         if (SelectedItem is null || !ItemList.Contains(SelectedItem)) SelectedItem = ItemList.FirstOrDefault();
     }
@@ -203,6 +212,17 @@ public sealed partial class MainViewModel
         _giving = true;
         try
         {
+            if (item.Category == ItemCategory.Gem)
+            {
+                if (!GemsById.TryGetValue(item.Id, out var gem)) return;
+                var times = gem.IsRune ? 1 : Math.Min(_itemCount, 10);
+                ItemStatus = $"Giving {gem.Name}...";
+                string? err = null;
+                for (var i = 0; i < times && err is null; i++) err = await _items.GiveGemAsync(gem.GenId, gem.ShapeMask, gem.Effects);
+                ItemStatus = err ?? (times > 1 ? $"Gave {times} x {gem.Name}." : $"Gave {gem.Name} ({gem.EffectText}).");
+                LastAction = ItemStatus;
+                return;
+            }
             var variant = HasVariants(item) && _weaponIds.Contains(item.Id + VariantOffset(_weaponVariant)) ? VariantOffset(_weaponVariant) : 0;
             var name = variant == 0 ? item.Name
                 : _catalog[ItemCategory.Weapon].FirstOrDefault(e => e.Id == item.Id + variant)?.Name ?? $"{WeaponVariants[_weaponVariant]} {item.Name}";
@@ -217,6 +237,9 @@ public sealed partial class MainViewModel
         }
         finally { _giving = false; }
     }
+
+    private static readonly Dictionary<int, GemEntry> GemsById =
+        GemCatalog.Runes.Concat(GemCatalog.FixedGems).GroupBy(g => g.GenId).ToDictionary(x => x.Key, x => x.First());
 
     private void DetachItems() => _items.Reset();
 
