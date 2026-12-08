@@ -712,13 +712,9 @@ public sealed partial class MainViewModel
         var block = _game.PlayerBlock();
         if (block is null || GameConnection.MapOf(block.Value) != p.TargetMap) { p.ArrivedAt = null; return; }
 
-        // Move the character as soon as it exists in the new map, while the loading screen is still up,
-        // so the fade-in already shows the destination. Keep doing it until the load is over.
-        if (loading)
-        {
-            _game.Teleport(p.X, p.Y, p.Z, p.Yaw);
-            return;
-        }
+        // Wait for the load to end. Moving the character while the loading screen is still up put it where the
+        // ground wasn't loaded yet: it fell and arrived dead at some fog gates (Romain). bbhost warns the same.
+        if (loading) return;
         // Load over. Move the way the game's own warps do (bbhost's boss rush: PreparePlayerWarp on the game thread,
         // checked a second later, asked again if needed). Writing the position alone didn't stick at the Witch of
         // Hemwick's fog gate: the game put the player back at the Hemwick Charnel Lane lamp.
