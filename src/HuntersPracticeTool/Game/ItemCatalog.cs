@@ -37,7 +37,13 @@ public static class ItemCatalog
         try
         {
             var game = GameNames(gameFolder, out var file);
-            if (game is null) return lists;
+            if (game is null)
+            {
+                Source = file.Length > 0
+                    ? $"Names: built-in English names (no item names found in {file})."
+                    : $"Names: built-in English names (no dvdroot_ps4\\msg folder in {gameFolder}).";
+                return lists;
+            }
             // With the game's names, list exactly what the game names (its own list is the reliable one).
             var used = 0;
             foreach (var (cat, names) in game)
@@ -93,7 +99,7 @@ public static class ItemCatalog
         var candidates = Directory.GetFiles(msg, "item*.msgbnd.dcx", SearchOption.AllDirectories)
             .OrderByDescending(f => f.Contains("engus", StringComparison.OrdinalIgnoreCase))
             .ThenBy(f => f.Length).ToList();
-        if (candidates.Count == 0) return null;
+        if (candidates.Count == 0) { file = msg; return null; }
         file = candidates[0];
         var bnd = Dcx(File.ReadAllBytes(file));
         var result = new Dictionary<ItemCategory, Dictionary<int, string>>();
