@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
         {
             >= 1600 and < 1650 => GroupRunes,
             >= 1650 and < 1700 => GroupGems,                     // petrified blood gems
-            120 or 130 or 131 or 700 => GroupKey,                // Notebook, Vileblood Register, League Staff, Tiny Music Box
+            111 or 120 or 130 or 131 or 700 => GroupKey,        // Silencing Blank, Notebook, Vileblood Register, League Staff, Tiny Music Box                // Notebook, Vileblood Register, League Staff, Tiny Music Box
             >= 200 and < 300 => GroupKey,                        // bells
             >= 4000 and < 5000 => GroupKey,                      // keys, workshop tools, badges, quest items, messenger hats
             >= 6100 and < 6600 => GroupKey,                      // chalices
@@ -68,14 +68,33 @@ public sealed partial class MainViewModel
         e is { Category: ItemCategory.Weapon } && (_weaponIds.Contains(e.Id + 10000) || _weaponIds.Contains(e.Id + 20000));
     public bool ShowVariants => HasVariants(_selectedItem);
 
+    // Goods the list leaves out (Romain): Hunter's Mark, Blood Bullets (own button), Coldblood Flowerbud (1)/(2),
+    // Coldblood Flower Bulb (6), the second Blooming Coldblood Flower.
+    private static readonly HashSet<int> HiddenGoods = [100, 901, 7010, 7011, 7015, 7016];
+
     /// <summary>A weapon row the list leaves out: bare fists, and the Uncanny/Lost copies of a listed weapon.</summary>
     private bool HiddenWeapon(ItemEntry e) =>
-        e.Category == ItemCategory.Weapon
-        && (e.Id == 1000000 || ((e.Id / 10000) % 10 is 1 or 2 && _weaponIds.Contains(e.Id - (e.Id / 10000) % 10 * 10000)));
+        (e.Category == ItemCategory.Consumable && HiddenGoods.Contains(e.Id)) ||
+        (e.Category == ItemCategory.Weapon
+        && (e.Id == 1000000 || ((e.Id / 10000) % 10 is 1 or 2 && _weaponIds.Contains(e.Id - (e.Id / 10000) % 10 * 10000))));
     public ObservableCollection<ItemEntry> ItemList { get; } = new();
     public RelayCommand GiveItemCommand { get; private set; } = null!;
     public RelayCommand PickGameFolderCommand { get; private set; } = null!;
     public RelayCommand ClearItemSearchCommand { get; private set; } = null!;
+    public RelayCommand GiveBloodBulletsCommand { get; private set; } = null!;
+
+    private async Task GiveBloodBulletsAsync()
+    {
+        if (!IsAttached || _giving) return;
+        _giving = true;
+        try
+        {
+            var error = await _items.GiveAsync(ItemCategory.Consumable, 901, 5);
+            ItemStatus = error ?? "Gave 5 x Blood Bullets.";
+            LastAction = ItemStatus;
+        }
+        finally { _giving = false; }
+    }
     public string GameFolderText => Settings.GameFolder ?? "not set";
 
     private void PickGameFolder()
@@ -96,6 +115,8 @@ public sealed partial class MainViewModel
         GiveItemCommand = new RelayCommand(() => _ = GiveItemAsync(), () => IsAttached && SelectedItem is not null && !_giving);
         PickGameFolderCommand = new RelayCommand(PickGameFolder);
         ClearItemSearchCommand = new RelayCommand(() => ItemSearch = "");
+        GiveBloodBulletsCommand = new RelayCommand(() => _ = GiveBloodBulletsAsync(), () => IsAttached && !_giving);
+        HotkeyActions.Add(new HotkeyActionViewModel("GiveBloodBullets", "Give 5 Blood Bullets", () => _ = GiveBloodBulletsAsync()));
         HotkeyActions.Add(new HotkeyActionViewModel("GiveItem", "Give the selected item", () => _ = GiveItemAsync()));
         ReloadItemCatalog();
     }
@@ -166,7 +187,8 @@ public sealed partial class MainViewModel
             var name = variant == 0 ? item.Name
                 : _catalog[ItemCategory.Weapon].FirstOrDefault(e => e.Id == item.Id + variant)?.Name ?? $"{WeaponVariants[_weaponVariant]} {item.Name}";
             var id = item.Category == ItemCategory.Weapon ? item.Id + variant + _itemLevel * 100 : item.Id;
-            var count = item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
+            // Key items are one of a kind (Romain: only one Silencing Blank).
+            var count = GroupOf(item) == GroupKey ? 1 : item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
             ItemStatus = $"Giving {count} x {name}...";
             var error = await _items.GiveAsync(item.Category, id, count);
             ItemStatus = error ?? $"Gave {count} x {name}" + (item.Category == ItemCategory.Weapon && _itemLevel > 0 ? $" +{_itemLevel}" : "")

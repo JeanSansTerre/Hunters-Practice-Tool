@@ -30,6 +30,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         _ when Id.StartsWith("Toggle.Player") => "Player",
         _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" || Id == "Toggle.Limbs" => "Enemies and bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
+        "GiveItem" or "GiveBloodBullets" => "Items",
         _ => "Game",
     };
     public Action Run { get; }

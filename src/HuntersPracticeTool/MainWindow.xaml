@@ -353,6 +353,7 @@
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
+                            <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="8,2,0,2" ToolTip="Give 5 Blood Bullets"/>
                         </StackPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
