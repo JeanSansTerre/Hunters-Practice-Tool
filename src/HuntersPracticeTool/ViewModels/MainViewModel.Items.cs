@@ -87,7 +87,7 @@ public sealed partial class MainViewModel
 
     // Goods the list leaves out (Romain): Hunter's Mark, Blood Bullets (own button), Coldblood Flowerbud (1)/(2),
     // Coldblood Flower Bulb (6), the second Blooming Coldblood Flower, Ritual Vestige (6) and Perfect Ritual Vestige.
-    private static readonly HashSet<int> HiddenGoods = [100, 901, 7005, 7006, 7010, 7011, 7015, 7016, 7101, 7102, 7111, 7112];
+    private static readonly HashSet<int> HiddenGoods = [100, 901, 1020, 7025, 7026, 7005, 7006, 7010, 7011, 7015, 7016, 7101, 7102, 7111, 7112];
 
     /// <summary>A weapon row the list leaves out: bare fists, and the Uncanny/Lost copies of a listed weapon.</summary>
     private bool HiddenWeapon(ItemEntry e) =>
