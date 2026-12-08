@@ -75,10 +75,10 @@ public sealed partial class GameConnection
     }
 
     // The game's 5 resistance slots, labelled in its debug display 毒 (poison), 猛毒 (rapid poison), 出血 (bleed),
-    // 呪 (curse) and 獣化 (beasthood). Bleed and beasthood are engine slots nothing in Bloodborne builds up on an
-    // enemy (Romain), so they aren't shown.
-    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
-    private static readonly int[] ShownGauges = [0, 1, 3];
+    // 呪 (curse) and 獣化 (beasthood). Beasthood is the player's; nothing builds it on an enemy, so it isn't shown.
+    // Bleed does build (Romain: Chikage on Mergo's Wet Nurse) though the game never names it: shown as "hidden".
+    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed (hidden)", "Frenzy", "Beasthood"];
+    private static readonly int[] ShownGauges = [0, 1, 2, 3];
 
     /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
     public List<BossInfo> ReadBossBars()
