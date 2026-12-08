@@ -413,6 +413,9 @@ public sealed partial class MainViewModel
         if (target is not null && target.Handle != 0 && bosses.Any(b => b.Handle == target.Handle)) target = null;
         // Bosses never get the target window, even before their fight starts (Rom is targetable before her bar shows).
         if (target is not null && BossNames.IsBoss(target.NameId)) target = null;
+        // A body of a boss whose bar is up but with another name id (Mergo's Wet Nurse's copies show as "Enemy" with
+        // her max HP): same max HP as a bar = that boss, so no target window either.
+        if (target is not null && target.MaxHp > 0 && bosses.Any(b => b.MaxHp == target.MaxHp)) target = null;
         if (target is not null)
         {
             _targetSeen = DateTime.UtcNow;
