@@ -199,13 +199,31 @@
         <!-- Gem maker effect line: title, effect type list, value list -->
         <DataTemplate x:Key="GemSlotTemplate">
             <DockPanel>
+                <DockPanel.Resources>
+                    <CollectionViewSource x:Key="GroupedTypes" Source="{Binding Types}">
+                        <CollectionViewSource.GroupDescriptions>
+                            <PropertyGroupDescription PropertyName="Group"/>
+                        </CollectionViewSource.GroupDescriptions>
+                    </CollectionViewSource>
+                </DockPanel.Resources>
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,2">
                     <TextBlock Text="{Binding Title}" Foreground="{StaticResource Muted}" Visibility="{Binding Fixed, Converter={StaticResource BoolToVis}}" Margin="0,4"/>
                     <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled}" Visibility="{Binding Optional, Converter={StaticResource BoolToVis}}"/>
                 </Grid>
                 <ComboBox DockPanel.Dock="Bottom" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}"
                           IsEnabled="{Binding Enabled}" Margin="0,4,0,0" MaxDropDownHeight="300" ToolTip="Value: only the values the game defines for this effect"/>
-                <ListBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" IsEnabled="{Binding Enabled}"/>
+                <ListBox ItemsSource="{Binding Source={StaticResource GroupedTypes}}" SelectedValuePath="Name" SelectedValue="{Binding Type}"
+                         IsEnabled="{Binding Enabled}" VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="6,6,0,2"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                </ListBox>
             </DockPanel>
         </DataTemplate>
 
