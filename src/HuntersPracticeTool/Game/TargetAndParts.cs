@@ -165,6 +165,39 @@ public sealed partial class GameConnection
     }
 
     public string TargetDiagnostics { get; private set; } = "";
+    public ulong LastLockOnChr { get; private set; }
+
+    /// <summary>Walks the enemy-sight debug draw chain for the last locked-on enemy (diagnostic for Romain).
+    /// ChrIns::DbgDraw (BN 0x1CD41C0) calls [[chr+0x58]+0x280 or +0x80] vtable +0x148 (BN 0x191CDB0), which draws the
+    /// AI at [that+0xB0] (BN 0x1696AF0), which calls the sight component [AI+0x560] vtable +0x30 (BN 0x16A9F40).</summary>
+    public string AiDrawProbe()
+    {
+        if (!IsAttached || Memory is not { } m) return "not attached";
+        ReadLockOnTarget();
+        var chr = LastLockOnChr;
+        if (chr == 0) return "lock on to an enemy first";
+        string V(ulong p) => m.TryRead(p, out ulong v) ? (v >= Abs(0) && v < Abs(0x6000000) ? $"img+{v - Abs(0):X}" : $"{v:X}") : "?";
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"chr {chr:X} vtbl {V(chr)} +0x358={(m.TryRead(chr + 0x358, out byte f358) ? f358.ToString("X2") : "?")}");
+        m.TryRead(chr + 0x58, out ulong ctrl);
+        sb.AppendLine($"ctrl {ctrl:X}");
+        ulong man = 0;
+        foreach (var off in new[] { 0x280, 0x80 })
+        {
+            m.TryRead(ctrl + (ulong)off, out ulong o);
+            sb.AppendLine($" ctrl+{off:X} = {o:X} vtbl {(o != 0 ? V(o) : "-")} slot148 {(o != 0 && m.TryRead(o, out ulong vt) ? V(vt + 0x148) : "-")}");
+            if (man == 0 && o != 0) man = o;
+        }
+        if (man == 0) return sb.ToString();
+        m.TryRead(man + 0xB0, out ulong ai);
+        sb.AppendLine($"ai {ai:X} vtbl {(ai != 0 ? V(ai) : "-")} a38={(m.TryRead(ai + 0xA38, out uint a38) ? a38.ToString("X") : "?")} a3c={(m.TryRead(ai + 0xA3C, out uint a3c) ? a3c.ToString("X") : "?")}");
+        if (ai == 0) return sb.ToString();
+        m.TryRead(ai + 0x560, out ulong comp);
+        sb.AppendLine($"comp {comp:X} vtbl {(comp != 0 ? V(comp) : "-")} slot30 {(comp != 0 && m.TryRead(comp, out ulong cv) ? V(cv + 0x30) : "-")} w34={(m.TryRead(comp + 0x34, out ushort w) ? w.ToString("X4") : "?")}");
+        if (m.ResolvePointerChain(Abs(0x553E880)) is var wcm && wcm != 0 && m.TryRead(wcm + 0x130, out byte off130)) sb.AppendLine($"chr dbgdraw off={off130}");
+        if (m.TryRead(Abs(0x5544804), out ushort sf)) sb.AppendLine($"sight flags {sf:X4}");
+        return sb.ToString();
+    }
 
     /// <summary>The enemy the player is locked on to, or null.</summary>
     public BossInfo? ReadLockOnTarget()
@@ -195,6 +228,7 @@ public sealed partial class GameConnection
         var chr = FindChrByHandle(handle);
         if (chr == 0) { TargetDiagnostics = $"locked on, handle {handle:X8} not found"; return null; }
         if (chr == player) { TargetDiagnostics = "target is the player?"; return null; }
+        LastLockOnChr = chr;
         var nameId = NpcNameId(chr);
         var info = ReadBoss(chr, -1, nameId);
         TargetDiagnostics = $"locked on, handle {handle:X8}, NpcName {nameId}";

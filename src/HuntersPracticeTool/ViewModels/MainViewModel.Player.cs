@@ -125,6 +125,15 @@ public sealed partial class MainViewModel
     }
 
     public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
+    public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
+    {
+        var text = _game.AiDrawProbe();
+        try { System.Windows.Clipboard.SetText(text); DebugViewStatus = "Enemy data copied: paste it in the thread."; }
+        catch { DebugViewStatus = text; }
+    }, () => IsAttached);
+    private RelayCommand? _copyAiProbe;
+    private string _debugViewStatus = "";
+    public string DebugViewStatus { get => _debugViewStatus; private set => Set(ref _debugViewStatus, value); }
     public RelayCommand OpenGemSlotsCommand { get; private set; } = null!;
 
     private async Task CopyWeaponDataAsync()

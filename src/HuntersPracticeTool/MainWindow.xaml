@@ -291,6 +291,8 @@
                                 </ItemsControl>
                                 <TextBlock Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                                            Text="The developers' own debug drawing, left in the game. Map collision may need an area reload."/>
+                                <Button Content="Copy enemy sight data (locked-on enemy)" Command="{Binding CopyAiDrawProbeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding DebugViewStatus}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
