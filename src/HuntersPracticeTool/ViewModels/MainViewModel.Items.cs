@@ -18,9 +18,9 @@ public sealed partial class MainViewModel
     public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
 
     // The tabs shown: the game's goods are split like its own inventory menus (Romain: key items and runes apart).
-    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Materials", "Hunter tools", "Key items", "Caryll runes", "Blood gems", "Weapons", "Firearms", "Armor"];
-    private const int GroupConsumables = 0, GroupMaterials = 1, GroupTools = 2, GroupKey = 3, GroupRunes = 4, GroupGems = 5,
-        GroupWeapons = 6, GroupFirearms = 7, GroupArmor = 8;
+    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Materials", "Hunter tools", "Key items", "Caryll runes", "Weapons", "Firearms", "Armor"];
+    private const int GroupConsumables = 0, GroupMaterials = 1, GroupTools = 2, GroupKey = 3, GroupRunes = 4,
+        GroupWeapons = 5, GroupFirearms = 6, GroupArmor = 7, GroupHidden = -1;
 
     // From Fextralife's Hunter Tools and Firearms pages (Romain's pick).
     private static readonly HashSet<int> HunterTools = [1310, 2000, 2010, 2020, 2050, 2060, 2070, 2080, 2110, 2120, 2130, 2140];
@@ -41,7 +41,7 @@ public sealed partial class MainViewModel
             >= 1600 and < 1650 => GroupRunes,
             >= 3000 and < 4000 => GroupMaterials,                // blood stones
             >= 7000 and < 7300 => GroupMaterials,                // ritual materials
-            >= 1650 and < 1700 => GroupGems,                     // petrified blood gems
+            >= 1650 and < 1700 => GroupHidden,                   // petrified blood gems: cut content (Romain)
             111 or 120 or 130 or 131 or 700 => GroupKey,        // Silencing Blank, Notebook, Vileblood Register, League Staff, Tiny Music Box                // Notebook, Vileblood Register, League Staff, Tiny Music Box
             >= 200 and < 300 => GroupKey,                        // bells
             >= 4000 and < 5000 => GroupKey,                      // keys, workshop tools, badges, quest items, messenger hats
@@ -86,6 +86,7 @@ public sealed partial class MainViewModel
 
     /// <summary>A weapon row the list leaves out: bare fists, and the Uncanny/Lost copies of a listed weapon.</summary>
     private bool HiddenWeapon(ItemEntry e) =>
+        GroupOf(e) == GroupHidden ||
         (e.Category == ItemCategory.Consumable && HiddenGoods.Contains(e.Id)) ||
         (e.Category == ItemCategory.Weapon
         && (e.Id == 1000000 || ((e.Id / 10000) % 10 is 1 or 2 && _weaponIds.Contains(e.Id - (e.Id / 10000) % 10 * 10000))));
