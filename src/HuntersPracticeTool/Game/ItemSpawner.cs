@@ -28,7 +28,9 @@ public sealed class ItemSpawner
         WarpFlag = 0x140, WarpRes = 0x148, WarpFn = 0x168, WarpBlock = 0x180, WarpPos = 0x190, WarpRot = 0x1A0, CaveSize = 0x1000,
         GemFlag = 0x1B0, GemMan = 0x1B8, GemHandle = 0x1C0, GemCreateFn = 0x1C8, GemAddFn = 0x1D0, GemReleaseFn = 0x1D8,
         GemResult = 0x1E0, GemRecipe = 0x200, GemCode = 0x400,
-        CallFlag = 0x2A0, CallFn = 0x2A8, CallArgs = 0x2B0, CallResult = 0x2C8, CallBuffer = 0x2E0, CallCode = 0x500;
+        CallFlag = 0x2A0, CallFn = 0x2A8, CallArgs = 0x2B0, CallResult = 0x2C8, CallBuffer = 0x2E0, CallCode = 0x500,
+        SpeedFactor = 0x2D0, FlipperPtrAt = 0x2D8, SpeedCode = 0x600;
+    private const ulong FlipperPtr = 0x55404F8;
     // Blood gems (the debug menu's "Get gem", image 0x14D6120): create the gem from a recipe (GemGenParam id and row, shape,
     // up to six GemeffectParam ids and rows) with 0x1A87E20(&handle, G, &recipe), G = [0x553E990]; add it with 0x14CDA70
     // (EquipGameData, 0, &handle, 1, 0, 1, 0); release the handle with 0x1A8BC00.
@@ -74,13 +76,31 @@ public sealed class ItemSpawner
         0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xEB, 0x79,
     ];
 
-    // At cave + 0x500: if [callFlag]: result = fn(arg0, arg1, arg2); callFlag = 0; ret   (one game function on the game thread)
+    // At cave + 0x500: if [callFlag]: result = fn(arg0, arg1, arg2); callFlag = 0; jmp speed part   (one game function on the game thread)
     private static readonly byte[] CallStub =
     [
         0x48, 0x83, 0x3D, 0x98, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x35, 0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3D, 0x9B,
         0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35, 0x9C, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x15, 0x9D, 0xFD, 0xFF, 0xFF, 0xFF,
         0x15, 0x7F, 0xFD, 0xFF, 0xFF, 0x48, 0x89, 0x05, 0x98, 0xFD, 0xFF, 0xFF, 0x48, 0x83, 0xC4, 0x08, 0x48, 0xC7,
+        0x05, 0x61, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xE9, 0xBC, 0x00, 0x00, 0x00,
+    ];
+
+    // The call part of 0.2.218 to 0.2.238 (ended with ret, no speed part): recognised so a running game moves to this one.
+    private static readonly byte[] PreviousCallStub =
+    [
+        0x48, 0x83, 0x3D, 0x98, 0xFD, 0xFF, 0xFF, 0x00, 0x74, 0x35, 0x48, 0x83, 0xEC, 0x08, 0x48, 0x8B, 0x3D, 0x9B,
+        0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x35, 0x9C, 0xFD, 0xFF, 0xFF, 0x48, 0x8B, 0x15, 0x9D, 0xFD, 0xFF, 0xFF, 0xFF,
+        0x15, 0x7F, 0xFD, 0xFF, 0xFF, 0x48, 0x89, 0x05, 0x98, 0xFD, 0xFF, 0xFF, 0x48, 0x83, 0xC4, 0x08, 0x48, 0xC7,
         0x05, 0x61, 0xFD, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0xC3,
+    ];
+
+    // At cave + 0x600: if [speed] != 0: [[flipper]+0x264] *= speed (the frame time the pacer just computed); ret
+    private static readonly byte[] SpeedStub =
+    [
+        0x8B, 0x05, 0xCA, 0xFC, 0xFF, 0xFF, 0x85, 0xC0, 0x74, 0x2C, 0x48, 0x8B, 0x05, 0xC7, 0xFC, 0xFF, 0xFF, 0x48,
+        0x85, 0xC0, 0x74, 0x20, 0x48, 0x8B, 0x00, 0x48, 0x85, 0xC0, 0x74, 0x18, 0xC5, 0xFA, 0x10, 0x80, 0x64, 0x02,
+        0x00, 0x00, 0xC5, 0xFA, 0x59, 0x05, 0xA2, 0xFC, 0xFF, 0xFF, 0xC5, 0xFA, 0x11, 0x80, 0x64, 0x02, 0x00, 0x00,
+        0xC3,
     ];
 
     // The gem part of 0.1.192 to 0.1.204 (ended with ret, no call part): recognised so a running game moves to this one.
@@ -158,6 +178,10 @@ public sealed class ItemSpawner
             var gem = new byte[PreviousGemStub.Length];
             if (m.Read(at, main) && main.AsSpan().SequenceEqual(Stub) && m.Read(at + GemCode, gem) && gem.AsSpan().SequenceEqual(PreviousGemStub))
                 legacy = true;
+            // 0.2.218 to 0.2.238: same main and gem parts, call part without the speed part.
+            var call = new byte[PreviousCallStub.Length];
+            if (!legacy && main.AsSpan().SequenceEqual(Stub) && m.Read(at + CallCode, call) && call.AsSpan().SequenceEqual(PreviousCallStub))
+                legacy = true;
         }
         if (target == pacer || legacy)
         {
@@ -172,7 +196,8 @@ public sealed class ItemSpawner
                 if (!m.Read(jump, pad)) { Status = "The game's code padding can't be read (other version or port?)."; return false; }
                 if (pad.Any(b => b != 0) && !IsOurJump(pad)) { Status = "The game's code padding isn't empty (other version or port?)."; return false; }
             }
-            if (!m.Write(cave, Stub) || !m.Write(cave + GemCode, GemStub) || !m.Write(cave + CallCode, CallStub) || !m.TryWrite(cave + CallFlag, 0UL) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
+            if (!m.Write(cave, Stub) || !m.Write(cave + GemCode, GemStub) || !m.Write(cave + CallCode, CallStub) || !m.Write(cave + SpeedCode, SpeedStub) || !m.TryWrite(cave + SpeedFactor, 0UL)
+                || !m.TryWrite(cave + FlipperPtrAt, _game.Abs(FlipperPtr)) || !m.TryWrite(cave + CallFlag, 0UL) || !m.TryWrite(cave + Orig, pacer) || !m.TryWrite(cave + AddFn, _game.Abs(AddItemFn))
                 || !m.TryWrite(cave + Flag, 0UL) || !m.TryWrite(cave + WarpFlag, 0UL) || !m.TryWrite(cave + WarpFn, _game.Abs(PreparePlayerWarpFn))
                 || !m.TryWrite(cave + GemFlag, 0UL) || !m.TryWrite(cave + GemCreateFn, _game.Abs(GemCreateFnOff))
                 || !m.TryWrite(cave + GemAddFn, _game.Abs(GemAddFnOff)) || !m.TryWrite(cave + GemReleaseFn, _game.Abs(GemReleaseFnOff)))
@@ -180,6 +205,7 @@ public sealed class ItemSpawner
             m.FlushCode(cave, Stub.Length);
             m.FlushCode(cave + GemCode, GemStub.Length);
             m.FlushCode(cave + CallCode, CallStub.Length);
+            m.FlushCode(cave + SpeedCode, SpeedStub.Length);
             var dest = cave;
             if (jump != 0)
             {
@@ -207,13 +233,23 @@ public sealed class ItemSpawner
             }
             var gemPart = new byte[GemStub.Length];
             var callPart = new byte[CallStub.Length];
+            var speedPart = new byte[SpeedStub.Length];
             if (!readable || !current.AsSpan().SequenceEqual(Stub) || !m.Read(target + GemCode, gemPart) || !gemPart.AsSpan().SequenceEqual(GemStub)
-                || !m.Read(target + CallCode, callPart) || !callPart.AsSpan().SequenceEqual(CallStub))
+                || !m.Read(target + CallCode, callPart) || !callPart.AsSpan().SequenceEqual(CallStub)
+                || !m.Read(target + SpeedCode, speedPart) || !speedPart.AsSpan().SequenceEqual(SpeedStub))
             { Status = "Another program changed this part of the game's code; items are off."; return false; }
             _cave = target;
         }
         Status = "Ready.";
         return true;
+    }
+
+    /// <summary>Sets the game speed (1 = normal) by scaling each frame's time on the game thread.</summary>
+    public bool SetGameSpeed(float speed)
+    {
+        if (_cave == 0 && !Install()) return false;
+        var m = _game.Memory!;
+        return m.TryWrite(_cave + SpeedFactor, Math.Abs(speed - 1f) < 0.001f ? 0f : speed);
     }
 
     private static bool IsOurJump(byte[] b) => b.Length >= 14 && b[0] == 0xFF && b[1] == 0x25 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0;

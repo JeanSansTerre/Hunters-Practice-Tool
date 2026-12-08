@@ -78,4 +78,23 @@ callcode:
     add rsp, 8
     mov qword [rel $$+0x2A0], 0
 .cdone:
+    jmp speedcode
+
+times 0x600-($-$$) db 0
+; Game speed: scales the frame time the pacer just computed (flipper +0x264), before the game and LanternEngine
+; read it. [$$+0x2D0] float factor (0 = off), [$$+0x2D8] address of the flipper pointer (image 0x55404F8).
+speedcode:
+    mov eax, [rel $$+0x2D0]
+    test eax, eax
+    jz .sdone
+    mov rax, [rel $$+0x2D8]
+    test rax, rax
+    jz .sdone
+    mov rax, [rax]
+    test rax, rax
+    jz .sdone
+    vmovss xmm0, [rax+0x264]
+    vmulss xmm0, xmm0, [rel $$+0x2D0]
+    vmovss [rax+0x264], xmm0
+.sdone:
     ret

@@ -31,7 +31,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" || Id == "Toggle.Limbs" || Id == "Toggle.HitboxView" => "Enemies and bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
-        "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
+        "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" or "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" => "Player",
         _ => "Game",
     };
     public Action Run { get; }

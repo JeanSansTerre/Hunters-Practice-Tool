@@ -194,6 +194,13 @@
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
                                 <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
                                 <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock Text="Game speed" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding GameSpeedText}" VerticalAlignment="Center" MinWidth="40" Foreground="{StaticResource Fg}"/>
+                                    <RepeatButton Content="▼" Command="{Binding GameSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
+                                    <RepeatButton Content="▲" Command="{Binding GameSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
+                                    <Button Content="Normal" Command="{Binding GameSpeedResetCommand}" Margin="8,0,0,0"/>
+                                </StackPanel>
                                 <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
                         </GroupBox>

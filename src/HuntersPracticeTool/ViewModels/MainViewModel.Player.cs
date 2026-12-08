@@ -17,12 +17,13 @@ public sealed class StatRow : ViewModelBase
 }
 
 /// <summary>One of the game's leftover debug draw switches (a byte the debug menu toggles).</summary>
-public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write, bool inverted = false) : ViewModelBase
+public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write, bool inverted = false, bool synced = true) : ViewModelBase
 {
     public string Name { get; } = name;
     public string Hint { get; } = hint;
     public Func<ulong> Address { get; } = address;
     public bool Inverted { get; } = inverted;
+    public bool Synced { get; } = synced;
     private bool _on;
     public bool IsChecked
     {
@@ -64,7 +65,6 @@ public sealed partial class MainViewModel
         // Navmesh draw (debug menu "デバッグ描画制御", object [image 0x5540208], ctor BN 0x1E2F810): +0x2C90 all navmeshes,
         // +0x2C91 the one you stand on, +0x2C92 nearby ones. Event regions ("領域デバッグ描画", object [0x5540050], ctor BN 0x1CDB4D0)
         // +0x10. Enemy sight ranges ("全AIの索敵範囲描画" height / width angle): bytes 0x5544804 / 0x5544805.
-        ulong Obj(ulong global, int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(global)) is var p && p != 0 ? p + (ulong)off : 0;
         DebugViews.Add(new("Navmesh: all", "Draws every navmesh (the floor areas enemies walk on).", () => Obj(0x5540208, 0x2C90), W));
         DebugViews.Add(new("Navmesh: under you", "Draws the navmesh you're standing on.", () => Obj(0x5540208, 0x2C91), W));
         DebugViews.Add(new("Navmesh: nearby", "Draws the navmeshes near you.", () => Obj(0x5540208, 0x2C92), W));
@@ -88,7 +88,12 @@ public sealed partial class MainViewModel
             if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) W(gate, false);
             return true;
         }
-        DebugViews.Add(new("Hurtboxes", "Draws characters' own hit shapes (where they can be hit). The game's All Draw Hit switch.", () => Obj(0x553E880, 0x32), ChrDraw));
+        DebugViews.Add(new("Character collision", "Draws each character's collision capsule (the pill that bumps into walls and other characters). The game's All Draw Hit switch.", () => Obj(0x553E880, 0x32), ChrDraw));
+        // Ragdoll draw (manipulator debug menu BN 0x1918301 -> ragdoll menu BN 0x1C13180): ragdoll = [manipulator+0x20],
+        // +0x1E0 "Draw Ragdoll" (the body-part shapes hits land on). Per character, so it's re-applied to every
+        // loaded character each tick while on. Manipulator = [[chr+0x58]+0x280] (player) or +0x80 (others).
+        DebugViews.Add(new("Hurtboxes (ragdoll)", "Draws each character's ragdoll: the body-part shapes that take hits. Test switch.",
+            () => _game.IsAttached ? 1UL : 0, (_, on) => { _ragdollDraw = on; if (!on) ApplyRagdollDraw(false); return true; }, synced: false));
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
@@ -98,8 +103,27 @@ public sealed partial class MainViewModel
     {
         if (_game.Memory is not { } m) return;
         foreach (var v in DebugViews)
-            if (v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
+            if (v.Synced && v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
+        if (_ragdollDraw) ApplyRagdollDraw(true);
     }
+
+    private bool _ragdollDraw;
+
+    private void ApplyRagdollDraw(bool on)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return;
+        if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) m.TryWrite(gate, (byte)0);
+        foreach (var chr in _game.EnumerateChrs())
+        {
+            if (!m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) continue;
+            foreach (var off in new ulong[] { 0x280, 0x80 })
+                if (m.TryRead(ctrl + off, out ulong man) && man != 0 && m.TryRead(man + 0x20, out ulong rag) && rag != 0
+                    && m.TryRead(rag + 0x1E0, out byte cur) && (cur != 0) != on)
+                    m.TryWrite(rag + 0x1E0, (byte)(on ? 1 : 0));
+        }
+    }
+
+    private ulong Obj(ulong global, int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(global)) is var p && p != 0 ? p + (ulong)off : 0;
 
     // PlayerGameData = [[GameDataMan]+8]. Offsets from the debug menu's status page and LanternEngine (engine_state.cpp).
     private const int LevelOffset = 0x90;
@@ -136,10 +160,33 @@ public sealed partial class MainViewModel
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
+        HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Down", "Game speed: slower", () => ChangeGameSpeed(-1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
 
     public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
+
+    // Game speed: the helper scales each frame's time on the game thread (Game/stub.asm speed part).
+    private float _gameSpeed = 1f;
+    public string GameSpeedText => $"{_gameSpeed:0.0#}x";
+    public RelayCommand GameSpeedUpCommand => _speedUp ??= new RelayCommand(() => ChangeGameSpeed(+1), () => IsAttached);
+    public RelayCommand GameSpeedDownCommand => _speedDown ??= new RelayCommand(() => ChangeGameSpeed(-1), () => IsAttached);
+    public RelayCommand GameSpeedResetCommand => _speedReset ??= new RelayCommand(() => ChangeGameSpeed(0), () => IsAttached);
+    private RelayCommand? _speedUp, _speedDown, _speedReset;
+    private static readonly float[] GameSpeeds = [0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f];
+
+    private void ChangeGameSpeed(int step)
+    {
+        var i = Array.IndexOf(GameSpeeds, _gameSpeed);
+        if (i < 0) i = 4;
+        var next = step == 0 ? 1f : GameSpeeds[Math.Clamp(i + step, 0, GameSpeeds.Length - 1)];
+        if (!_items.SetGameSpeed(next)) { PlayerToolStatus = "Game speed: " + _items.Status; return; }
+        _gameSpeed = next;
+        OnPropertyChanged(nameof(GameSpeedText));
+        PlayerToolStatus = $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".");
+    }
     public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
     {
         var text = _game.AiDrawProbe();
