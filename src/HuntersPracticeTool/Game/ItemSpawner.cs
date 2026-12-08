@@ -409,22 +409,45 @@ public sealed class ItemSpawner
             : "The game didn't answer in time.";
     }
 
-    // MenuMan = [image 0x5562878]. The game's menu switch (BN 0x1B70600, case 50) opens a shop by writing the
-    // ShopLineupParam range to MenuMan +0x10E8 / +0x10EC and calling image 0x16ECD20; talk command 22 (the messengers'
-    // OpenRegularShop, handler BN 0x2442EDB) writes the same two fields. Ranges from the Hunter's Dream talk scripts
-    // (Romain's m21_00_00_00.talkesdbnd): messenger shop 100000-109999 (110000.. 140000 are price tiers), insight shop
-    // (command 86) 200000-200099.
-    private const ulong MenuManPtr = 0x5562878, OpenShopFn = 0x16ECD20;
+    // Shops, the way the messengers' talk script opens them (Romain's m21_00_00_00.talkesdbnd): talk command 22
+    // (OpenRegularShop, handler BN 0x2442EDB) writes the ShopLineupParam range to MenuMan ([image 0x5562878]) +0x10E8 /
+    // +0x10EC, then calls image 0x1C4A520(out, std::function A, std::function B). That function asks A to build the shop
+    // menu and pushes it on the menu stack. Command 86 (insight shop, BN 0x244332F) does the same with lambdas that carry
+    // the range themselves. A std::function here is 0x28 bytes: +0 vtable, +8 payload, +0x20 pointer to itself.
+    // 0.2.242 called B alone (image 0x16ECD20), which only sets the shop state and opens nothing.
+    private const ulong MenuManPtr = 0x5562878, OpenMenuJobFn = 0x1C4A520;
+    private const ulong RegularShopAVtbl = 0x53495C0, RegularShopAFn = 0x1BBA5D0, RegularShopBVtbl = 0x533AED0, RegularShopBFn = 0x16ECD20;
+    private const ulong InsightShopAVtbl = 0x5349570, InsightShopBVtbl = 0x5349520;
 
     /// <summary>Opens a shop with the given ShopLineupParam range, on the game thread.</summary>
-    public async Task<string?> OpenShopAsync(int begin, int end)
+    public async Task<string?> OpenShopAsync(int begin, int end, bool insight)
     {
         if (_cave == 0 && !Install()) return Status;
         var m = _game.Memory!;
         var menu = m.ResolvePointerChain(_game.Abs(MenuManPtr));
         if (menu == 0) return "The game's menu manager isn't there yet.";
-        if (!m.TryWrite(menu + 0x10E8, begin) || !m.TryWrite(menu + 0x10EC, end)) return "Couldn't write the shop range.";
-        return await CallAsync(OpenShopFn, 0, 0, 0);
+        if (!insight && (!m.TryWrite(menu + 0x10E8, begin) || !m.TryWrite(menu + 0x10EC, end))) return "Couldn't write the shop range.";
+        ulong range = (uint)begin | ((ulong)(uint)end << 32);
+        ulong outAt = _cave + CallBuffer, aAt = outAt + 0x20, bAt = outAt + 0x50;
+        var buf = new byte[0x80];
+        void Functor(int at, ulong vtbl, ulong payload, ulong self)
+        {
+            BitConverter.TryWriteBytes(buf.AsSpan(at), _game.Abs(vtbl));
+            BitConverter.TryWriteBytes(buf.AsSpan(at + 8), payload);
+            BitConverter.TryWriteBytes(buf.AsSpan(at + 0x20), self);
+        }
+        if (insight)
+        {
+            Functor(0x20, InsightShopAVtbl, range, aAt);
+            Functor(0x50, InsightShopBVtbl, range, bAt);
+        }
+        else
+        {
+            Functor(0x20, RegularShopAVtbl, _game.Abs(RegularShopAFn), aAt);
+            Functor(0x50, RegularShopBVtbl, _game.Abs(RegularShopBFn), bAt);
+        }
+        if (!m.Write(outAt, buf)) return "Couldn't write the request.";
+        return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
     }
 
     // The player's durability change (image 0x18FBAB0: PlayerIns, equip slot 0-7, delta), which calls the game's
