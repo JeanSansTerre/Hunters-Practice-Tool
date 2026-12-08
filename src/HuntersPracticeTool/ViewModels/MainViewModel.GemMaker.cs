@@ -96,7 +96,9 @@ public sealed partial class MainViewModel
 
     private static readonly GemTypeItem[] AllTypeItems = GemCatalog.Effects.Select(e => e.Type).Distinct()
         .Select(t => new GemTypeItem(t, GroupOfType(t)))
-        .OrderBy(x => Array.IndexOf(GemGroups, x.Group)).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+        .OrderBy(x => Array.IndexOf(GemGroups, x.Group))
+        .ThenBy(x => x.Name == "Physical ATK UP" ? 0 : 1)   // physical first in its group (Romain)
+        .ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     private static readonly string[] AllTypes = AllTypeItems.Select(x => x.Name).ToArray();
     private static readonly Dictionary<string, int> TypeGroup = GemCatalog.Effects.GroupBy(e => e.Type).ToDictionary(g => g.Key, g => g.First().ExclusiveGroup);
 

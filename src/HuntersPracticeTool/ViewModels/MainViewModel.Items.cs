@@ -149,8 +149,10 @@ public sealed partial class MainViewModel
             _catalog[ItemCategory.Consumable] = goods.Select(e => e.Name.StartsWith("Caryll Rune:", StringComparison.OrdinalIgnoreCase)
                 ? e with { Name = e.Name["Caryll Rune:".Length..].Trim().Trim('"', '“', '”').Trim() } : e).ToList();
         // Blood gems "Name: effects"; runes "Name: effect" (the game's names and effect text).
-        _catalog[ItemCategory.Gem] = GemCatalog.Runes.Concat(GemCatalog.FixedGems)
-            .Select(g => new ItemEntry(ItemCategory.Gem, g.GenId, $"{g.Name}: {g.EffectText}")).ToList();
+        // Oath runes (GemGen 200000-200050) first, marked, so they're easy to find (Romain).
+        static bool Oath(GemEntry g) => g.IsRune && g.GenId is >= 200000 and < 210000;
+        _catalog[ItemCategory.Gem] = GemCatalog.Runes.Where(Oath).Concat(GemCatalog.Runes.Where(g => !Oath(g))).Concat(GemCatalog.FixedGems)
+            .Select(g => new ItemEntry(ItemCategory.Gem, g.GenId, Oath(g) ? $"{g.Name} (oath rune): {g.EffectText}" : $"{g.Name}: {g.EffectText}")).ToList();
         _weaponIds = _catalog.TryGetValue(ItemCategory.Weapon, out var w) ? w.Select(e => e.Id).ToHashSet() : new();
         OnPropertyChanged(nameof(ItemNamesSource));
         FilterItems();
