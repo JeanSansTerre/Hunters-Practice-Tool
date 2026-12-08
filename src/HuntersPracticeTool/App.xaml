@@ -155,6 +155,22 @@
             <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <!-- Own template so a disabled list stays dark (the system one turns white; Romain's screenshot) -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+                            <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"
+                                          HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                          VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                          CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}">
+                                <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
@@ -171,6 +187,10 @@
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Blood}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource DisabledFg}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="Transparent"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -183,7 +203,7 @@
                     <TextBlock Text="{Binding Title}" Foreground="{StaticResource Muted}" Visibility="{Binding Fixed, Converter={StaticResource BoolToVis}}" Margin="0,4"/>
                     <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled}" Visibility="{Binding Optional, Converter={StaticResource BoolToVis}}"/>
                 </Grid>
-                <ComboBox DockPanel.Dock="Bottom" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}" DisplayMemberPath="Short"
+                <ComboBox DockPanel.Dock="Bottom" ItemsSource="{Binding Values}" SelectedItem="{Binding Value}"
                           IsEnabled="{Binding Enabled}" Margin="0,4,0,0" MaxDropDownHeight="300" ToolTip="Value: only the values the game defines for this effect"/>
                 <ListBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" IsEnabled="{Binding Enabled}"/>
             </DockPanel>

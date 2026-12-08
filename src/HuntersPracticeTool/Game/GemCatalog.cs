@@ -12,7 +12,7 @@ public sealed record GemEffectValue(string Type, double Value, int Id, int Exclu
 {
     // The value alone ("+37.5", "+12.6%"): the effect's name is already picked above it (Romain).
     public string Short => Text.StartsWith(Type) ? Text[Type.Length..].Trim() : Text;
-    public override string ToString() => Text;
+    public override string ToString() => Short;
 }
 
 /// <summary>
