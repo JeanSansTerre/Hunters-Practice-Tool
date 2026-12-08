@@ -1,0 +1,194 @@
+using System.Collections.ObjectModel;
+using HuntersPracticeTool.Game;
+
+namespace HuntersPracticeTool.ViewModels;
+
+/// <summary>One stat spin box in the Player tab: shows the game's value, arrows/wheel change it right away, Enter applies a typed value.</summary>
+public sealed class StatRow : ViewModelBase
+{
+    public StatRow(string name, int offset, int min, int index) { Name = name; Offset = offset; Min = min; Index = index; }
+    public string Name { get; }
+    public int Offset { get; }     // in PlayerGameData
+    public int Min { get; }
+    public int Index { get; }      // position in the level-up call (0-5), -1 = insight (written directly)
+    private string _box = "";
+    public string Box { get => _box; set => Set(ref _box, value); }
+    public bool Editing { get; set; }
+}
+
+/// <summary>One of the game's leftover debug draw switches (a byte the debug menu toggles).</summary>
+public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write) : ViewModelBase
+{
+    public string Name { get; } = name;
+    public string Hint { get; } = hint;
+    public Func<ulong> Address { get; } = address;
+    private bool _on;
+    public bool IsChecked
+    {
+        get => _on;
+        set
+        {
+            if (_on == value) return;
+            var a = Address();
+            if (a == 0 || !write(a, value)) { OnPropertyChanged(); return; }
+            _on = value; OnPropertyChanged();
+        }
+    }
+    public void Sync(bool value) { if (_on != value) { _on = value; OnPropertyChanged(nameof(IsChecked)); } }
+}
+
+public sealed partial class MainViewModel
+{
+    // Debug menu switches found in the game's code (image offsets). "All Draw Hit": byte [[0x553E880]]+0x32 (chr debug
+    // menu, BN 0x1D2163B); "damage hit position": byte 0x553E89C (BN 0x1D22C22, read in the hit code BN 0x1E2D66A);
+    // map low / high hit debug display: 0x556E8F0 / 0x556E8F1 (BN 0x1C89956).
+    public ObservableCollection<DebugViewToggle> DebugViews { get; } = new();
+
+    private void InitDebugViews()
+    {
+        bool W(ulong a, bool on) => _game.Memory is { } m && m.TryWrite(a, (byte)(on ? 1 : 0));
+        ulong G(ulong off) => _game.Memory is not null && _game.IsAttached ? _game.Abs(off) : 0;
+        // DamageMan = [0x553D740] (0x38 bytes, ctor BN 0x1C62E10; debug menu BN 0x1C6325A): +0x30 "debug sphere display",
+        // +0x31 "debug info display". Same object and offset as DS3/Sekiro's DamageMan HitboxView (+0x30) that borgCode's
+        // SilkySouls3 and SekiroTool switch on for their hitbox view.
+        ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
+        DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres, DamageMan +0x30, as in DS3/Sekiro tools).", () => Dmg(0x30), W));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
+        DebugViews.Add(new("Attack hit info", "Debug menu: DamageMan デバッグ情報表示 (text next to hits).", () => Dmg(0x31), W));
+        DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
+        DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
+    }
+
+    private void TickDebugViews()
+    {
+        if (_game.Memory is not { } m) return;
+        foreach (var v in DebugViews)
+            if (v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync(b != 0);
+    }
+
+    // PlayerGameData = [[GameDataMan]+8]. Offsets from the debug menu's status page and LanternEngine (engine_state.cpp).
+    private const int LevelOffset = 0x90;
+    public ObservableCollection<StatRow> Stats { get; } =
+    [
+        new("Vitality", 0x40, 1, 0),
+        new("Endurance", 0x48, 1, 1),
+        new("Strength", 0x58, 1, 2),
+        new("Skill", 0x60, 1, 3),
+        new("Bloodtinge", 0x68, 1, 4),
+        new("Arcane", 0x70, 1, 5),
+    ];
+
+    public StatRow Insight { get; } = new("Insight", 0x84, 0, -1);
+
+    private string _levelText = "-", _playerToolStatus = "";
+    public string LevelText { get => _levelText; private set => Set(ref _levelText, value); }
+    public string PlayerToolStatus { get => _playerToolStatus; private set => Set(ref _playerToolStatus, value); }
+    public RelayCommand RepairWeaponCommand { get; private set; } = null!;
+    public RelayCommand BreakWeaponCommand { get; private set; } = null!;
+    private bool _statBusy;
+
+    private void InitPlayerTools()
+    {
+        InitDebugViews();
+        RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
+        BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
+        HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
+        HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
+    }
+
+    private async Task WeaponDurabilityAsync(bool repair)
+    {
+        if (!IsAttached) return;
+        var error = await _items.SetRightWeaponDurabilityAsync(repair);
+        PlayerToolStatus = error ?? (repair ? "Right-hand weapon repaired." : "Right-hand weapon broken (durability 0).");
+        LastAction = PlayerToolStatus;
+    }
+
+    private ulong PlayerData() => _game.Memory is { } m && _game.IsAttached ? m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8) : 0;
+
+    private int? ReadPlayerInt(int offset) =>
+        PlayerData() is var p && p != 0 && _game.Memory!.TryRead(p + (ulong)offset, out int v) ? v : null;
+
+    // Infinite poise: the game's "event super armor" bit, byte [[chr+0x3B0]+0x48]+0x22 bit 0 (debug display "EventSuperArmor",
+    // image 0x18D05EE). The hit reaction code (image 0x1A2C1B7) treats a character with it set as having super armor, so
+    // hits don't stagger. Events can set and clear it, so the tool sets it again every tick while the toggle is on.
+    private bool _infinitePoise;
+    public bool InfinitePoise
+    {
+        get => _infinitePoise;
+        set { if (Set(ref _infinitePoise, value)) { ApplyPoise(value, true); LastAction = value ? "Infinite poise on" : "Infinite poise off"; } }
+    }
+
+    private void ApplyPoise(bool on, bool force)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return;
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return;
+        var module = m.ResolvePointerChain(chr + 0x3B0, 0x48);
+        if (module == 0 || !m.TryRead(module + 0x22, out byte b)) return;
+        var want = on ? (byte)(b | 1) : (byte)(b & ~1);
+        if (want != b && (on || force)) m.TryWrite(module + 0x22, want);
+    }
+
+    private void TickStats()
+    {
+        TickDebugViews();
+        if (_infinitePoise) ApplyPoise(true, false);
+        LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
+        foreach (var s in Stats)
+            if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
+        if (!Insight.Editing) Insight.Box = ReadPlayerInt(Insight.Offset)?.ToString() ?? "";
+    }
+
+    /// <summary>Arrows and mouse wheel.</summary>
+    public void StepStat(StatRow row, int delta)
+    {
+        if (ReadPlayerInt(row.Offset) is not { } v) return;
+        _ = SetStatAsync(row, v + delta);
+    }
+
+    /// <summary>Enter in a stat box.</summary>
+    public void ApplyStatBox(StatRow row)
+    {
+        row.Editing = false;
+        if (int.TryParse(row.Box.Trim(), out var v)) _ = SetStatAsync(row, v);
+    }
+
+    private async Task SetStatAsync(StatRow row, int value)
+    {
+        value = Math.Clamp(value, row.Min, 99);
+        var p = PlayerData();
+        if (p == 0) { PlayerToolStatus = "No character loaded."; return; }
+        if (row.Index < 0)
+        {
+            // Insight: a plain number the game reads when needed (the debug menu edits it the same way).
+            PlayerToolStatus = _game.Memory!.TryWrite(p + (ulong)row.Offset, value) ? $"Insight set to {value}." : "Couldn't set Insight.";
+            row.Box = value.ToString();
+            LastAction = PlayerToolStatus;
+            return;
+        }
+        if (_statBusy) return;
+        _statBusy = true;
+        try
+        {
+            var stats = new int[6];
+            foreach (var s in Stats)
+                if (s.Index >= 0)
+                {
+                    if (ReadPlayerInt(s.Offset) is not { } v) { PlayerToolStatus = "Couldn't read your stats."; return; }
+                    stats[s.Index] = v;
+                }
+            if (ReadPlayerInt(LevelOffset) is not { } level) { PlayerToolStatus = "Couldn't read your level."; return; }
+            var old = stats[row.Index];
+            if (old == value) { row.Box = value.ToString(); return; }
+            stats[row.Index] = value;
+            level = Math.Max(1, level + value - old);
+            var error = await _items.ApplyStatsAsync(level, stats);
+            PlayerToolStatus = error ?? $"{row.Name} set to {value} (level {level}).";
+            LastAction = PlayerToolStatus;
+            row.Box = value.ToString();
+        }
+        finally { _statBusy = false; }
+    }
+}

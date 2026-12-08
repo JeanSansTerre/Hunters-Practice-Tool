@@ -30,6 +30,34 @@ public sealed class AppSettings
     public bool HotkeysEnabled { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
+    /// <summary>Always-on-top boss HP window.</summary>
+    public bool ShowBossWindow { get; set; } = true;
+    public bool ShowTargetWindow { get; set; } = true;
+    public double? TargetWindowLeft { get; set; }
+    public double? TargetWindowTop { get; set; }
+    public double? TargetWindowWidth { get; set; }
+    public bool BossWindowDetails { get; set; } = true;
+    public bool BossWindowLimbs { get; set; } = true;
+    public double? BossWindowLeft { get; set; }
+    public double? BossWindowTop { get; set; }
+    /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>
+    public string? ActionScriptPath { get; set; }
+    /// <summary>The game folder (CUSA03173, holding dvdroot_ps4).</summary>
+    public string? GameFolder { get; set; }
+    public bool NoEvade { get; set; }
+    /// <summary>The one-time c0000.hks restore has run (the tool never writes game files after it).</summary>
+    public bool ScriptFileRestored { get; set; }
+    /// <summary>Null until the user sets it: then the tool keeps what the game's script already does.</summary>
+    public bool? L3Jump { get; set; }
+    /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
+    public double BossWindowOpacity { get; set; } = 0.6;
+    /// <summary>Only show the boss HP window while a boss bar is up.</summary>
+    public bool BossWindowOnlyInFights { get; set; } = true;
+    public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();
+    public double? BossWindowWidth { get; set; }
+    public double? BossWindowHeight { get; set; }
 
     /// <summary>Action id -> key. No defaults: the user picks every key.</summary>
     public Dictionary<string, HotkeyBinding> Hotkeys { get; set; } = new();

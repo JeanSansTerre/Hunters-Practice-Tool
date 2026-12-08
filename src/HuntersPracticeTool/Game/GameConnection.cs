@@ -9,7 +9,7 @@ public readonly record struct PlayerSnapshot(
     bool Valid, int Hp, int MaxHp, int Stamina, int MaxStamina, float X, float Y, float Z, bool HasPosition);
 
 /// <summary>Finds the game process, locates the game image by signature, and reads/writes game values.</summary>
-public sealed class GameConnection : IDisposable
+public sealed partial class GameConnection : IDisposable
 {
     private readonly AobPattern _signature = new(Offsets.ImageSignature);
 

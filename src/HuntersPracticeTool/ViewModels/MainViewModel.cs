@@ -12,7 +12,7 @@ using static HuntersPracticeTool.Native.NativeMethods;
 
 namespace HuntersPracticeTool.ViewModels;
 
-public sealed class MainViewModel : ViewModelBase, IDisposable
+public sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
     private const int EscapeKey = 0x1B;
     private const int BackspaceKey = 0x08;
@@ -62,10 +62,16 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
         HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
+        AddMilestone2Hotkeys();
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
         foreach (var a in HotkeyActions)
             if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
+
+        HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
+        HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.CategoryOrder), System.ComponentModel.ListSortDirection.Ascending));
+        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
 
         MigrateStartPaths();
         StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
@@ -86,6 +92,9 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         ClearHotkeyCommand = new RelayCommand(p => ClearHotkey(p as HotkeyActionViewModel));
         OpenSettingsFolderCommand = new RelayCommand(() =>
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{AppSettings.FilePath}\"") { UseShellExecute = true }));
+
+        InitMilestone2();
+        InitItems();
 
         _keyboard = new KeyboardHook();
         _keyboard.KeyPressed += OnKeyPressed;
@@ -122,6 +131,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
     public List<FlagViewModel> AllFlags { get; } = new();
     public ObservableCollection<HotkeyActionViewModel> HotkeyActions { get; } = new();
+    public System.Windows.Data.ListCollectionView HotkeyView { get; }
 
     public RelayCommand StartGameCommand { get; }
     public RelayCommand BrowseGameCommand { get; }
@@ -255,6 +265,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
         foreach (var f in AllFlags)
             if (_game.TryReadFlag(f.Info, out var on)) f.SyncFromGame(on);
+
+        TickMilestone2();
     }
 
     private void BeginAttach()
@@ -294,6 +306,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         HpText = StaminaText = PositionText = "-";
         HpFraction = 0;
         foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
+        DetachMilestone2();
+        DetachItems();
         CommandManagerInvalidate();
     }
 
@@ -318,6 +332,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         foreach (var f in AllFlags) if (f.IsChecked) f.IsChecked = false;
         InfiniteItemsOn = false;
+        BossesCantDie = false;
+        BossesRefillHp = false;
         LastAction = "Every cheat turned off";
     }
 
@@ -599,6 +615,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         _cts.Cancel();
         _tick.Stop();
         _popup?.Close();
+        DisposeItems();
+        DisposeMilestone2();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
         _game.Dispose();

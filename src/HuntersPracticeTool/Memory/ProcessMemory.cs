@@ -62,6 +62,29 @@ public sealed unsafe class ProcessMemory : IDisposable
         }
     }
 
+    /// <summary>Allocates executable memory in the game, within 2 GB of <paramref name="near"/> (for rel32 jumps).
+    /// Returns 0 if nothing free was found.</summary>
+    public ulong AllocExecutableNear(ulong near, int size)
+    {
+        const ulong step = 0x10000, range = 0x7000_0000;
+        for (ulong d = 0x100000; d < range; d += step)
+        {
+            foreach (var candidate in new[] { near - d, near + d })
+            {
+                if (candidate < 0x10000) continue;
+                var a = VirtualAllocEx(_handle, candidate & ~(step - 1), (nuint)size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+                if (a != 0) return a;
+            }
+        }
+        return 0;
+    }
+
+    /// <summary>Allocates executable memory anywhere in the game. Returns 0 on failure.</summary>
+    public ulong AllocExecutable(int size) =>
+        VirtualAllocEx(_handle, 0, (nuint)size, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+
+    public void FlushCode(ulong address, int size) => FlushInstructionCache(_handle, address, (nuint)size);
+
     public bool TryRead<T>(ulong address, out T value) where T : unmanaged
     {
         T tmp = default;

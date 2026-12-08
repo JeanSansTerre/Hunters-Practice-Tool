@@ -45,6 +45,14 @@ internal static unsafe class NativeMethods
     [DllImport("kernel32.dll", SetLastError = true)]
     public static extern nuint VirtualQueryEx(IntPtr process, ulong address, out MEMORY_BASIC_INFORMATION info, nuint length);
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern ulong VirtualAllocEx(IntPtr process, ulong address, nuint size, uint allocationType, uint protect);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool FlushInstructionCache(IntPtr process, ulong address, nuint size);
+
+    public const uint MEM_RESERVE = 0x2000;
+
     // Keyboard hook
     public const int WH_KEYBOARD_LL = 13;
     public const int WM_KEYDOWN = 0x0100;

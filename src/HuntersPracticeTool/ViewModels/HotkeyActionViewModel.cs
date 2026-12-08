@@ -13,10 +13,27 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         Id = id;
         Name = name;
         Run = run;
+        Index = _next++;
     }
+
+    private static int _next;
+    public int Index { get; }
+    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Warps" => 2, _ => 3 };
 
     public string Id { get; }
     public string Name { get; }
+
+    /// <summary>The tab the action belongs to, for grouping the Hotkeys tab.</summary>
+    public string Category => Id switch
+    {
+        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" => "Player",
+        _ when Id.StartsWith("Toggle.Player") => "Player",
+        _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" || Id == "Toggle.Limbs" || Id == "Toggle.HitboxView" => "Enemies and bosses",
+        "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
+        "GiveItem" => "Items",
+        "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
+        _ => "Game",
+    };
     public Action Run { get; }
 
     public HotkeyBinding? Binding

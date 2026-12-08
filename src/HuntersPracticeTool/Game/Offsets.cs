@@ -41,12 +41,48 @@ public static class Offsets
 
     // ChrDataModule fields
     public const int Data_Hp = 0xF8;
-    public const int Data_MaxHp = 0xFC;        // unverified: assumed to follow HP
+    public const int Data_MaxHp = 0xFC;        // confirmed in game
     public const int Data_Stamina = 0x134;
     public const int Data_MaxStamina = 0x138;
 
     // Physics module
-    public const int Physics_Position = 0x1E0;  // 3 floats, unverified
+    public const int Physics_Position = 0x1E0;  // 3 floats, confirmed in game
+
+    // ChrIns
+    public const int ChrIns_Handle = 0x8;      // the handle boss bars point at
+    public const int ChrIns_Block = 0x3F8;     // map block the character is in (area<<24 | block<<16 | ...)
+    public const int Modules_Resist = 0x28;
+    public const int Modules_SuperArmor = 0x48;
+    public const int Data_Flags = 0x200;       // u16; bit 0x4 = this character can't die (debug menu per-chr No Dead)
+    public const ushort DataFlag_NoDead = 0x4;
+    public const int Resist_Current = 0x10;    // 5 x int: slow poison, rapid poison, bleed, frenzy, beasthood; limits follow (+0x24)
+    public const int SuperArmor_Current = 0x10, SuperArmor_Max = 0x14, SuperArmor_RecoveryTimer = 0x1C; // poise, floats
+
+    // Boss bars, in the QuitMan object: 3 slots of {int NpcName id, int target handle, ...}
+    public const ulong BossBar_First = 0x1658;
+    public const int BossBar_Stride = 0x14;
+
+    // Physics module: the game's own "set position" (eboot BN 0x1cc16a0) writes the position twice and raises two flags.
+    public const int Physics_Rotation = 0x1D0;  // vec4 pitch, yaw, roll (radians)
+    public const int Physics_Position2 = 0x1F0;
+    public const int Physics_WarpFlags = 0x210; // u16 = 0x101
+    public const int Physics_WarpFlag2 = 0x32A; // byte = 1
+
+    // Stage change / lamp travel (eboot LampWarp BN 0x17cdf30): GameStateMan = [image + 0x5556678]
+    public const ulong GameStateMan = 0x5556678;
+    public const int Gsm_StageRequest = 0x8;     // byte = 1 starts the load
+    public const int Gsm_TargetMap = 0xC;        // area<<24 | block<<16
+    public const int Gsm_ReturnKind = 0x1538;    // 1 or 2 (lamp row byte +0xC != 0 -> 1)
+    public const int Gsm_ReturnPoint = 0x153C;   // u64: lamp row dword +4 | dword +8 << 32
+    public const int LampParamSlot = 50;         // ParamRepository slot of the lamp / return point param
+
+    // Loading screen (LanternEngine loading.cpp): loading = byte [LoadAsked] != 0 and the world isn't shown
+    // ([[NowLoadingHelper]+0x50] and +0x51 both 0).
+    public const ulong LoadAsked = 0x556286B;
+    public const ulong NowLoadingHelper = 0x553E8B8;
+
+    // PlayerGameData = [GameDataMan + 8]
+    public const int PlayerGameData_BloodEchoes = 0x94;
 
     // Debug flags (one byte each)
     public const ulong DebugFlagsStart = 0x553E888;

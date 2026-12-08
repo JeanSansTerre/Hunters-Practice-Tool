@@ -80,6 +80,10 @@ public static partial class Updater
         var newPath = exe + ".new";
         var oldPath = exe + ".old";
 
+        // Each test build replaces the release and its exe gets a new id, so ask GitHub again right before
+        // downloading: an id remembered from an earlier check would give 404.
+        info = await CheckAsync(token, ct);
+
         using (var c = Client(token))
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases/assets/{info.AssetId}");
