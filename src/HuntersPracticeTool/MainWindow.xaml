@@ -193,6 +193,7 @@
                             <WrapPanel>
                                 <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
                                 <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
                             </WrapPanel>
                         </GroupBox>
                         <GroupBox Header="Moves">

@@ -167,6 +167,32 @@ public sealed partial class GameConnection
     public string TargetDiagnostics { get; private set; } = "";
     public ulong LastLockOnChr { get; private set; }
 
+    /// <summary>Diagnostic: the player's character modules (chr+0x3B0) with their vtables, and float fields equal to 1.0
+    /// in each, to find the animation speed (DS3 keeps it in the behavior module).</summary>
+    public string PlayerModulesProbe()
+    {
+        if (!IsAttached || Memory is not { } m) return "not attached";
+        var chr = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return "no player";
+        string V(ulong v) => v >= Abs(0) && v < Abs(0x6000000) ? $"img+{v - Abs(0):X}" : $"{v:X}";
+        var sb = new System.Text.StringBuilder();
+        m.TryRead(chr, out ulong cv);
+        sb.AppendLine($"chr {chr:X} vtbl {V(cv)}");
+        if (!m.TryRead(chr + 0x3B0, out ulong mods) || mods == 0) return sb.Append("no modules").ToString();
+        for (ulong off = 0; off < 0xC0; off += 8)
+        {
+            if (!m.TryRead(mods + off, out ulong mod) || mod == 0) continue;
+            if (!m.TryRead(mod, out ulong vt)) continue;
+            var buf = new byte[0x1000];
+            var ones = new List<string>();
+            if (m.Read(mod, buf))
+                for (var i = 0; i < buf.Length; i += 4)
+                    if (BitConverter.ToSingle(buf, i) == 1f) ones.Add(i.ToString("X"));
+            sb.AppendLine($"+{off:X2} {mod:X} vtbl {V(vt)} 1.0 at: {string.Join(",", ones.Take(40))}");
+        }
+        return sb.ToString();
+    }
+
     /// <summary>Walks the enemy-sight debug draw chain for the last locked-on enemy (diagnostic for Romain).
     /// ChrIns::DbgDraw (BN 0x1CD41C0) calls [[chr+0x58]+0x280 or +0x80] vtable +0x148 (BN 0x191CDB0), which draws the
     /// AI at [that+0xB0] (BN 0x1696AF0), which calls the sight component [AI+0x560] vtable +0x30 (BN 0x16A9F40).</summary>

@@ -89,11 +89,6 @@ public sealed partial class MainViewModel
             return true;
         }
         DebugViews.Add(new("Character collision", "Draws each character's collision capsule (the pill that bumps into walls and other characters). The game's All Draw Hit switch.", () => Obj(0x553E880, 0x32), ChrDraw));
-        // Ragdoll draw (manipulator debug menu BN 0x1918301 -> ragdoll menu BN 0x1C13180): ragdoll = [manipulator+0x20],
-        // +0x1E0 "Draw Ragdoll" (the body-part shapes hits land on). Per character, so it's re-applied to every
-        // loaded character each tick while on. Manipulator = [[chr+0x58]+0x280] (player) or +0x80 (others).
-        DebugViews.Add(new("Hurtboxes (ragdoll)", "Draws each character's ragdoll: the body-part shapes that take hits. Test switch.",
-            () => _game.IsAttached ? 1UL : 0, (_, on) => { _ragdollDraw = on; if (!on) ApplyRagdollDraw(false); return true; }, synced: false));
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
@@ -104,23 +99,6 @@ public sealed partial class MainViewModel
         if (_game.Memory is not { } m) return;
         foreach (var v in DebugViews)
             if (v.Synced && v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
-        if (_ragdollDraw) ApplyRagdollDraw(true);
-    }
-
-    private bool _ragdollDraw;
-
-    private void ApplyRagdollDraw(bool on)
-    {
-        if (_game.Memory is not { } m || !_game.IsAttached) return;
-        if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) m.TryWrite(gate, (byte)0);
-        foreach (var chr in _game.EnumerateChrs())
-        {
-            if (!m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) continue;
-            foreach (var off in new ulong[] { 0x280, 0x80 })
-                if (m.TryRead(ctrl + off, out ulong man) && man != 0 && m.TryRead(man + 0x20, out ulong rag) && rag != 0
-                    && m.TryRead(rag + 0x1E0, out byte cur) && (cur != 0) != on)
-                    m.TryWrite(rag + 0x1E0, (byte)(on ? 1 : 0));
-        }
     }
 
     private ulong Obj(ulong global, int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(global)) is var p && p != 0 ? p + (ulong)off : 0;
@@ -208,6 +186,14 @@ public sealed partial class MainViewModel
     private string _debugViewStatus = "";
     public string DebugViewStatus { get => _debugViewStatus; private set => Set(ref _debugViewStatus, value); }
     public RelayCommand OpenGemSlotsCommand { get; private set; } = null!;
+
+    public RelayCommand CopyCharacterDataCommand => _copyChr ??= new RelayCommand(() =>
+    {
+        var text = _game.PlayerModulesProbe();
+        try { System.Windows.Clipboard.SetText(text); PlayerToolStatus = "Character data copied: paste it in the thread."; }
+        catch { PlayerToolStatus = text; }
+    }, () => IsAttached);
+    private RelayCommand? _copyChr;
 
     private async Task CopyWeaponDataAsync()
     {
