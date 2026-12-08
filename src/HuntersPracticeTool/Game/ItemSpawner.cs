@@ -409,6 +409,24 @@ public sealed class ItemSpawner
             : "The game didn't answer in time.";
     }
 
+    // MenuMan = [image 0x5562878]. Image 0x176C1A0(&{u8 flags, i32 begin, i32 end}) writes +0x814/+0x818/+0x81C and sets
+    // +0x58 = 1, which opens the shop scene with that ShopLineupParam range (the debug menu's "Start Shop Scene" uses the
+    // same fields). Ranges from the Hunter's Dream talk scripts (Romain's m21_00_00_00.talkesdbnd): messenger shop
+    // talk command 22 (100000-109999, 110000.. 140000 price tiers), insight shop command 86 (200000-200099).
+    private const ulong ShopRequestFn = 0x176C1A0;
+
+    /// <summary>Opens a shop with the given ShopLineupParam range, on the game thread.</summary>
+    public async Task<string?> OpenShopAsync(int begin, int end, byte flags = 0)
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var req = new byte[12];
+        req[0] = flags;
+        BitConverter.TryWriteBytes(req.AsSpan(4), begin);
+        BitConverter.TryWriteBytes(req.AsSpan(8), end);
+        if (!_game.Memory!.Write(_cave + CallBuffer, req)) return "Couldn't write the request.";
+        return await CallAsync(ShopRequestFn, _cave + CallBuffer, 0, 0);
+    }
+
     // The player's durability change (image 0x18FBAB0: PlayerIns, equip slot 0-7, delta), which calls the game's
     // ChangeDurability (0x14D24E0, LanternEngine's "repair weapons" cheat) and updates the weapon's durability state.
     // The game clamps the result to 0..max. Slots: left hand 2*i, right hand 2*i+1, i = active index at [[chr+0x4B8]+0x10]
