@@ -27,7 +27,7 @@ jobs:
         run: >
           dotnet publish src/HuntersPracticeTool/HuntersPracticeTool.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true -p:Version=0.1.${{ github.run_number }} -o publish
+          -p:EnableCompressionInSingleFile=true -p:Version=0.2.${{ github.run_number }} -o publish
 
       - uses: actions/upload-artifact@v4
         with:
@@ -47,7 +47,7 @@ jobs:
           git push origin :refs/tags/latest-test || true
           gh release create latest-test publish/HuntersPracticeTool.exe \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Latest test build (0.1.${{ github.run_number }})" \
-            --notes "Build 0.1.${{ github.run_number }} from branch \`${GITHUB_REF_NAME}\`, commit ${GITHUB_SHA::7}.
+            --title "Latest test build (0.2.${{ github.run_number }})" \
+            --notes "Build 0.2.${{ github.run_number }} from branch \`${GITHUB_REF_NAME}\`, commit ${GITHUB_SHA::7}.
 
           Download **HuntersPracticeTool.exe** below and replace your old copy. The version is shown at the top right of the tool."
