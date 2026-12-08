@@ -18,16 +18,26 @@ public sealed partial class MainViewModel
     public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
 
     // The tabs shown: the game's goods are split like its own inventory menus (Romain: key items and runes apart).
-    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Key items", "Caryll runes", "Blood gems", "Weapons", "Armor"];
-    private const int GroupConsumables = 0, GroupKey = 1, GroupRunes = 2, GroupGems = 3, GroupWeapons = 4, GroupArmor = 5;
+    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Hunter tools", "Key items", "Caryll runes", "Blood gems", "Weapons", "Firearms", "Armor"];
+    private const int GroupConsumables = 0, GroupTools = 1, GroupKey = 2, GroupRunes = 3, GroupGems = 4, GroupWeapons = 5,
+        GroupFirearms = 6, GroupArmor = 7;
+
+    // From Fextralife's Hunter Tools and Firearms pages (Romain's pick).
+    private static readonly HashSet<int> HunterTools = [1310, 2000, 2010, 2020, 2050, 2060, 2070, 2080, 2110, 2120, 2130, 2140];
+    private static readonly HashSet<int> Firearms =
+    [
+        6000000, 6100000, 14000000, 14100000, 14200000, 15000000, 18000000, 18100000, 19000000, 19100000,
+        20000000, 20100000, 33000000, 34000000, 35000000, 36000000,
+    ];
     private int _itemGroup;
 
     private static int GroupOf(ItemEntry e) => e.Category switch
     {
-        ItemCategory.Weapon => GroupWeapons,
+        ItemCategory.Weapon => Firearms.Contains(e.Id) ? GroupFirearms : GroupWeapons,
         ItemCategory.Armor => GroupArmor,
         _ => e.Id switch
         {
+            _ when HunterTools.Contains(e.Id) => GroupTools,
             >= 1600 and < 1650 => GroupRunes,
             >= 1650 and < 1700 => GroupGems,                     // petrified blood gems
             111 or 120 or 130 or 131 or 700 => GroupKey,        // Silencing Blank, Notebook, Vileblood Register, League Staff, Tiny Music Box                // Notebook, Vileblood Register, League Staff, Tiny Music Box
@@ -40,7 +50,7 @@ public sealed partial class MainViewModel
 
     private static ItemCategory CategoryOfGroup(int g) => g switch
     {
-        GroupWeapons => ItemCategory.Weapon,
+        GroupWeapons or GroupFirearms => ItemCategory.Weapon,
         GroupArmor => ItemCategory.Armor,
         _ => ItemCategory.Consumable,
     };
@@ -188,7 +198,7 @@ public sealed partial class MainViewModel
                 : _catalog[ItemCategory.Weapon].FirstOrDefault(e => e.Id == item.Id + variant)?.Name ?? $"{WeaponVariants[_weaponVariant]} {item.Name}";
             var id = item.Category == ItemCategory.Weapon ? item.Id + variant + _itemLevel * 100 : item.Id;
             // Key items are one of a kind (Romain: only one Silencing Blank).
-            var count = GroupOf(item) == GroupKey ? 1 : item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
+            var count = GroupOf(item) is GroupKey or GroupTools ? 1 : item.Category == ItemCategory.Consumable ? _itemCount : Math.Min(_itemCount, 10);
             ItemStatus = $"Giving {count} x {name}...";
             var error = await _items.GiveAsync(item.Category, id, count);
             ItemStatus = error ?? $"Gave {count} x {name}" + (item.Category == ItemCategory.Weapon && _itemLevel > 0 ? $" +{_itemLevel}" : "")
