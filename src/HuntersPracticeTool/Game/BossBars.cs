@@ -78,7 +78,8 @@ public sealed partial class GameConnection
     // 呪 (curse) and 獣化 (beasthood). Beasthood is the player's; nothing builds it on an enemy, so it isn't shown.
     // Bleed does build (Romain: Chikage on Mergo's Wet Nurse) though the game never names it: shown as "hidden".
     private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed (hidden)", "Frenzy", "Beasthood"];
-    private static readonly int[] ShownGauges = [0, 1, 2, 3];
+    // Frenzy (the curse slot) can't be inflicted on enemies either (Romain): hidden too.
+    private static readonly int[] ShownGauges = [0, 1, 2];
 
     /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
     public List<BossInfo> ReadBossBars()
