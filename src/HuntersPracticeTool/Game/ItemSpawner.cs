@@ -527,8 +527,11 @@ public sealed class ItemSpawner
         var t = tables.Find("WeaponGenParam");
         var rows = t is null ? null : tables.Rows(t.Value)?.ToDictionary(r => r.Id, r => r.Data);
         if (rows is null) return -1;
+        // Read the pointer table in chunks and stop at the first unreadable one (its real size isn't known).
         var ptrs = new byte[0x10000 * 8];
-        if (!m.Read(man + 8, ptrs)) return -1;
+        var chunk = 0x1000 * 8;
+        for (var c = 0; c < ptrs.Length; c += chunk)
+            if (!m.Read(man + 8 + (ulong)c, ptrs.AsSpan(c, chunk))) { if (c == 0) return -1; break; }
         var vtable = _game.Abs(WeaponItemVtable);
         var opened = 0;
         var rec = new byte[0x70];
