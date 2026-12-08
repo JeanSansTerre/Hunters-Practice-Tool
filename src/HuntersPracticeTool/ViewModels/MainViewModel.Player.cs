@@ -48,6 +48,12 @@ public sealed partial class MainViewModel
     {
         bool W(ulong a, bool on) => _game.Memory is { } m && m.TryWrite(a, (byte)(on ? 1 : 0));
         ulong G(ulong off) => _game.Memory is not null && _game.IsAttached ? _game.Abs(off) : 0;
+        // DamageMan = [0x553D740] (0x38 bytes, ctor BN 0x1C62E10; debug menu BN 0x1C6325A): +0x30 "debug sphere display",
+        // +0x31 "debug info display". Same object and offset as DS3/Sekiro's DamageMan HitboxView (+0x30) that borgCode's
+        // SilkySouls3 and SekiroTool switch on for their hitbox view.
+        ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
+        DebugViews.Add(new("Attack hitboxes (damage spheres)", "Debug menu: DamageMan デバッグ球表示, the switch DS3/Sekiro tools use for hitboxes.", () => Dmg(0x30), W));
+        DebugViews.Add(new("Attack hit info", "Debug menu: DamageMan デバッグ情報表示 (text next to hits).", () => Dmg(0x31), W));
         DebugViews.Add(new("All Draw Hit (character hit capsules?)", "Debug menu: All Draw Hit, for every character.",
             () => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553E880)) is var p && p != 0 ? p + 0x32 : 0, W));
         DebugViews.Add(new("Damage hit positions", "Debug menu: ダメージヒット位置表示 (show where hits land).", () => G(0x553E89C), W));
