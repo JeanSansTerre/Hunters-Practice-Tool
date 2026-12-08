@@ -72,16 +72,15 @@ public sealed partial class MainViewModel
         // Enemy sight is drawn from each character's debug draw: WorldChrMan loop BN 0x1D18F80 calls ChrIns::DbgDraw
         // (vtable slot 0x678) unless byte [[0x553E880]]+0x130 ("ChrIns::DbgDraw無効にするか", BN 0x1D22F6C) is set; that
         // reaches the AI draw (BN 0x1696AF0) -> sight component (BN 0x16A9F40) -> sight draw (BN 0x16AEDD0).
-        DebugViews.Add(new("Character debug draw", "Lets characters run their debug draw (needed for enemy sight). Ticked = allowed.", () => Obj(0x553E880, 0x130), W, true));
-        // Turning a sight view on also allows character debug draw (Romain confirmed 0.2.234: both are needed).
+        // One switch (Romain): writes both sight bytes (height 0x5544804, width 0x5544805) and, when on, clears the
+        // character debug draw gate (Romain confirmed 0.2.234: both are needed).
         bool Sight(ulong a, bool on)
         {
-            if (!W(a, on)) return false;
+            if (!W(a, on) || !W(a + 1, on)) return false;
             if (on && Obj(0x553E880, 0x130) is var gate && gate != 0) W(gate, false);
             return true;
         }
-        DebugViews.Add(new("Enemy sight (height)", "Draws every enemy's sight range, vertical cone. Also turns on Character debug draw.", () => G(0x5544804), Sight));
-        DebugViews.Add(new("Enemy sight (width)", "Draws every enemy's sight range, horizontal cone. Also turns on Character debug draw.", () => G(0x5544805), Sight));
+        DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
     }
