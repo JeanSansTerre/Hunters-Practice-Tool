@@ -409,4 +409,46 @@ public sealed class ItemSpawner
         if (!_game.Memory!.Write(_cave + CallBuffer, data)) return "Couldn't write the request.";
         return await CallAsync(LevelUpApplyFn, _cave + CallBuffer, 0, 0);
     }
+
+    // Gaitem lookup (image 0x1A89070, as ChangeDurability uses it): {u32 handle, pad, u64 item*, u32 id = -1} in, item and id out.
+    private const ulong GaitemLookupFn = 0x1A89070;
+
+    /// <summary>
+    /// Diagnostic: the right-hand weapon's handle, item id and the first bytes of the game's item record, as hex text.
+    /// Used to compare a weapon the game upgraded with one the tool gave (gem slots).
+    /// </summary>
+    public async Task<string> DumpRightWeaponAsync()
+    {
+        var m = _game.Memory;
+        if (m is null || !_game.IsAttached) return "Waiting for the game.";
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        var pgd = m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8);
+        if (chr == 0 || pgd == 0) return "No character loaded.";
+        var asm = m.ResolvePointerChain(chr + 0x4B8);
+        if (asm == 0 || !m.TryRead(asm + 0x10, out int index) || index is < 0 or > 2) return "Couldn't read the right-hand weapon slot.";
+        var slot = 2 * index + 1;
+        var egd = pgd + 0x1D0;
+        if (!m.TryRead(egd + 0x94 + (ulong)slot * 4, out uint handle) || !m.TryRead(egd + 0x24 + (ulong)slot * 4, out int equipId)) return "Couldn't read the weapon handle.";
+        if (_cave == 0 && !Install()) return Status;
+        var req = new byte[0x18];
+        BitConverter.TryWriteBytes(req.AsSpan(0), handle);
+        BitConverter.TryWriteBytes(req.AsSpan(0x10), -1);
+        if (!m.Write(_cave + CallBuffer, req)) return "Couldn't write the request.";
+        var error = await CallAsync(GaitemLookupFn, _cave + CallBuffer, 0, 0);
+        if (error is not null) return error;
+        var res = new byte[0x18];
+        m.Read(_cave + CallBuffer, res);
+        var item = BitConverter.ToUInt64(res, 8);
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"slot {slot} handle {handle:X8} equipId {equipId} lookupId {BitConverter.ToInt32(res, 0x10):X8} item {item:X}");
+        var egdBytes = new byte[0x40];
+        if (m.Read(egd + 0x94, egdBytes)) sb.Append("\nhandles ").Append(Convert.ToHexString(egdBytes));
+        if (item != 0)
+        {
+            var rec = new byte[0x100];
+            if (m.Read(item, rec))
+                for (var o = 0; o < rec.Length; o += 0x20) sb.Append($"\n+{o:X2} ").Append(Convert.ToHexString(rec, o, 0x20));
+        }
+        return sb.ToString();
+    }
 }

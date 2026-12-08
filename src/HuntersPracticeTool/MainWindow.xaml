@@ -183,6 +183,7 @@
                                     <Button Content="Repair right-hand weapon" Command="{Binding RepairWeaponCommand}" Margin="0,2,8,2"/>
                                     <Button Content="Break right-hand weapon" Command="{Binding BreakWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
                                     <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,8,2" ToolTip="Give 5 Blood Bullets"/>
+                                    <Button Content="Copy weapon data" Command="{Binding CopyWeaponDataCommand}" Margin="0,2,8,2" ToolTip="Copies the game's data for your right-hand weapon, to help Claude find the gem slots"/>
                                 </WrapPanel>
                                 <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
                             </StackPanel>

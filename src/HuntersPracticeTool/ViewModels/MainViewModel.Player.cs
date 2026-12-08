@@ -91,10 +91,20 @@ public sealed partial class MainViewModel
     {
         InitDebugViews();
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
+        CopyWeaponDataCommand = new RelayCommand(() => _ = CopyWeaponDataAsync(), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
+    }
+
+    public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
+
+    private async Task CopyWeaponDataAsync()
+    {
+        var text = await _items.DumpRightWeaponAsync();
+        try { System.Windows.Clipboard.SetText(text); PlayerToolStatus = "Weapon data copied: paste it in the thread."; }
+        catch { PlayerToolStatus = text; }
     }
 
     private async Task WeaponDurabilityAsync(bool repair)
