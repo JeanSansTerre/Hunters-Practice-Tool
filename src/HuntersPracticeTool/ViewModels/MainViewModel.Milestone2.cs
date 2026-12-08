@@ -45,7 +45,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.50", "Boss HP: 50%", () => SetBossHp(0.5)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
-        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows of Yharnam: bars 1 and 3 to 33%", ShadowsPractice));
+        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 to 33%)", ShadowsPractice));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
