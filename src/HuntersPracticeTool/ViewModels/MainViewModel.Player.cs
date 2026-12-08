@@ -91,6 +91,7 @@ public sealed partial class MainViewModel
     {
         InitDebugViews();
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
+        OpenGemSlotsCommand = new RelayCommand(async () => { PlayerToolStatus = await _items.OpenRightWeaponSlotsAsync(); LastAction = PlayerToolStatus; }, () => IsAttached);
         CopyWeaponDataCommand = new RelayCommand(() => _ = CopyWeaponDataAsync(), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
@@ -99,6 +100,7 @@ public sealed partial class MainViewModel
     }
 
     public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
+    public RelayCommand OpenGemSlotsCommand { get; private set; } = null!;
 
     private async Task CopyWeaponDataAsync()
     {

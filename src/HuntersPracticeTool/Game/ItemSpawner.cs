@@ -451,4 +451,51 @@ public sealed class ItemSpawner
         }
         return sb.ToString();
     }
+
+    // Gem slots (Romain's dumps, 0.2.218): weapon item record +0xC item id (base id + level*100), +0x30 + i*0x10 = 5 slot
+    // entries {vtable, u32 shape mask, u32 gem handle}: closed = {0, 0x80000000}, open empty = {shape, 0}, filled = {shape, gem}.
+    // The weapon's slot shapes are WeaponGenParam (row = base weapon id) bytes +0x2D..+0x2F: 1 radial, 2 triangle, 3 waning
+    // (masks 1, 2, 4). Slots open with upgrades: +1, +6, +9.
+    private static readonly int[] SlotOpenLevels = [1, 6, 9];
+
+    /// <summary>Opens the gem slots the right-hand weapon should have at its level. Returns a message.</summary>
+    public async Task<string> OpenRightWeaponSlotsAsync()
+    {
+        var m = _game.Memory;
+        if (m is null || !_game.IsAttached) return "Waiting for the game.";
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        var pgd = m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8);
+        if (chr == 0 || pgd == 0) return "No character loaded.";
+        var asm = m.ResolvePointerChain(chr + 0x4B8);
+        if (asm == 0 || !m.TryRead(asm + 0x10, out int index) || index is < 0 or > 2) return "Couldn't read the right-hand weapon slot.";
+        var slot = 2 * index + 1;
+        if (!m.TryRead(pgd + 0x1D0 + 0x94 + (ulong)slot * 4, out uint handle)) return "Couldn't read the weapon handle.";
+        if (_cave == 0 && !Install()) return Status;
+        var req = new byte[0x18];
+        BitConverter.TryWriteBytes(req.AsSpan(0), handle);
+        BitConverter.TryWriteBytes(req.AsSpan(0x10), -1);
+        if (!m.Write(_cave + CallBuffer, req)) return "Couldn't write the request.";
+        var error = await CallAsync(GaitemLookupFn, _cave + CallBuffer, 0, 0);
+        if (error is not null) return error;
+        if (!m.TryRead(_cave + CallBuffer + 8, out ulong item) || item == 0 || !m.TryRead(item + 0xC, out int id)) return "Couldn't find the weapon's record.";
+        var level = id % 10000 / 100;
+        var baseId = id - level * 100;
+        var tables = new ParamTables(m, _game.ImageBase);
+        var t = tables.Find("WeaponGenParam");
+        var row = t is null ? null : tables.Rows(t.Value)?.FirstOrDefault(r => r.Id == (uint)baseId);
+        if (row is null || row.Value.Data == 0) return $"The game has no gem slot data for weapon {baseId}.";
+        var shapes = new byte[3];
+        if (!m.Read(row.Value.Data + 0x2D, shapes)) return "Couldn't read the weapon's slot shapes.";
+        var opened = 0; var open = 0;
+        for (var i = 0; i < 3; i++)
+        {
+            if (shapes[i] is 0 or > 4 || level < SlotOpenLevels[i]) continue;
+            open++;
+            var entry = item + 0x30 + (ulong)i * 0x10;
+            if (!m.TryRead(entry + 8, out int shape) || !m.TryRead(entry + 0xC, out uint gem)) continue;
+            if (shape != 0 || gem != 0x80000000) continue;    // already open (maybe with a gem in it)
+            if (m.TryWrite(entry + 8, 1 << (shapes[i] - 1)) && m.TryWrite(entry + 0xC, 0u)) opened++;
+        }
+        return open == 0 ? $"This weapon has no gem slots at +{level}." : $"+{level}: {open} gem slot(s) should be open, {opened} opened now.";
+    }
 }
