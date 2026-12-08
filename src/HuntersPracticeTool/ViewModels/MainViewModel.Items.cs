@@ -18,8 +18,8 @@ public sealed partial class MainViewModel
     public static IReadOnlyList<ItemCategory> ItemCategories { get; } = [ItemCategory.Consumable, ItemCategory.Weapon, ItemCategory.Armor];
 
     // The tabs shown: the game's goods are split like its own inventory menus (Romain: key items and runes apart).
-    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Key items", "Caryll runes", "Weapons", "Armor"];
-    private const int GroupConsumables = 0, GroupKey = 1, GroupRunes = 2, GroupWeapons = 3, GroupArmor = 4;
+    public static IReadOnlyList<string> ItemGroups { get; } = ["Consumables", "Key items", "Caryll runes", "Blood gems", "Weapons", "Armor"];
+    private const int GroupConsumables = 0, GroupKey = 1, GroupRunes = 2, GroupGems = 3, GroupWeapons = 4, GroupArmor = 5;
     private int _itemGroup;
 
     private static int GroupOf(ItemEntry e) => e.Category switch
@@ -29,6 +29,7 @@ public sealed partial class MainViewModel
         _ => e.Id switch
         {
             >= 1600 and < 1650 => GroupRunes,
+            >= 1650 and < 1700 => GroupGems,                     // petrified blood gems
             120 or 130 or 131 or 700 => GroupKey,                // Notebook, Vileblood Register, League Staff, Tiny Music Box
             >= 200 and < 300 => GroupKey,                        // bells
             >= 4000 and < 5000 => GroupKey,                      // keys, workshop tools, badges, quest items, messenger hats
