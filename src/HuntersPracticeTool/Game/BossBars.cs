@@ -75,11 +75,11 @@ public sealed partial class GameConnection
     }
 
     // The game's 5 resistance slots, labelled in its debug display 毒 (poison), 猛毒 (rapid poison), 出血 (bleed),
-    // 呪 (curse) and 獣化 (beasthood). Beasthood is the player's; nothing builds it on an enemy, so it isn't shown.
-    // Bleed does build (Romain: Chikage on Mergo's Wet Nurse) though the game never names it: shown as "hidden".
-    private static readonly string[] GaugeNames = ["Slow poison", "Rapid poison", "Bleed", "Frenzy", "Beasthood"];
-    // Frenzy (the curse slot) can't be inflicted on enemies either (Romain): hidden too.
-    private static readonly int[] ShownGauges = [0, 1, 2];
+    // 呪 (curse) and 獣化 (beasthood). Bloodborne's rapid poison is the bleed slot (出血): it bursts for a chunk of HP
+    // like bleed does, and Chikage fills it (Romain, Mergo's Wet Nurse). The 猛毒 (toxic) slot is unused in this game.
+    // Beasthood is the player's and frenzy can't be inflicted on enemies (Romain), so only two rows are shown.
+    private static readonly string[] GaugeNames = ["Slow poison", "Toxic (unused)", "Rapid poison", "Frenzy", "Beasthood"];
+    private static readonly int[] ShownGauges = [0, 2];
 
     /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
     public List<BossInfo> ReadBossBars()
