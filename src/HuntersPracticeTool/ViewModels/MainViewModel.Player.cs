@@ -55,7 +55,6 @@ public sealed partial class MainViewModel
         ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
         DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres, DamageMan +0x30, as in DS3/Sekiro tools).", () => Dmg(0x30), W));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
-        DebugViews.Add(new("Attack hit info", "Debug menu: DamageMan デバッグ情報表示 (text next to hits).", () => Dmg(0x31), W));
         // Debug menu "デバッグ描画制御": map / object / character / SFX draw switches, bytes image 0x5127B88..0x5127B8B
         // (1 = drawn; menu BN 0x222FE75). "Hide" writes 0.
         DebugViews.Add(new("Hide map", "Stops drawing the map (ground and walls), so hitboxes and collision stand out.", () => G(0x5127B88), W, true));
