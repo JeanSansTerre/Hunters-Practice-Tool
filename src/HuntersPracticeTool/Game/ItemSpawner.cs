@@ -455,8 +455,8 @@ public sealed class ItemSpawner
     // Gem slots (Romain's dumps, 0.2.218-0.2.220): weapon item record +0xC item id (base id + level*100), +0x30 + i*0x10 = 5 slot
     // entries {vtable, u32 shape mask, u32 gem handle}: closed = {0x80000000, 0}, open empty = {shape, 0}, filled = {shape, gem}.
     // The weapon's slot shapes are WeaponGenParam (row = base weapon id) bytes +0x2D..+0x2F: 1 radial, 2 triangle, 3 waning
-    // (masks 1, 2, 4). Slots open with upgrades: +1, +6, +9.
-    private static readonly int[] SlotOpenLevels = [1, 6, 9];
+    // (masks 1, 2, 4). Slots open with upgrades: +1, +3, +6 (Romain, Bloodborne wiki).
+    private static readonly int[] SlotOpenLevels = [1, 3, 6];
     public string LastSlotLog { get; private set; } = "";
 
     /// <summary>Opens the gem slots the right-hand weapon should have at its level. Returns a message.</summary>
