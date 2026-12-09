@@ -89,6 +89,17 @@ public partial class MainWindow : Window
         else if (e.Key == Key.Escape) { r.Editing = false; Keyboard.ClearFocus(); e.Handled = true; }
     }
 
+    private static ViewModels.SpeedSpin? SpinOf(object sender) => (sender as FrameworkElement)?.DataContext as ViewModels.SpeedSpin;
+    private void Speed_Wheel(object sender, MouseWheelEventArgs e) { SpinOf(sender)?.Step(e.Delta > 0 ? +1 : -1); e.Handled = true; }
+    private void Speed_GotFocus(object sender, RoutedEventArgs e) { if (SpinOf(sender) is { } s) s.Editing = true; }
+    private void Speed_LostFocus(object sender, RoutedEventArgs e) { if (SpinOf(sender) is { } s && s.Editing) s.Commit(); }
+    private void Speed_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (SpinOf(sender) is not { } s) return;
+        if (e.Key == Key.Enter) { s.Commit(); Keyboard.ClearFocus(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { s.Editing = false; s.Box = s.Text; Keyboard.ClearFocus(); e.Handled = true; }
+    }
+
     private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);
     private void Spin_Down(object sender, RoutedEventArgs e) => Spin(sender, -1);
 

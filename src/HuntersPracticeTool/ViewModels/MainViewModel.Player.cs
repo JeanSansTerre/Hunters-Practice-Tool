@@ -17,6 +17,54 @@ public sealed class StatRow : ViewModelBase
     public bool Editing { get; set; }
 }
 
+/// <summary>A speed spin box (Utility tab): arrows/wheel move between preset steps, or type any value in range and press Enter.</summary>
+public sealed class SpeedSpin : ViewModelBase
+{
+    private readonly float[] _steps;
+    private readonly float _min, _max;
+    private float _value;
+    public SpeedSpin(float[] steps, float min, float max, float value) { _steps = steps; _min = min; _max = max; _value = Math.Clamp(value, min, max); _box = Format(_value); }
+    public event Action? Changed;
+    public float Value
+    {
+        get => _value;
+        set
+        {
+            var v = Math.Clamp(value, _min, _max);
+            if (v == _value) { if (!Editing) Box = Format(v); return; }
+            _value = v;
+            Box = Format(v);
+            Changed?.Invoke();
+        }
+    }
+    public string Text => Format(_value);
+    private static string Format(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    private string _box;
+    public string Box { get => _box; set => Set(ref _box, value); }
+    public bool Editing { get; set; }
+    public void Step(int d)
+    {
+        // Next preset above / below the current value (typed values may sit between presets).
+        float? next = d > 0 ? _steps.Where(x => x > _value + 1e-4f).Cast<float?>().FirstOrDefault()
+                            : _steps.Where(x => x < _value - 1e-4f).Cast<float?>().LastOrDefault();
+        if (next is { } n) Value = n;
+    }
+    /// <summary>Applies the typed text (comma or dot); returns false if it isn't a number.</summary>
+    public bool Commit()
+    {
+        Editing = false;
+        var t = Box.Trim().TrimEnd('x', 'X').Replace(',', '.');
+        if (!float.TryParse(t, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) || float.IsNaN(v))
+        { Box = Format(_value); return false; }
+        Value = v;
+        Box = Format(_value);
+        return true;
+    }
+    private RelayCommand? _up, _down;
+    public RelayCommand UpCommand => _up ??= new RelayCommand(() => Step(+1));
+    public RelayCommand DownCommand => _down ??= new RelayCommand(() => Step(-1));
+}
+
 /// <summary>One of the game's leftover debug draw switches (a byte the debug menu toggles).</summary>
 public sealed class DebugViewToggle(string name, string hint, Func<ulong> address, Func<ulong, bool, bool> write, bool inverted = false, bool synced = true) : ViewModelBase
 {
@@ -209,16 +257,28 @@ public sealed partial class MainViewModel
     }
 
     // Game speed: the helper scales each frame's time on the game thread (Game/stub.asm speed part).
-    private float _gameSpeed = 1f;
-    public string GameSpeedText => $"{_gameSpeed:0.0#}x";
-    public RelayCommand GameSpeedUpCommand => _speedUp ??= new RelayCommand(() => ChangeGameSpeed(+1), () => IsAttached);
-    public RelayCommand GameSpeedDownCommand => _speedDown ??= new RelayCommand(() => ChangeGameSpeed(-1), () => IsAttached);
-    public RelayCommand GameSpeedResetCommand => _speedReset ??= new RelayCommand(() => ChangeGameSpeed(0), () => IsAttached);
-    private RelayCommand? _speedUp, _speedDown, _speedReset;
-    private static readonly float[] GameSpeeds = [0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f];
+    private SpeedSpin? _gameSpeedSpin;
+    public SpeedSpin GameSpeedSpin
+    {
+        get
+        {
+            if (_gameSpeedSpin is null)
+            {
+                _gameSpeedSpin = new SpeedSpin([0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f], 0.05f, 5f, 1f);
+                _gameSpeedSpin.Changed += () =>
+                {
+                    if (_gameSpeedOn) ApplyGameSpeed();
+                    else UtilityStatus = $"Game speed set to {GameSpeedText}: tick Game speed to use it.";
+                };
+            }
+            return _gameSpeedSpin;
+        }
+    }
+    private float _gameSpeed => GameSpeedSpin.Value;
+    public string GameSpeedText => $"{GameSpeedSpin.Text}x";
 
     private bool _gameSpeedOn;
-    /// <summary>Game speed on/off (Romain): the arrows choose the speed, this applies it or goes back to normal.</summary>
+    /// <summary>Game speed on/off (Romain): the spin box chooses the speed, this applies it or goes back to normal.</summary>
     public bool GameSpeedOn
     {
         get => _gameSpeedOn;
@@ -228,12 +288,7 @@ public sealed partial class MainViewModel
     private void ChangeGameSpeed(int step)
     {
         if (step == 0) { GameSpeedOn = false; return; }
-        var i = Array.IndexOf(GameSpeeds, _gameSpeed);
-        if (i < 0) i = 4;
-        _gameSpeed = GameSpeeds[Math.Clamp(i + step, 0, GameSpeeds.Length - 1)];
-        OnPropertyChanged(nameof(GameSpeedText));
-        if (_gameSpeedOn) ApplyGameSpeed();
-        else UtilityStatus = $"Game speed set to {GameSpeedText}: tick Game speed to use it.";
+        GameSpeedSpin.Step(step);
     }
 
     private void ApplyGameSpeed()
@@ -247,12 +302,23 @@ public sealed partial class MainViewModel
     // default 1.0, update at BN 0x1E196B2). Scaling the animation, not the frame time, so it works at 30 FPS too.
     private const int AnimModule = 0x30, AnimPlaySpeed = 0x374;
     private const ulong AnimModuleVtable = 0x5335030;
-    private float _charSpeed = 1.5f;
-    public string CharSpeedText => $"{_charSpeed:0.0#}x";
-    private RelayCommand? _charUp, _charDown;
-    public RelayCommand CharSpeedUpCommand => _charUp ??= new RelayCommand(() => ChangeCharSpeed(+1), () => IsAttached);
-    public RelayCommand CharSpeedDownCommand => _charDown ??= new RelayCommand(() => ChangeCharSpeed(-1), () => IsAttached);
-    private static readonly float[] CharSpeeds = [0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f];
+    private SpeedSpin? _charSpeedSpin;
+    public SpeedSpin CharSpeedSpin
+    {
+        get
+        {
+            if (_charSpeedSpin is null)
+            {
+                // Steps chosen by Romain (0.2.265 test).
+                _charSpeedSpin = new SpeedSpin([0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f], 0.05f, 5f, 1.5f);
+                _charSpeedSpin.Changed += () =>
+                    UtilityStatus = _charSpeedOn ? ApplyCharSpeed(true) : $"Character speed set to {CharSpeedText}: tick Character speed to use it.";
+            }
+            return _charSpeedSpin;
+        }
+    }
+    private float _charSpeed => CharSpeedSpin.Value;
+    public string CharSpeedText => $"{CharSpeedSpin.Text}x";
     private bool _charSpeedOn;
     public bool CharSpeedOn
     {
@@ -260,14 +326,7 @@ public sealed partial class MainViewModel
         set { if (Set(ref _charSpeedOn, value)) UtilityStatus = ApplyCharSpeed(true); }
     }
 
-    private void ChangeCharSpeed(int step)
-    {
-        var i = Array.IndexOf(CharSpeeds, _charSpeed);
-        if (i < 0) i = 3;
-        _charSpeed = CharSpeeds[Math.Clamp(i + step, 0, CharSpeeds.Length - 1)];
-        OnPropertyChanged(nameof(CharSpeedText));
-        UtilityStatus = _charSpeedOn ? ApplyCharSpeed(true) : $"Character speed set to {CharSpeedText}: tick Character speed to use it.";
-    }
+    private void ChangeCharSpeed(int step) => CharSpeedSpin.Step(step);
 
     private string ApplyCharSpeed(bool report)
     {
@@ -385,30 +444,20 @@ public sealed partial class MainViewModel
 
     // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
-    public static float[] NoClipSpeeds { get; } = { 2f, 5f, 7.5f, 10f, 15f, 20f };
-    private float _noClipSpeed = float.NaN;
-    private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Math.Min(Settings.NoClipSpeed, 20f) : 5f) : _noClipSpeed;
-    public float NoClipSpeed
+    private SpeedSpin? _noClipSpin;
+    public SpeedSpin NoClipSpeedSpin
     {
-        get => NoClipSpeedValue;
-        set
+        get
         {
-            if (!Set(ref _noClipSpeed, value)) return;
-            OnPropertyChanged(nameof(NoClipSpeedText));
-            Settings.NoClipSpeed = value;
-            Settings.Save();
+            if (_noClipSpin is null)
+            {
+                _noClipSpin = new SpeedSpin([2f, 5f, 7.5f, 10f, 15f, 20f], 0.5f, 20f, Settings.NoClipSpeed > 0 ? Settings.NoClipSpeed : 5f);
+                _noClipSpin.Changed += () => { Settings.NoClipSpeed = _noClipSpin.Value; Settings.Save(); };
+            }
+            return _noClipSpin;
         }
     }
-    public string NoClipSpeedText => $"{NoClipSpeedValue:0.#} m/s";
-    private RelayCommand? _clipFaster, _clipSlower;
-    public RelayCommand NoClipFasterCommand => _clipFaster ??= new RelayCommand(() => StepNoClipSpeed(1));
-    public RelayCommand NoClipSlowerCommand => _clipSlower ??= new RelayCommand(() => StepNoClipSpeed(-1));
-    private void StepNoClipSpeed(int d)
-    {
-        var i = Array.IndexOf(NoClipSpeeds, NoClipSpeedValue);
-        if (i < 0) i = Array.FindLastIndex(NoClipSpeeds, v => v <= NoClipSpeedValue);
-        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 1 : i) + d, 0, NoClipSpeeds.Length - 1)];
-    }
+    private float NoClipSpeedValue => NoClipSpeedSpin.Value;
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;
     private float _flyUpSent = float.NaN, _flyBoostSent = float.NaN;
