@@ -209,6 +209,9 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.CharSpeed", "Toggle: Character speed", () => CharSpeedOn = !CharSpeedOn));
         HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Up", "Character speed: faster", () => ChangeCharSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Down", "Character speed: slower", () => ChangeCharSpeed(-1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.EnemySpeed", "Toggle: Enemy speed", () => EnemySpeedOn = !EnemySpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Up", "Enemy speed: faster", () => EnemySpeedSpin.Step(+1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Down", "Enemy speed: slower", () => EnemySpeedSpin.Step(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
 
@@ -562,6 +565,7 @@ public sealed partial class MainViewModel
         TickDebugViews();
         if (_noClip) ApplyNoClip(true, false);
         if (_charSpeedOn) ApplyCharSpeed(false);
+        TickEnemySpeed();
         if (_infinitePoise) ApplyPoise(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)

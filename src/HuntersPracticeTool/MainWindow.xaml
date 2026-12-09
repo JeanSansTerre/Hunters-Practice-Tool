@@ -373,6 +373,12 @@
                                     <ContentControl Content="{Binding CharSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
                                     <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down every other character's animations"/>
+                                    <ContentControl Content="{Binding EnemySpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
+                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
+                                    <CheckBox Content="Lock-on target only" IsChecked="{Binding EnemySpeedTargetOnly}" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Only the enemy you last locked on to (it keeps the speed after you unlock, until you lock on to another)"/>
+                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
