@@ -307,6 +307,7 @@ public sealed partial class MainViewModel
     private void DetachMilestone2()
     {
         _moves.Reset();
+        _actionMask?.Reset();
         MovesStatus = "Waiting for the game.";
         _pending = null;
         _bossWindow?.Update([]);

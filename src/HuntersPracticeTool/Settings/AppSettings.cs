@@ -40,6 +40,8 @@ public sealed class AppSettings
     public double? TargetWindowWidth { get; set; }
     public bool BossWindowDetails { get; set; } = true;
     public bool BossWindowLimbs { get; set; } = true;
+    /// <summary>No clip flying speed in m/s (Utility tab), remembered between sessions.</summary>
+    public float NoClipSpeed { get; set; } = 5f;
     public double? BossWindowLeft { get; set; }
     public double? BossWindowTop { get; set; }
     /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>

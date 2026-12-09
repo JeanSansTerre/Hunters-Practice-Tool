@@ -287,6 +287,7 @@ public sealed partial class MainViewModel
     // debug switch "マップヒット無効デバッグ" (map hit off) at byte +0x288 (debug menu entry BN 0x1917EC6). The chr's
     // debug display (BN 0x1CD054F) shows "No Gravity 重力無視" as bit 6 of byte chr+0x1E1. Both are set every tick
     // while on; the up / down buttons move the player 1.5 m with the same-map teleport.
+    private ActionMask? _actionMask;
     private bool _noClipWalls = true;
     /// <summary>Part of No clip: the game's DisableMapHit bit, separate so it can be tested on its own.</summary>
     public bool NoClipWalls
@@ -303,6 +304,10 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _noClip, value)) return;
             UtilityStatus = ApplyNoClip(value, true);
+            // While flying, L2 / R2 (Arm_L2 3, Arm_R2 1) only move you: hide them from the move script.
+            _actionMask ??= new ActionMask(_game);
+            var maskError = _actionMask.SetMask(value ? ~((1UL << 1) | (1UL << 3)) : ulong.MaxValue);
+            if (maskError is not null) UtilityStatus += $" L2/R2 still attack ({maskError}).";
             _noClipTimer ??= CreateNoClipTimer();
             if (value) { _noClipLast = DateTime.UtcNow; _noClipPrev = null; _noClipTimer.Start(); } else _noClipTimer.Stop();
         }
@@ -311,15 +316,26 @@ public sealed partial class MainViewModel
     // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
     public static float[] NoClipSpeeds { get; } = { 2f, 5f, 10f, 20f, 40f };
-    private float _noClipSpeed = 5f;
-    public float NoClipSpeed { get => _noClipSpeed; set { if (Set(ref _noClipSpeed, value)) OnPropertyChanged(nameof(NoClipSpeedText)); } }
-    public string NoClipSpeedText => $"{_noClipSpeed:0} m/s";
+    private float _noClipSpeed = float.NaN;
+    private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Settings.NoClipSpeed : 5f) : _noClipSpeed;
+    public float NoClipSpeed
+    {
+        get => NoClipSpeedValue;
+        set
+        {
+            if (!Set(ref _noClipSpeed, value)) return;
+            OnPropertyChanged(nameof(NoClipSpeedText));
+            Settings.NoClipSpeed = value;
+            Settings.Save();
+        }
+    }
+    public string NoClipSpeedText => $"{NoClipSpeedValue:0} m/s";
     private RelayCommand? _clipFaster, _clipSlower;
     public RelayCommand NoClipFasterCommand => _clipFaster ??= new RelayCommand(() => StepNoClipSpeed(1));
     public RelayCommand NoClipSlowerCommand => _clipSlower ??= new RelayCommand(() => StepNoClipSpeed(-1));
     private void StepNoClipSpeed(int d)
     {
-        var i = Array.IndexOf(NoClipSpeeds, _noClipSpeed);
+        var i = Array.IndexOf(NoClipSpeeds, NoClipSpeedValue);
         NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 1 : i) + d, 0, NoClipSpeeds.Length - 1)];
     }
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
@@ -349,10 +365,10 @@ public sealed partial class MainViewModel
         if (_noClipPrev is { } q)
         {
             float dx = p.X - q.X, dz = p.Z - q.Z;
-            float boost = Math.Max(0, _noClipSpeed / 2f - 1f);
+            float boost = Math.Max(0, NoClipSpeedValue / 2f - 1f);
             if (dx * dx + dz * dz < 1f) { bx = dx * boost; bz = dz * boost; }
         }
-        float step = _noClipSpeed * dt;
+        float step = NoClipSpeedValue * dt;
         if (vert == 0 && bx == 0 && bz == 0) { _noClipPrev = (p.X, p.Z); return; }
         float nx = p.X + bx, nz = p.Z + bz;
         _game.Teleport(nx, p.Y + vert * step, nz, p.Yaw);
