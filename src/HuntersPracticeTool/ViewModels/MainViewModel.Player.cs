@@ -157,6 +157,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Up", "No clip: move up", () => NoClipMove(1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: move down", () => NoClipMove(-1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.GameSpeed", "Toggle: Game speed", () => GameSpeedOn = !GameSpeedOn));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
 
@@ -213,15 +214,30 @@ public sealed partial class MainViewModel
     private RelayCommand? _speedUp, _speedDown, _speedReset;
     private static readonly float[] GameSpeeds = [0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f];
 
+    private bool _gameSpeedOn;
+    /// <summary>Game speed on/off (Romain): the arrows choose the speed, this applies it or goes back to normal.</summary>
+    public bool GameSpeedOn
+    {
+        get => _gameSpeedOn;
+        set { if (Set(ref _gameSpeedOn, value)) ApplyGameSpeed(); }
+    }
+
     private void ChangeGameSpeed(int step)
     {
+        if (step == 0) { GameSpeedOn = false; return; }
         var i = Array.IndexOf(GameSpeeds, _gameSpeed);
         if (i < 0) i = 4;
-        var next = step == 0 ? 1f : GameSpeeds[Math.Clamp(i + step, 0, GameSpeeds.Length - 1)];
-        if (!_items.SetGameSpeed(next)) { UtilityStatus = "Game speed: " + _items.Status; return; }
-        _gameSpeed = next;
+        _gameSpeed = GameSpeeds[Math.Clamp(i + step, 0, GameSpeeds.Length - 1)];
         OnPropertyChanged(nameof(GameSpeedText));
-        UtilityStatus = $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".");
+        if (_gameSpeedOn) ApplyGameSpeed();
+        else UtilityStatus = $"Game speed set to {GameSpeedText}: tick Game speed to use it.";
+    }
+
+    private void ApplyGameSpeed()
+    {
+        var next = _gameSpeedOn ? _gameSpeed : 1f;
+        if (!_items.SetGameSpeed(next)) { UtilityStatus = "Game speed: " + _items.Status; return; }
+        UtilityStatus = _gameSpeedOn ? $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".") : "Game speed normal.";
     }
     public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
     {
@@ -316,9 +332,9 @@ public sealed partial class MainViewModel
 
     // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
-    public static float[] NoClipSpeeds { get; } = { 2f, 5f, 10f, 20f, 40f };
+    public static float[] NoClipSpeeds { get; } = { 2f, 3f, 4f, 5f, 6f, 7f, 8f, 10f, 12f, 15f, 20f };
     private float _noClipSpeed = float.NaN;
-    private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Settings.NoClipSpeed : 5f) : _noClipSpeed;
+    private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Math.Min(Settings.NoClipSpeed, 20f) : 5f) : _noClipSpeed;
     public float NoClipSpeed
     {
         get => NoClipSpeedValue;
@@ -337,7 +353,8 @@ public sealed partial class MainViewModel
     private void StepNoClipSpeed(int d)
     {
         var i = Array.IndexOf(NoClipSpeeds, NoClipSpeedValue);
-        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 1 : i) + d, 0, NoClipSpeeds.Length - 1)];
+        if (i < 0) i = Array.FindLastIndex(NoClipSpeeds, v => v <= NoClipSpeedValue);
+        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 3 : i) + d, 0, NoClipSpeeds.Length - 1)];
     }
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;

@@ -334,11 +334,10 @@
                                 <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
                             </WrapPanel>
                         </GroupBox>
-                        <GroupBox Header="No clip (test)">
+                        <GroupBox Header="No clip">
                             <StackPanel>
-                            <CheckBox Content="Through walls (the game's DisableMapHit)" IsChecked="{Binding NoClipWalls}" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="No clip (walk through walls, no gravity)" IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                <CheckBox Content="No clip (through walls, no gravity, L2 up / R2 down)" IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
                                 <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
@@ -351,11 +350,10 @@
                         <GroupBox Header="Speed">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" >
-                                    <TextBlock Text="Game speed" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <TextBlock Text="{Binding GameSpeedText}" VerticalAlignment="Center" MinWidth="40" Foreground="{StaticResource Fg}"/>
                                     <RepeatButton Content="▼" Command="{Binding GameSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
                                     <RepeatButton Content="▲" Command="{Binding GameSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
-                                    <Button Content="Normal" Command="{Binding GameSpeedResetCommand}" Margin="8,0,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
