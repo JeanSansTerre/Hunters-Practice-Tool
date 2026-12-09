@@ -440,11 +440,11 @@ public sealed class ItemSpawner
     // Other talk menus (handlers in the talk command switch BN 0x2440004) open the same way as shops, but their
     // std::functions hold plain function pointers: vtable image 0x53495C0 (A, builds the menu) and 0x533AED0 (B).
     // A function's Scaleform movie names it: 30 "depository" (storage), 31 "LevelUp", 48 "WeaponUpgrade";
-    // 23 and 87 use "inventory", 84 and 85 "WeaponUpgrade" (meaning still to be checked in game). Image offsets.
+    // Romain identified the rest in game: 23 repair, 87 haze extractor, 84/85 the first-visit starting weapon choice
+    // (right / left hand, not exposed). Image offsets.
     private const ulong FnFunctorVtbl = 0x53495C0, FnFunctorVtblB = 0x533AED0;
     public static readonly (ulong A, ulong B) StorageMenu = (0x1BBA4F0, 0x171F510), LevelUpMenu = (0x1BB7F60, 0x1698550),
-        UpgradeMenu = (0x1BB9D00, 0x1732B10), TalkMenu23 = (0x1BB9780, 0x173C340), TalkMenu84 = (0x1BB89A0, 0),
-        TalkMenu85 = (0x1BB8DA0, 0), TalkMenu87 = (0x1BBA090, 0);
+        UpgradeMenu = (0x1BB9D00, 0x1732B10), RepairMenu = (0x1BB9780, 0x173C340), HazeExtractorMenu = (0x1BBA090, 0);
 
     /// <summary>Opens one of the talk menus above, on the game thread.</summary>
     public async Task<string?> OpenTalkMenuAsync((ulong A, ulong B) fns)
@@ -462,6 +462,28 @@ public sealed class ItemSpawner
             BitConverter.TryWriteBytes(buf.AsSpan(0x58), _game.Abs(fns.B));
             BitConverter.TryWriteBytes(buf.AsSpan(0x70), bAt);
         }
+        if (!m.Write(outAt, buf)) return "Couldn't write the request.";
+        return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
+    }
+
+    // Blood gems and memory altar: talk commands 74 / 75 use lambdas with an int payload (A vtable image 0x53494D0,
+    // B 0x5349480): 0 builds "GemEquip/Weapon" (blood gems, image 0x1BBAA90), 1 "GemEquip/Body" (runes, 0x1BBB050).
+    private const ulong GemMenuAVtbl = 0x53494D0, GemMenuBVtbl = 0x5349480;
+
+    /// <summary>Opens the blood gem menu (runes = false) or the memory altar (runes = true), on the game thread.</summary>
+    public async Task<string?> OpenGemMenuAsync(bool runes)
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var m = _game.Memory!;
+        ulong outAt = _cave + CallBuffer, aAt = outAt + 0x20, bAt = outAt + 0x50;
+        var buf = new byte[0x80];
+        ulong mode = runes ? 1UL : 0UL;
+        BitConverter.TryWriteBytes(buf.AsSpan(0x20), _game.Abs(GemMenuAVtbl));
+        BitConverter.TryWriteBytes(buf.AsSpan(0x28), mode);
+        BitConverter.TryWriteBytes(buf.AsSpan(0x40), aAt);
+        BitConverter.TryWriteBytes(buf.AsSpan(0x50), _game.Abs(GemMenuBVtbl));
+        BitConverter.TryWriteBytes(buf.AsSpan(0x58), mode);
+        BitConverter.TryWriteBytes(buf.AsSpan(0x70), bAt);
         if (!m.Write(outAt, buf)) return "Couldn't write the request.";
         return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
     }

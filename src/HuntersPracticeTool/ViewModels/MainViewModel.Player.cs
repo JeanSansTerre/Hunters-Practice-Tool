@@ -144,6 +144,10 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.Storage", "Open storage", () => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.UpgradeWeapon", "Open weapon upgrade", () => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.BloodGems", "Open blood gems", () => _ = OpenGemMenuAsync(false)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.MemoryAltar", "Open memory altar", () => _ = OpenGemMenuAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.Repair", "Open repair", () => _ = OpenTalkMenuAsync("Repair", ItemSpawner.RepairMenu)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.HazeExtractor", "Open haze extractor", () => _ = OpenTalkMenuAsync("Haze extractor", ItemSpawner.HazeExtractorMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.SellShop", "Open messenger sell shop", () => _ = OpenSellShopAsync()));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
@@ -161,10 +165,17 @@ public sealed partial class MainViewModel
     public RelayCommand StorageCommand => _storage ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu), () => IsAttached);
     public RelayCommand UpgradeWeaponCommand => _upgrade ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu), () => IsAttached);
     public RelayCommand LevelUpCommand => _levelUp ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Level up", ItemSpawner.LevelUpMenu), () => IsAttached);
-    public RelayCommand TestMenu23Command => _t23 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 1", ItemSpawner.TalkMenu23), () => IsAttached);
-    public RelayCommand TestMenu84Command => _t84 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 2", ItemSpawner.TalkMenu84), () => IsAttached);
-    public RelayCommand TestMenu85Command => _t85 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 3", ItemSpawner.TalkMenu85), () => IsAttached);
-    public RelayCommand TestMenu87Command => _t87 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 4", ItemSpawner.TalkMenu87), () => IsAttached);
+    public RelayCommand RepairCommand => _t23 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Repair", ItemSpawner.RepairMenu), () => IsAttached);
+    public RelayCommand HazeExtractorCommand => _t87 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Haze extractor", ItemSpawner.HazeExtractorMenu), () => IsAttached);
+    public RelayCommand BloodGemsCommand => _t84 ??= new RelayCommand(() => _ = OpenGemMenuAsync(false), () => IsAttached);
+    public RelayCommand MemoryAltarCommand => _t85 ??= new RelayCommand(() => _ = OpenGemMenuAsync(true), () => IsAttached);
+
+    private async Task OpenGemMenuAsync(bool runes)
+    {
+        var error = await _items.OpenGemMenuAsync(runes);
+        var name = runes ? "Memory altar" : "Blood gems";
+        UtilityStatus = error is null ? $"{name}: asked the game to open it." : $"{name}: {error}";
+    }
 
     private async Task OpenTalkMenuAsync(string name, (ulong A, ulong B) fns)
     {
