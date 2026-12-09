@@ -141,13 +141,11 @@ public sealed partial class MainViewModel
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
-        InitHurtboxes();
     }
 
     private void TickDebugViews()
     {
         if (_game.Memory is not { } m) return;
-        TickHurtboxes();
         foreach (var v in DebugViews)
             if (v.Synced && v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
     }
@@ -191,6 +189,7 @@ public sealed partial class MainViewModel
         CopyWeaponDataCommand = new RelayCommand(() => _ = CopyWeaponDataAsync(), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoDamage", "Toggle: No damage", () => NoDamage = !NoDamage));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.Storage", "Open storage", () => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu)));
@@ -397,6 +396,27 @@ public sealed partial class MainViewModel
         set { if (Set(ref _infinitePoise, value)) { ApplyPoise(value, true); LastAction = value ? "Infinite poise on" : "Infinite poise off"; } }
     }
 
+    // No damage (player only): the data module's flags ([[chr+0x3B0]+0x20]+0x200) bit 0x8 is the per-character
+    // "no damage" switch. Every damage path checks it next to the global All No Damage byte 0x553E891
+    // (BN 0x1E2BD7E, 0x1E2EA45, 0x1E35B75, 0x1E583F6). Bit 0x4 next to it is the per-character No Dead.
+    private bool _noDamage;
+    public bool NoDamage
+    {
+        get => _noDamage;
+        set { if (Set(ref _noDamage, value)) { ApplyNoDamage(value, true); LastAction = value ? "No damage on" : "No damage off"; } }
+    }
+
+    private void ApplyNoDamage(bool on, bool force)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return;
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return;
+        var data = m.ResolvePointerChain(chr + 0x3B0, 0x20);
+        if (data == 0 || !m.TryRead(data + Offsets.Data_Flags, out ushort f)) return;
+        var want = on ? (ushort)(f | 0x8) : (ushort)(f & ~0x8);
+        if (want != f && (on || force)) m.TryWrite(data + Offsets.Data_Flags, want);
+    }
+
     private void ApplyPoise(bool on, bool force)
     {
         if (_game.Memory is not { } m || !_game.IsAttached) return;
@@ -569,6 +589,7 @@ public sealed partial class MainViewModel
         if (_charSpeedOn) ApplyCharSpeed(false);
         TickEnemySpeed();
         if (_infinitePoise) ApplyPoise(true, false);
+        if (_noDamage) ApplyNoDamage(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
             if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
