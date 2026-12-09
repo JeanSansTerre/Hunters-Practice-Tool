@@ -299,9 +299,17 @@ public sealed partial class MainViewModel
         if (_game.Memory is not { } m || !_game.IsAttached) return "No clip: not attached.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
+        // The switch's debug entry (BN 0x1917E90) sits at vtable slot +0x2E0 of three manipulator classes:
+        // vtables image 0x536F720, 0x536FCA0, 0x5370430. Pick the object under the controller that has one of them.
         ulong man = 0;
+        var seen = new List<string>();
         foreach (var off in new ulong[] { 0x80, 0x280 })
-            if (m.TryRead(ctrl + off, out ulong o) && o != 0 && m.TryRead(o + 8, out ulong back) && back == chr) { man = o; break; }
+        {
+            if (!m.TryRead(ctrl + off, out ulong o) || o == 0 || !m.TryRead(o, out ulong vt)) { seen.Add($"+{off:X}=0"); continue; }
+            var rel = vt - _game.Abs(0);
+            seen.Add($"+{off:X} vtbl img+{rel:X}");
+            if (man == 0 && rel is 0x536F720 or 0x536FCA0 or 0x5370430) man = o;
+        }
         var parts = new List<string>();
         if (man != 0 && m.TryRead(man + 0x288, out byte hit))
         {
@@ -309,7 +317,7 @@ public sealed partial class MainViewModel
             if (hit != want && (on || force)) m.TryWrite(man + 0x288, want);
             parts.Add($"map hit off={want}");
         }
-        else parts.Add("map hit switch not found");
+        else parts.Add("map hit switch not found: " + string.Join(", ", seen));
         if (m.TryRead(chr + 0x1E1, out byte g))
         {
             var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
