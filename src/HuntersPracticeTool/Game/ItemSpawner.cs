@@ -437,6 +437,23 @@ public sealed class ItemSpawner
         return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
     }
 
+    // Sell shop: talk command 46 (OpenSellShop(-1, -1), handler BN 0x24426E9 -> 0x2442FBE) writes the two arguments to
+    // MenuMan ([image 0x5562878]) +0x10E8 / +0x10EC, then calls image 0x1C4B0B0(out 0x18, int), which builds the sell
+    // menu and pushes it on the menu stack. The int (from the talking NPC) is only used by its fallback path.
+    private const ulong MenuManPtr = 0x5562878, OpenSellShopFn = 0x1C4B0B0;
+
+    /// <summary>Opens the messengers' sell menu, on the game thread.</summary>
+    public async Task<string?> OpenSellShopAsync()
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var m = _game.Memory!;
+        var menu = m.ResolvePointerChain(_game.Abs(MenuManPtr));
+        if (menu == 0) return "The game's menu manager isn't there yet.";
+        if (!m.TryWrite(menu + 0x10E8, -1) || !m.TryWrite(menu + 0x10EC, -1)) return "Couldn't write the request.";
+        if (!m.Write(_cave + CallBuffer, new byte[0x20])) return "Couldn't write the request.";
+        return await CallAsync(OpenSellShopFn, _cave + CallBuffer, 0, 0);
+    }
+
     // The player's durability change (image 0x18FBAB0: PlayerIns, equip slot 0-7, delta), which calls the game's
     // ChangeDurability (0x14D24E0, LanternEngine's "repair weapons" cheat) and updates the weapon's durability state.
     // The game clamps the result to 0..max. Slots: left hand 2*i, right hand 2*i+1, i = active index at [[chr+0x4B8]+0x10]
