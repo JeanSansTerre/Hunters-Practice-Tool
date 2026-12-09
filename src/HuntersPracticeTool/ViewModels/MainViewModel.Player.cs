@@ -291,7 +291,57 @@ public sealed partial class MainViewModel
     public bool NoClip
     {
         get => _noClip;
-        set { if (Set(ref _noClip, value)) { UtilityStatus = ApplyNoClip(value, true); } }
+        set
+        {
+            if (!Set(ref _noClip, value)) return;
+            UtilityStatus = ApplyNoClip(value, true);
+            _noClipTimer ??= CreateNoClipTimer();
+            if (value) { _noClipLast = DateTime.UtcNow; _noClipTimer.Start(); } else _noClipTimer.Stop();
+        }
+    }
+
+    // Flying: while No clip is on, L2 moves up and R2 down (analog), and the left stick pushes you along your facing
+    // at the chosen speed on top of the game's own walk. Runs at ~60 Hz with the same-map teleport.
+    public static float[] NoClipSpeeds { get; } = { 2f, 5f, 10f, 20f, 40f };
+    private float _noClipSpeed = 5f;
+    public float NoClipSpeed { get => _noClipSpeed; set { if (Set(ref _noClipSpeed, value)) OnPropertyChanged(nameof(NoClipSpeedText)); } }
+    public string NoClipSpeedText => $"{_noClipSpeed:0} m/s";
+    private RelayCommand? _clipFaster, _clipSlower;
+    public RelayCommand NoClipFasterCommand => _clipFaster ??= new RelayCommand(() => StepNoClipSpeed(1));
+    public RelayCommand NoClipSlowerCommand => _clipSlower ??= new RelayCommand(() => StepNoClipSpeed(-1));
+    private void StepNoClipSpeed(int d)
+    {
+        var i = Array.IndexOf(NoClipSpeeds, _noClipSpeed);
+        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 1 : i) + d, 0, NoClipSpeeds.Length - 1)];
+    }
+    private System.Windows.Threading.DispatcherTimer? _noClipTimer;
+    private DateTime _noClipLast;
+
+    private System.Windows.Threading.DispatcherTimer CreateNoClipTimer()
+    {
+        var t = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(16) };
+        t.Tick += (_, _) => NoClipFly();
+        return t;
+    }
+
+    private void NoClipFly()
+    {
+        var now = DateTime.UtcNow;
+        var dt = (float)Math.Min((now - _noClipLast).TotalSeconds, 0.1);
+        _noClipLast = now;
+        if (!_noClip || !IsAttached) return;
+        var (l, r, sx, sy) = HuntersPracticeTool.Native.XInput.Analog();
+        float vert = (l > 0.1f ? l : 0) - (r > 0.1f ? r : 0);
+        float mag = MathF.Sqrt(sx * sx + sy * sy);
+        if (mag < 0.25f) mag = 0;
+        // Extra push only above walking pace: the game already walks you at about 2 m/s.
+        float push = mag * Math.Max(0, _noClipSpeed - 2f);
+        if (vert == 0 && push == 0) return;
+        var pos = _game.ReadPosition();
+        if (pos is not { } p) return;
+        float step = _noClipSpeed * dt;
+        float fx = MathF.Sin(p.Yaw) * push * dt, fz = MathF.Cos(p.Yaw) * push * dt;
+        _game.Teleport(p.X + fx, p.Y + vert * step, p.Z + fz, p.Yaw);
     }
 
     private string ApplyNoClip(bool on, bool force)
