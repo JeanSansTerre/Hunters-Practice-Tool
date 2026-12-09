@@ -32,7 +32,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
         "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
-        "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" => "Utility",
+        "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" or "Menu.Storage" or "Menu.UpgradeWeapon" => "Utility",
         _ => "Game",
     };
     public Action Run { get; }

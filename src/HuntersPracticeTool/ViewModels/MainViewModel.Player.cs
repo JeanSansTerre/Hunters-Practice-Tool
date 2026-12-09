@@ -142,6 +142,8 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.Storage", "Open storage", () => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.UpgradeWeapon", "Open weapon upgrade", () => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.SellShop", "Open messenger sell shop", () => _ = OpenSellShopAsync()));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
@@ -154,6 +156,21 @@ public sealed partial class MainViewModel
     public RelayCommand MessengerShopCommand => _msgShop ??= new RelayCommand(() => _ = OpenShopAsync("Messenger shop", 100000, 109999), () => IsAttached);
     public RelayCommand InsightShopCommand => _insShop ??= new RelayCommand(() => _ = OpenShopAsync("Insight shop", 200000, 200099), () => IsAttached);
     private RelayCommand? _msgShop, _insShop;
+
+    private RelayCommand? _storage, _upgrade, _levelUp, _t23, _t84, _t85, _t87;
+    public RelayCommand StorageCommand => _storage ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu), () => IsAttached);
+    public RelayCommand UpgradeWeaponCommand => _upgrade ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu), () => IsAttached);
+    public RelayCommand LevelUpCommand => _levelUp ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Level up", ItemSpawner.LevelUpMenu), () => IsAttached);
+    public RelayCommand TestMenu23Command => _t23 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 1", ItemSpawner.TalkMenu23), () => IsAttached);
+    public RelayCommand TestMenu84Command => _t84 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 2", ItemSpawner.TalkMenu84), () => IsAttached);
+    public RelayCommand TestMenu85Command => _t85 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 3", ItemSpawner.TalkMenu85), () => IsAttached);
+    public RelayCommand TestMenu87Command => _t87 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Test menu 4", ItemSpawner.TalkMenu87), () => IsAttached);
+
+    private async Task OpenTalkMenuAsync(string name, (ulong A, ulong B) fns)
+    {
+        var error = await _items.OpenTalkMenuAsync(fns);
+        UtilityStatus = error is null ? $"{name}: asked the game to open it." : $"{name}: {error}";
+    }
 
     private RelayCommand? _sellShop;
     public RelayCommand SellShopCommand => _sellShop ??= new RelayCommand(() => _ = OpenSellShopAsync(), () => IsAttached);

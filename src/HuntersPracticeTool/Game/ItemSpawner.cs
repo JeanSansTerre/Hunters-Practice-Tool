@@ -437,6 +437,35 @@ public sealed class ItemSpawner
         return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
     }
 
+    // Other talk menus (handlers in the talk command switch BN 0x2440004) open the same way as shops, but their
+    // std::functions hold plain function pointers: vtable image 0x53495C0 (A, builds the menu) and 0x533AED0 (B).
+    // A function's Scaleform movie names it: 30 "depository" (storage), 31 "LevelUp", 48 "WeaponUpgrade";
+    // 23 and 87 use "inventory", 84 and 85 "WeaponUpgrade" (meaning still to be checked in game). Image offsets.
+    private const ulong FnFunctorVtbl = 0x53495C0, FnFunctorVtblB = 0x533AED0;
+    public static readonly (ulong A, ulong B) StorageMenu = (0x1BBA4F0, 0x171F510), LevelUpMenu = (0x1BB7F60, 0x1698550),
+        UpgradeMenu = (0x1BB9D00, 0x1732B10), TalkMenu23 = (0x1BB9780, 0x173C340), TalkMenu84 = (0x1BB89A0, 0),
+        TalkMenu85 = (0x1BB8DA0, 0), TalkMenu87 = (0x1BBA090, 0);
+
+    /// <summary>Opens one of the talk menus above, on the game thread.</summary>
+    public async Task<string?> OpenTalkMenuAsync((ulong A, ulong B) fns)
+    {
+        if (_cave == 0 && !Install()) return Status;
+        var m = _game.Memory!;
+        ulong outAt = _cave + CallBuffer, aAt = outAt + 0x20, bAt = outAt + 0x50;
+        var buf = new byte[0x80];
+        BitConverter.TryWriteBytes(buf.AsSpan(0x20), _game.Abs(FnFunctorVtbl));
+        BitConverter.TryWriteBytes(buf.AsSpan(0x28), _game.Abs(fns.A));
+        BitConverter.TryWriteBytes(buf.AsSpan(0x40), aAt);
+        if (fns.B != 0)
+        {
+            BitConverter.TryWriteBytes(buf.AsSpan(0x50), _game.Abs(FnFunctorVtblB));
+            BitConverter.TryWriteBytes(buf.AsSpan(0x58), _game.Abs(fns.B));
+            BitConverter.TryWriteBytes(buf.AsSpan(0x70), bAt);
+        }
+        if (!m.Write(outAt, buf)) return "Couldn't write the request.";
+        return await CallAsync(OpenMenuJobFn, outAt, aAt, bAt);
+    }
+
     // Sell shop: talk command 46 (OpenSellShop(-1, -1), handler BN 0x24426E9 -> 0x2442FBE) writes the two arguments to
     // MenuMan ([image 0x5562878]) +0x10E8 / +0x10EC, then calls image 0x1C4B0B0(out 0x18, int), which builds the sell
     // menu and pushes it on the menu stack. The int (from the talking NPC) is only used by its fallback path.

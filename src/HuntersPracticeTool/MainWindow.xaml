@@ -306,6 +306,17 @@
                                 <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
                                 <Button Content="Sell shop" Command="{Binding SellShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' sell menu anywhere"/>
                                 <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                                <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,2,8,2" ToolTip="Opens the Hunter's Dream storage anywhere"/>
+                                <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
+                                <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,2,8,2" ToolTip="Opens the Doll's level up menu anywhere"/>
+                            </WrapPanel>
+                        </GroupBox>
+                        <GroupBox Header="Menus to identify (tell Claude what each one opens)">
+                            <WrapPanel>
+                                <Button Content="Test menu 1" Command="{Binding TestMenu23Command}" Margin="0,2,8,2"/>
+                                <Button Content="Test menu 2" Command="{Binding TestMenu84Command}" Margin="0,2,8,2"/>
+                                <Button Content="Test menu 3" Command="{Binding TestMenu85Command}" Margin="0,2,8,2"/>
+                                <Button Content="Test menu 4" Command="{Binding TestMenu87Command}" Margin="0,2,8,2"/>
                                 <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
                             </WrapPanel>
                         </GroupBox>
