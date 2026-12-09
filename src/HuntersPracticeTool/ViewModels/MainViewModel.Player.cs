@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using HuntersPracticeTool.Game;
 
@@ -152,6 +153,9 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Down", "Game speed: slower", () => ChangeGameSpeed(-1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoClip", "Toggle: No clip", () => NoClip = !NoClip));
+        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Up", "No clip: move up", () => NoClipMove(1.5f)));
+        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: move down", () => NoClipMove(-1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
@@ -279,9 +283,57 @@ public sealed partial class MainViewModel
         if (want != b && (on || force)) m.TryWrite(module + 0x22, want);
     }
 
+    // No clip (test): the player's manipulator ([[chr+0x58]+0x80 or +0x280], the one whose +8 is the chr) has the
+    // debug switch "マップヒット無効デバッグ" (map hit off) at byte +0x288 (debug menu entry BN 0x1917EC6). The chr's
+    // debug display (BN 0x1CD054F) shows "No Gravity 重力無視" as bit 6 of byte chr+0x1E1. Both are set every tick
+    // while on; the up / down buttons move the player 1.5 m with the same-map teleport.
+    private bool _noClip;
+    public bool NoClip
+    {
+        get => _noClip;
+        set { if (Set(ref _noClip, value)) { UtilityStatus = ApplyNoClip(value, true); } }
+    }
+
+    private string ApplyNoClip(bool on, bool force)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return "No clip: not attached.";
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
+        ulong man = 0;
+        foreach (var off in new ulong[] { 0x80, 0x280 })
+            if (m.TryRead(ctrl + off, out ulong o) && o != 0 && m.TryRead(o + 8, out ulong back) && back == chr) { man = o; break; }
+        var parts = new List<string>();
+        if (man != 0 && m.TryRead(man + 0x288, out byte hit))
+        {
+            byte want = on ? (byte)1 : (byte)0;
+            if (hit != want && (on || force)) m.TryWrite(man + 0x288, want);
+            parts.Add($"map hit off={want}");
+        }
+        else parts.Add("map hit switch not found");
+        if (m.TryRead(chr + 0x1E1, out byte g))
+        {
+            var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
+            if (want != g && (on || force)) m.TryWrite(chr + 0x1E1, want);
+            parts.Add($"no gravity={(on ? 1 : 0)}");
+        }
+        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}).";
+    }
+
+    private void NoClipMove(float dy)
+    {
+        var pos = _game.ReadPosition();
+        if (pos is not { } p) { UtilityStatus = "No clip: couldn't read your position."; return; }
+        UtilityStatus = _game.Teleport(p.X, p.Y + dy, p.Z, p.Yaw) ? $"Moved {(dy > 0 ? "up" : "down")}." : "Couldn't move you.";
+    }
+
+    private RelayCommand? _clipUp, _clipDown;
+    public RelayCommand NoClipUpCommand => _clipUp ??= new RelayCommand(() => NoClipMove(1.5f), () => IsAttached);
+    public RelayCommand NoClipDownCommand => _clipDown ??= new RelayCommand(() => NoClipMove(-1.5f), () => IsAttached);
+
     private void TickStats()
     {
         TickDebugViews();
+        if (_noClip) ApplyNoClip(true, false);
         if (_infinitePoise) ApplyPoise(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
