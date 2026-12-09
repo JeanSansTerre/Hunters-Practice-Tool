@@ -340,7 +340,7 @@ public sealed partial class MainViewModel
 
     // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
-    public static float[] NoClipSpeeds { get; } = { 2f, 3f, 4f, 5f, 7.5f, 10f, 15f, 20f };
+    public static float[] NoClipSpeeds { get; } = { 2f, 5f, 7.5f, 10f, 15f, 20f };
     private float _noClipSpeed = float.NaN;
     private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Math.Min(Settings.NoClipSpeed, 20f) : 5f) : _noClipSpeed;
     public float NoClipSpeed
@@ -362,7 +362,7 @@ public sealed partial class MainViewModel
     {
         var i = Array.IndexOf(NoClipSpeeds, NoClipSpeedValue);
         if (i < 0) i = Array.FindLastIndex(NoClipSpeeds, v => v <= NoClipSpeedValue);
-        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 3 : i) + d, 0, NoClipSpeeds.Length - 1)];
+        NoClipSpeed = NoClipSpeeds[Math.Clamp((i < 0 ? 1 : i) + d, 0, NoClipSpeeds.Length - 1)];
     }
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;
