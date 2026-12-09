@@ -197,6 +197,8 @@
                                 <WrapPanel>
                                     <Button Content="Repair right-hand weapon" Command="{Binding RepairWeaponCommand}" Margin="0,2,8,2"/>
                                     <Button Content="Break right-hand weapon" Command="{Binding BreakWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
+                                    <Button Content="Repair left-hand weapon" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,8,2"/>
+                                    <Button Content="Break left-hand weapon" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
                                     <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,8,2" ToolTip="Give 5 Blood Bullets"/>
                                     <Button Content="Open gem slots" Command="{Binding OpenGemSlotsCommand}" Margin="0,2,8,2" ToolTip="Opens the gem slots each of your weapons should have at its upgrade level (+1, +3, +6). Weapons the tool gives get this automatically."/>
                                     <Button Content="Copy weapon data" Command="{Binding CopyWeaponDataCommand}" Margin="0,2,8,2" ToolTip="Copies the game's data for your right-hand weapon, to help Claude find the gem slots"/>
@@ -210,6 +212,8 @@
                                 <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
                                 <CheckBox Content="No damage (hits still land, your HP doesn't drop)" IsChecked="{Binding NoDamage}"/>
                                 <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
+                                <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
+                                <CheckBox Content="Immune to frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
                                 <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
                         </GroupBox>

@@ -640,16 +640,19 @@ public sealed class ItemSpawner
     // for the right hand (+0xC left), as the game's own code (image 0x18FB890) computes them.
     private const ulong PlayerDurabilityFn = 0x18FBAB0;
 
-    /// <summary>Repairs (<paramref name="repair"/> true) or breaks the weapon in the active right-hand slot.</summary>
-    public async Task<string?> SetRightWeaponDurabilityAsync(bool repair)
+    /// <summary>Repairs (<paramref name="repair"/> true) or breaks the weapon in the active right-hand (or left-hand) slot.</summary>
+    public async Task<string?> SetRightWeaponDurabilityAsync(bool repair) => await SetWeaponDurabilityAsync(repair, false);
+
+    public async Task<string?> SetWeaponDurabilityAsync(bool repair, bool left)
     {
         var m = _game.Memory;
         if (m is null || !_game.IsAttached) return "Waiting for the game.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0) return "No character loaded.";
         var asm = m.ResolvePointerChain(chr + 0x4B8);
-        if (asm == 0 || !m.TryRead(asm + 0x10, out int index) || index is < 0 or > 2) return "Couldn't read the right-hand weapon slot.";
-        var slot = 2 * index + 1;
+        if (asm == 0 || !m.TryRead(asm + (left ? 0xCUL : 0x10UL), out int index) || index is < 0 or > 2)
+            return $"Couldn't read the {(left ? "left" : "right")}-hand weapon slot.";
+        var slot = left ? 2 * index : 2 * index + 1;
         var delta = repair ? 99999 : -99999;
         return await CallAsync(PlayerDurabilityFn, chr, (ulong)slot, unchecked((ulong)(long)delta));
     }

@@ -189,6 +189,10 @@ public sealed partial class MainViewModel
         CopyWeaponDataCommand = new RelayCommand(() => _ = CopyWeaponDataAsync(), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneSlowPoison", "Toggle: Immune to slow poison", () => ImmuneSlowPoison = !ImmuneSlowPoison));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneFrenzy", "Toggle: Immune to frenzy", () => ImmuneFrenzy = !ImmuneFrenzy));
+        HotkeyActions.Add(new HotkeyActionViewModel("RepairLeftWeapon", "Repair left-hand weapon", () => _ = WeaponDurabilityAsync(true, true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("BreakLeftWeapon", "Break left-hand weapon", () => _ = WeaponDurabilityAsync(false, true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoDamage", "Toggle: No damage", () => NoDamage = !NoDamage));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
@@ -373,12 +377,55 @@ public sealed partial class MainViewModel
         catch { PlayerToolStatus = text; }
     }
 
-    private async Task WeaponDurabilityAsync(bool repair)
+    private async Task WeaponDurabilityAsync(bool repair, bool left = false)
     {
         if (!IsAttached) return;
-        var error = await _items.SetRightWeaponDurabilityAsync(repair);
-        PlayerToolStatus = error ?? (repair ? "Right-hand weapon repaired." : "Right-hand weapon broken (durability 0).");
+        var error = await _items.SetWeaponDurabilityAsync(repair, left);
+        var hand = left ? "Left" : "Right";
+        PlayerToolStatus = error ?? (repair ? $"{hand}-hand weapon repaired." : $"{hand}-hand weapon broken (durability 0).");
         LastAction = PlayerToolStatus;
+    }
+    private RelayCommand? _repairLeft, _breakLeft;
+    public RelayCommand RepairLeftWeaponCommand => _repairLeft ??= new RelayCommand(() => _ = WeaponDurabilityAsync(true, true), () => IsAttached);
+    public RelayCommand BreakLeftWeaponCommand => _breakLeft ??= new RelayCommand(() => _ = WeaponDurabilityAsync(false, true), () => IsAttached);
+
+    // Status immunity (player): the resist module [chr+0x3B0]+0x28 keeps the current buildup at +0x10 (5 ints: slow
+    // poison, rapid poison, bleed, frenzy, beasthood) and the limits at +0x24. While on, the buildup is kept at 0 every
+    // tick and the limit is raised so one big hit can't fill it; the original limit is put back when turned off.
+    private bool _immunePoison, _immuneFrenzy;
+    private readonly int?[] _savedLimit = new int?[5];
+    public bool ImmuneSlowPoison
+    {
+        get => _immunePoison;
+        set { if (Set(ref _immunePoison, value)) { ApplyImmunity(0, value); LastAction = value ? "Immune to slow poison" : "Slow poison back to normal"; } }
+    }
+    public bool ImmuneFrenzy
+    {
+        get => _immuneFrenzy;
+        set { if (Set(ref _immuneFrenzy, value)) { ApplyImmunity(3, value); LastAction = value ? "Immune to frenzy" : "Frenzy back to normal"; } }
+    }
+
+    private void ApplyImmunity(int gauge, bool on)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached || _game.IsLoading()) return;
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return;
+        var resist = m.ResolvePointerChain(chr + 0x3B0, Offsets.Modules_Resist);
+        if (resist == 0) return;
+        var cur = resist + (ulong)Offsets.Resist_Current + (ulong)(gauge * 4);
+        var lim = resist + (ulong)Offsets.Resist_Current + 20 + (ulong)(gauge * 4);
+        if (!m.TryRead(lim, out int limit)) return;
+        const int Huge = 1_000_000;
+        if (on)
+        {
+            if (limit != Huge) { _savedLimit[gauge] = limit; m.TryWrite(lim, Huge); }
+            if (m.TryRead(cur, out int c) && c != 0) m.TryWrite(cur, 0);
+        }
+        else
+        {
+            if (limit == Huge && _savedLimit[gauge] is { } old) m.TryWrite(lim, old);
+            _savedLimit[gauge] = null;
+        }
     }
 
     private ulong PlayerData() => _game.Memory is { } m && _game.IsAttached ? m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8) : 0;
@@ -590,6 +637,8 @@ public sealed partial class MainViewModel
         TickEnemySpeed();
         if (_infinitePoise) ApplyPoise(true, false);
         if (_noDamage) ApplyNoDamage(true, false);
+        if (_immunePoison) ApplyImmunity(0, true);
+        if (_immuneFrenzy) ApplyImmunity(3, true);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
             if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";
