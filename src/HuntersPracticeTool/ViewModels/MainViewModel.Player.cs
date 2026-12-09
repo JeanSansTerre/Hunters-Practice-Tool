@@ -329,7 +329,7 @@ public sealed partial class MainViewModel
         var now = DateTime.UtcNow;
         var dt = (float)Math.Min((now - _noClipLast).TotalSeconds, 0.1);
         _noClipLast = now;
-        if (!_noClip || !IsAttached) return;
+        if (!_noClip || !IsAttached || _game.IsLoading()) return;
         var (l, r, sx, sy) = HuntersPracticeTool.Native.XInput.Analog();
         float vert = (l > 0.1f ? l : 0) - (r > 0.1f ? r : 0);
         float mag = MathF.Sqrt(sx * sx + sy * sy);
@@ -347,6 +347,7 @@ public sealed partial class MainViewModel
     private string ApplyNoClip(bool on, bool force)
     {
         if (_game.Memory is not { } m || !_game.IsAttached) return "No clip: not attached.";
+        if (_game.IsLoading()) return "No clip: waiting for the game to finish loading.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
         // The switch's debug entry (BN 0x1917E90) sits at vtable slot +0x2E0 of three manipulator classes:
@@ -361,20 +362,16 @@ public sealed partial class MainViewModel
             if (man == 0 && rel is 0x536F720 or 0x536FCA0 or 0x5370430) man = o;
         }
         var parts = new List<string>();
-        if (man != 0 && m.TryRead(man + 0x288, out byte hit))
-        {
-            byte want = on ? (byte)1 : (byte)0;
-            if (hit != want && (on || force)) m.TryWrite(man + 0x288, want);
-            parts.Add($"map hit off={want}");
-        }
-        else parts.Add("map hit switch not found: " + string.Join(", ", seen));
+        // 0.2.253 wrote 1 to manipulator +0x288 here and the game crashed every time (Romain, 3 times): left off.
+        // If an earlier build left it set, put it back to 0.
+        if (man != 0 && m.TryRead(man + 0x288, out byte hit) && hit != 0) m.TryWrite(man + 0x288, (byte)0);
         if (m.TryRead(chr + 0x1E1, out byte g))
         {
             var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
             if (want != g && (on || force)) m.TryWrite(chr + 0x1E1, want);
             parts.Add($"no gravity={(on ? 1 : 0)}");
         }
-        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}).";
+        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}). Walls still block you for now.";
     }
 
     private void NoClipMove(float dy)
