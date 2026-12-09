@@ -189,25 +189,11 @@
                                 <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Hunter's Dream menus">
-                            <WrapPanel>
-                                <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
-                                <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' insight shop anywhere"/>
-                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
-                            </WrapPanel>
-                        </GroupBox>
                         <GroupBox Header="Moves">
                             <StackPanel>
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
                                 <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
                                 <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Text="Game speed" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
-                                    <TextBlock Text="{Binding GameSpeedText}" VerticalAlignment="Center" MinWidth="40" Foreground="{StaticResource Fg}"/>
-                                    <RepeatButton Content="▼" Command="{Binding GameSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
-                                    <RepeatButton Content="▲" Command="{Binding GameSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
-                                    <Button Content="Normal" Command="{Binding GameSpeedResetCommand}" Margin="8,0,0,0"/>
-                                </StackPanel>
                                 <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
                         </GroupBox>
@@ -307,6 +293,33 @@
                                            Text="The developers' own debug drawing, left in the game. Map collision may need an area reload."/>
                             </StackPanel>
                         </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Utility -->
+            <TabItem Header="Utility">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,8">
+                        <GroupBox Header="Hunter's Dream menus">
+                            <WrapPanel>
+                                <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
+                                <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
+                            </WrapPanel>
+                        </GroupBox>
+                        <GroupBox Header="Speed">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" >
+                                    <TextBlock Text="Game speed" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="{Binding GameSpeedText}" VerticalAlignment="Center" MinWidth="40" Foreground="{StaticResource Fg}"/>
+                                    <RepeatButton Content="▼" Command="{Binding GameSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
+                                    <RepeatButton Content="▲" Command="{Binding GameSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
+                                    <Button Content="Normal" Command="{Binding GameSpeedResetCommand}" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

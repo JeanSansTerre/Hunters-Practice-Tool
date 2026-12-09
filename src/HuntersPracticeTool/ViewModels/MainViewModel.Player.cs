@@ -120,6 +120,9 @@ public sealed partial class MainViewModel
     private string _levelText = "-", _playerToolStatus = "";
     public string LevelText { get => _levelText; private set => Set(ref _levelText, value); }
     public string PlayerToolStatus { get => _playerToolStatus; private set => Set(ref _playerToolStatus, value); }
+    private string _utilityStatus = "";
+    /// <summary>Status line of the Utility tab (shops, game speed, character data).</summary>
+    public string UtilityStatus { get => _utilityStatus; private set => Set(ref _utilityStatus, value); }
     public RelayCommand RepairWeaponCommand { get; private set; } = null!;
     public RelayCommand BreakWeaponCommand { get; private set; } = null!;
     private bool _statBusy;
@@ -154,7 +157,7 @@ public sealed partial class MainViewModel
     private async Task OpenShopAsync(string name, int begin, int end, bool insight)
     {
         var error = await _items.OpenShopAsync(begin, end, insight);
-        PlayerToolStatus = error is null ? $"{name}: asked the game to open it." : $"{name}: {error}";
+        UtilityStatus = error is null ? $"{name}: asked the game to open it." : $"{name}: {error}";
     }
 
     // Game speed: the helper scales each frame's time on the game thread (Game/stub.asm speed part).
@@ -171,10 +174,10 @@ public sealed partial class MainViewModel
         var i = Array.IndexOf(GameSpeeds, _gameSpeed);
         if (i < 0) i = 4;
         var next = step == 0 ? 1f : GameSpeeds[Math.Clamp(i + step, 0, GameSpeeds.Length - 1)];
-        if (!_items.SetGameSpeed(next)) { PlayerToolStatus = "Game speed: " + _items.Status; return; }
+        if (!_items.SetGameSpeed(next)) { UtilityStatus = "Game speed: " + _items.Status; return; }
         _gameSpeed = next;
         OnPropertyChanged(nameof(GameSpeedText));
-        PlayerToolStatus = $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".");
+        UtilityStatus = $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".");
     }
     public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
     {
@@ -190,8 +193,8 @@ public sealed partial class MainViewModel
     public RelayCommand CopyCharacterDataCommand => _copyChr ??= new RelayCommand(() =>
     {
         var text = _game.PlayerModulesProbe();
-        try { System.Windows.Clipboard.SetText(text); PlayerToolStatus = "Character data copied: paste it in the thread."; }
-        catch { PlayerToolStatus = text; }
+        try { System.Windows.Clipboard.SetText(text); UtilityStatus = "Character data copied: paste it in the thread."; }
+        catch { UtilityStatus = text; }
     }, () => IsAttached);
     private RelayCommand? _copyChr;
 
