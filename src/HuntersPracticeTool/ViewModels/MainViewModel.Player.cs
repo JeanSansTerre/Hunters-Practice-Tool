@@ -141,8 +141,8 @@ public sealed partial class MainViewModel
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
-        HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999, false)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099, true)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Down", "Game speed: slower", () => ChangeGameSpeed(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
@@ -150,13 +150,13 @@ public sealed partial class MainViewModel
     }
 
     public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
-    public RelayCommand MessengerShopCommand => _msgShop ??= new RelayCommand(() => _ = OpenShopAsync("Messenger shop", 100000, 109999, false), () => IsAttached);
-    public RelayCommand InsightShopCommand => _insShop ??= new RelayCommand(() => _ = OpenShopAsync("Insight shop", 200000, 200099, true), () => IsAttached);
+    public RelayCommand MessengerShopCommand => _msgShop ??= new RelayCommand(() => _ = OpenShopAsync("Messenger shop", 100000, 109999), () => IsAttached);
+    public RelayCommand InsightShopCommand => _insShop ??= new RelayCommand(() => _ = OpenShopAsync("Insight shop", 200000, 200099), () => IsAttached);
     private RelayCommand? _msgShop, _insShop;
 
-    private async Task OpenShopAsync(string name, int begin, int end, bool insight)
+    private async Task OpenShopAsync(string name, int begin, int end)
     {
-        var error = await _items.OpenShopAsync(begin, end, insight);
+        var error = await _items.OpenShopAsync(begin, end);
         UtilityStatus = error is null ? $"{name}: asked the game to open it." : $"{name}: {error}";
     }
 
