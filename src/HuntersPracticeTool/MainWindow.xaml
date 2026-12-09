@@ -347,7 +347,7 @@
                         </GroupBox>
                         <GroupBox Header="Data for Claude">
                             <WrapPanel>
-                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your character's module list, to help Claude find the animation speed"/>
+                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies data about you and your lock-on target, to help Claude find the hurtboxes"/>
                             </WrapPanel>
                         </GroupBox>
                         <GroupBox Header="No clip">

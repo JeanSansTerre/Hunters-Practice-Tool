@@ -167,28 +167,48 @@ public sealed partial class GameConnection
     public string TargetDiagnostics { get; private set; } = "";
     public ulong LastLockOnChr { get; private set; }
 
-    /// <summary>Diagnostic: the player's character modules (chr+0x3B0) with their vtables, and float fields equal to 1.0
-    /// in each, to find the animation speed (DS3 keeps it in the behavior module).</summary>
+    /// <summary>Diagnostic for hurtboxes: for you and your lock-on target, the manipulator's sub-objects and the model
+    /// resources the ragdoll is built from (manipulator init BN 0x1912500: [[[chr+0x30]+0x28]+0x80] type 4 -> +0x98 -> +0xA0).</summary>
     public string PlayerModulesProbe()
     {
         if (!IsAttached || Memory is not { } m) return "not attached";
-        var chr = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
-        if (chr == 0) return "no player";
+        var player = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (player == 0) return "no player";
         string V(ulong v) => v >= Abs(0) && v < Abs(0x6000000) ? $"img+{v - Abs(0):X}" : $"{v:X}";
+        string P(ulong p) => p == 0 ? "0" : m.TryRead(p, out ulong vt) ? $"{p:X}(vt {V(vt)})" : $"{p:X}(?)";
+        ulong R(ulong p) => m.TryRead(p, out ulong v) ? v : 0;
         var sb = new System.Text.StringBuilder();
-        m.TryRead(chr, out ulong cv);
-        sb.AppendLine($"chr {chr:X} vtbl {V(cv)}");
-        if (!m.TryRead(chr + 0x3B0, out ulong mods) || mods == 0) return sb.Append("no modules").ToString();
-        for (ulong off = 0; off < 0xC0; off += 8)
+        ReadLockOnTarget();
+        foreach (var (name, chr) in new[] { ("you", player), ("target", LastLockOnChr) })
         {
-            if (!m.TryRead(mods + off, out ulong mod) || mod == 0) continue;
-            if (!m.TryRead(mod, out ulong vt)) continue;
-            var buf = new byte[0x1000];
-            var ones = new List<string>();
-            if (m.Read(mod, buf))
-                for (var i = 0; i < buf.Length; i += 4)
-                    if (BitConverter.ToSingle(buf, i) == 1f) ones.Add(i.ToString("X"));
-            sb.AppendLine($"+{off:X2} {mod:X} vtbl {V(vt)} 1.0 at: {string.Join(",", ones.Take(40))}");
+            if (chr == 0) { sb.AppendLine($"{name}: none"); continue; }
+            sb.AppendLine($"{name}: chr {P(chr)} +358={(m.TryRead(chr + 0x358, out ushort f) ? f.ToString("X4") : "?")}");
+            var ctrl = R(chr + 0x58);
+            sb.AppendLine($" ctrl {P(ctrl)}");
+            foreach (var off in new ulong[] { 0x80, 0x280 })
+            {
+                var man = R(ctrl + off);
+                if (man == 0) continue;
+                sb.Append($" ctrl+{off:X} {P(man)} +8={(R(man + 8) == chr ? "chr" : R(man + 8).ToString("X"))}");
+                for (ulong o = 0x10; o <= 0x48; o += 8) sb.Append($" +{o:X}={P(R(man + o))}");
+                sb.AppendLine();
+            }
+            var res = R(R(chr + 0x30) + 0x28);
+            sb.Append($" res {P(res)}");
+            foreach (var o in new ulong[] { 0x78, 0x80 })
+            {
+                var r = R(res + o);
+                if (r == 0) { sb.Append($" +{o:X}=0"); continue; }
+                m.TryRead(r + 0x78, out byte type);
+                sb.Append($" +{o:X}={P(r)} type {type} +88={P(R(r + 0x88))} +98={P(R(r + 0x98))}");
+                var d98 = R(r + 0x98);
+                if (d98 != 0) sb.Append($" +98.A0={P(R(d98 + 0xA0))} +98.F0={R(d98 + 0xF0):X}");
+            }
+            sb.AppendLine();
+            var mods = R(chr + 0x3B0);
+            sb.Append(" mods");
+            for (ulong o = 0; o < 0xC0; o += 8) { var md = R(mods + o); if (md != 0) sb.Append($" +{o:X}={V(R(md))}"); }
+            sb.AppendLine();
         }
         return sb.ToString();
     }
