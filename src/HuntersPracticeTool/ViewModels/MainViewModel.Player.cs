@@ -397,12 +397,31 @@ public sealed partial class MainViewModel
     public bool ImmuneSlowPoison
     {
         get => _immunePoison;
-        set { if (Set(ref _immunePoison, value)) { ApplyImmunity(0, value); LastAction = value ? "Immune to slow poison" : "Slow poison back to normal"; } }
+        set { if (Set(ref _immunePoison, value)) { ApplyImmunity(0, value); UpdateImmunityTimer(); LastAction = value ? "Immune to slow poison" : "Slow poison back to normal"; } }
     }
     public bool ImmuneFrenzy
     {
         get => _immuneFrenzy;
-        set { if (Set(ref _immuneFrenzy, value)) { ApplyImmunity(3, value); LastAction = value ? "Immune to frenzy" : "Frenzy back to normal"; } }
+        set { if (Set(ref _immuneFrenzy, value)) { ApplyImmunity(3, value); UpdateImmunityTimer(); LastAction = value ? "Immune to frenzy" : "Frenzy back to normal"; } }
+    }
+
+    // Refilled at ~60 Hz (not only on the 100 ms tick) so the bar barely moves (Romain saw it flicker in 0.2.273).
+    private System.Windows.Threading.DispatcherTimer? _immunityTimer;
+    private void UpdateImmunityTimer()
+    {
+        if (_immunePoison || _immuneFrenzy)
+        {
+            _immunityTimer ??= new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(15) };
+            _immunityTimer.Tick -= ImmunityTick;
+            _immunityTimer.Tick += ImmunityTick;
+            _immunityTimer.Start();
+        }
+        else _immunityTimer?.Stop();
+    }
+    private void ImmunityTick(object? sender, EventArgs e)
+    {
+        if (_immunePoison) ApplyImmunity(0, true);
+        if (_immuneFrenzy) ApplyImmunity(3, true);
     }
 
     private void ApplyImmunity(int gauge, bool on)
