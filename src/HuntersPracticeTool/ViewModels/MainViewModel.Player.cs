@@ -264,7 +264,7 @@ public sealed partial class MainViewModel
         {
             if (_gameSpeedSpin is null)
             {
-                _gameSpeedSpin = new SpeedSpin([0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f], 0.05f, 5f, 1f);
+                _gameSpeedSpin = new SpeedSpin([0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f, 4.5f, 5f], 0.05f, 5f, 1f);
                 _gameSpeedSpin.Changed += () =>
                 {
                     if (_gameSpeedOn) ApplyGameSpeed();
