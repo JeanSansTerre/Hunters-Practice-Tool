@@ -389,11 +389,11 @@ public sealed partial class MainViewModel
     public RelayCommand RepairLeftWeaponCommand => _repairLeft ??= new RelayCommand(() => _ = WeaponDurabilityAsync(true, true), () => IsAttached);
     public RelayCommand BreakLeftWeaponCommand => _breakLeft ??= new RelayCommand(() => _ = WeaponDurabilityAsync(false, true), () => IsAttached);
 
-    // Status immunity (player): the resist module [chr+0x3B0]+0x28 keeps the current buildup at +0x10 (5 ints: slow
-    // poison, rapid poison, bleed, frenzy, beasthood) and the limits at +0x24. While on, the buildup is kept at 0 every
-    // tick and the limit is raised so one big hit can't fill it; the original limit is put back when turned off.
+    // Status immunity (player): the resist module [chr+0x3B0]+0x28 (vtable image 0x5335900, 0x58 bytes) keeps the
+    // REMAINING resistance at +0x10 (5 ints: slow poison, rapid poison, bleed, frenzy, beasthood) and the full value at
+    // +0x24, recomputed by the game (BN 0x1E5C560). Buildup lowers the remaining value and the status triggers at 0
+    // (0.2.272 zeroed it, which triggered it: Romain got poisoned). While on, the remaining value is refilled every tick.
     private bool _immunePoison, _immuneFrenzy;
-    private readonly int?[] _savedLimit = new int?[5];
     public bool ImmuneSlowPoison
     {
         get => _immunePoison;
@@ -407,25 +407,13 @@ public sealed partial class MainViewModel
 
     private void ApplyImmunity(int gauge, bool on)
     {
-        if (_game.Memory is not { } m || !_game.IsAttached || _game.IsLoading()) return;
+        if (!on || _game.Memory is not { } m || !_game.IsAttached || _game.IsLoading()) return;
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0) return;
         var resist = m.ResolvePointerChain(chr + 0x3B0, Offsets.Modules_Resist);
         if (resist == 0) return;
         var cur = resist + (ulong)Offsets.Resist_Current + (ulong)(gauge * 4);
-        var lim = resist + (ulong)Offsets.Resist_Current + 20 + (ulong)(gauge * 4);
-        if (!m.TryRead(lim, out int limit)) return;
-        const int Huge = 1_000_000;
-        if (on)
-        {
-            if (limit != Huge) { _savedLimit[gauge] = limit; m.TryWrite(lim, Huge); }
-            if (m.TryRead(cur, out int c) && c != 0) m.TryWrite(cur, 0);
-        }
-        else
-        {
-            if (limit == Huge && _savedLimit[gauge] is { } old) m.TryWrite(lim, old);
-            _savedLimit[gauge] = null;
-        }
+        if (m.TryRead(cur + 20, out int full) && full > 0 && m.TryRead(cur, out int c) && c != full) m.TryWrite(cur, full);
     }
 
     private ulong PlayerData() => _game.Memory is { } m && _game.IsAttached ? m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8) : 0;
