@@ -97,4 +97,79 @@ speedcode:
     vmulss xmm0, xmm0, [rel $$+0x2D0]
     vmovss [rax+0x264], xmm0
 .sdone:
+    jmp flycode
+
+times 0x700-($-$$) db 0
+; No clip flying, once per frame on the game thread. Data: +0x9C0 u32 on, +0x9C4 float up speed (m/s, <0 = down),
+; +0x9C8 float walk boost (extra multiple of the game's own movement), +0x9CC float 1.0, +0x9D0 vec4 last position,
+; +0x9E0 u32 last valid, +0x9E8 address of the WorldChrMan pointer, +0x9F0 mask {-1,0,-1,0} (x and z only).
+; Player physics = [[[[WorldChrMan]+0x60]+0x3B0]+0x68]; position +0x1E0/+0x1F0, warp flags +0x210/+0x32A as the
+; game's own set-position (BN 0x1CC16A0). Frame time = flipper +0x264.
+flycode:
+    cmp dword [rel $$+0x9C0], 0
+    je .off
+    mov rax, [rel $$+0x9E8]
+    test rax, rax
+    jz .off
+    mov rax, [rax]
+    test rax, rax
+    jz .off
+    mov rax, [rax+0x60]
+    test rax, rax
+    jz .off
+    mov rax, [rax+0x3B0]
+    test rax, rax
+    jz .off
+    mov rax, [rax+0x68]
+    test rax, rax
+    jz .off
+    mov rcx, [rel $$+0x2D8]
+    test rcx, rcx
+    jz .off
+    mov rcx, [rcx]
+    test rcx, rcx
+    jz .off
+    vmovss xmm2, [rcx+0x264]
+    vmovups xmm0, [rax+0x1E0]
+    xor r8d, r8d
+    cmp dword [rel $$+0x9E0], 0
+    je .vert
+    vmovss xmm3, [rel $$+0x9C8]
+    vxorps xmm4, xmm4, xmm4
+    vcomiss xmm3, xmm4
+    jbe .vert
+    vsubps xmm1, xmm0, [rel $$+0x9D0]
+    vandps xmm1, xmm1, [rel $$+0x9F0]
+    vdpps xmm4, xmm1, xmm1, 0xF1
+    vcomiss xmm4, [rel $$+0x9CC]
+    jae .vert
+    vxorps xmm5, xmm5, xmm5
+    vcomiss xmm4, xmm5
+    jbe .vert
+    vbroadcastss xmm3, [rel $$+0x9C8]
+    vmulps xmm1, xmm1, xmm3
+    vaddps xmm0, xmm0, xmm1
+    mov r8d, 1
+.vert:
+    vmovss xmm3, [rel $$+0x9C4]
+    vxorps xmm4, xmm4, xmm4
+    vucomiss xmm3, xmm4
+    je .write
+    vmulss xmm3, xmm3, xmm2
+    vinsertps xmm4, xmm4, xmm3, 0x10
+    vaddps xmm0, xmm0, xmm4
+    mov r8d, 1
+.write:
+    test r8d, r8d
+    jz .keep
+    vmovups [rax+0x1E0], xmm0
+    vmovups [rax+0x1F0], xmm0
+    mov word [rax+0x210], 0x101
+    mov byte [rax+0x32A], 1
+.keep:
+    vmovups [rel $$+0x9D0], xmm0
+    mov dword [rel $$+0x9E0], 1
+    ret
+.off:
+    mov dword [rel $$+0x9E0], 0
     ret

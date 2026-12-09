@@ -309,7 +309,8 @@ public sealed partial class MainViewModel
             var maskError = _actionMask.SetMask(value ? ~((1UL << 1) | (1UL << 3)) : ulong.MaxValue);
             if (maskError is not null) UtilityStatus += $" L2/R2 still attack ({maskError}).";
             _noClipTimer ??= CreateNoClipTimer();
-            if (value) { _noClipLast = DateTime.UtcNow; _noClipPrev = null; _noClipTimer.Start(); } else _noClipTimer.Stop();
+            if (value) { _noClipLast = DateTime.UtcNow; _flyOnSent = false; _noClipTimer.Start(); }
+            else { _noClipTimer.Stop(); _items.SetFly(false, 0, 0); _flyOnSent = false; }
         }
     }
 
@@ -340,7 +341,8 @@ public sealed partial class MainViewModel
     }
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;
-    private (float X, float Z)? _noClipPrev;
+    private float _flyUpSent = float.NaN, _flyBoostSent = float.NaN;
+    private bool _flyOnSent;
 
     private System.Windows.Threading.DispatcherTimer CreateNoClipTimer()
     {
@@ -352,27 +354,24 @@ public sealed partial class MainViewModel
     private void NoClipFly()
     {
         var now = DateTime.UtcNow;
-        var dt = (float)Math.Min((now - _noClipLast).TotalSeconds, 0.1);
         _noClipLast = now;
-        if (!_noClip || !IsAttached || _game.IsLoading()) return;
+        if (!_noClip || !IsAttached) return;
+        if (_game.IsLoading())
+        {
+            if (_flyOnSent && _items.SetFly(false, 0, 0)) _flyOnSent = false;
+            return;
+        }
         var (l, r, _, _) = HuntersPracticeTool.Native.XInput.Analog();
         float vert = (l > 0.1f ? l : 0) - (r > 0.1f ? r : 0);
-        var pos = _game.ReadPosition();
-        if (pos is not { } p) { _noClipPrev = null; return; }
-        // Faster travel: take the distance the game itself moved you since the last step (your own walking, in the
-        // direction you steer) and add a multiple of it. 2 m/s = the game's own pace, no boost.
-        float bx = 0, bz = 0;
-        if (_noClipPrev is { } q)
+        // The helper moves you once per game frame (stub.asm flycode); the tool only passes the trigger and speed.
+        // 2 m/s = the game's own walking pace: above it, your own walking gets an extra multiple.
+        var speed = NoClipSpeedValue;
+        var up = vert * speed;
+        var boost = Math.Max(0f, speed / 2f - 1f);
+        if (up != _flyUpSent || boost != _flyBoostSent || !_flyOnSent)
         {
-            float dx = p.X - q.X, dz = p.Z - q.Z;
-            float boost = Math.Max(0, NoClipSpeedValue / 2f - 1f);
-            if (dx * dx + dz * dz < 1f) { bx = dx * boost; bz = dz * boost; }
+            if (_items.SetFly(true, up, boost)) { _flyUpSent = up; _flyBoostSent = boost; _flyOnSent = true; }
         }
-        float step = NoClipSpeedValue * dt;
-        if (vert == 0 && bx == 0 && bz == 0) { _noClipPrev = (p.X, p.Z); return; }
-        float nx = p.X + bx, nz = p.Z + bz;
-        _game.Teleport(nx, p.Y + vert * step, nz, p.Yaw);
-        _noClipPrev = (nx, nz);
     }
 
     private string ApplyNoClip(bool on, bool force)
