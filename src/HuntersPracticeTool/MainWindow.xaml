@@ -341,7 +341,7 @@
                                 <CheckBox Content="No clip (walk through walls, no gravity)" IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
-                                <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, left stick pushes you forward faster"/>
+                                <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
                                 <TextBlock Text="{Binding NoClipSpeedText}" VerticalAlignment="Center" MinWidth="44" Foreground="{StaticResource Fg}"/>
                                 <RepeatButton Content="▼" Command="{Binding NoClipSlowerCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
                                 <RepeatButton Content="▲" Command="{Binding NoClipFasterCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>

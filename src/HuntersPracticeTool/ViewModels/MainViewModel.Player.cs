@@ -304,12 +304,12 @@ public sealed partial class MainViewModel
             if (!Set(ref _noClip, value)) return;
             UtilityStatus = ApplyNoClip(value, true);
             _noClipTimer ??= CreateNoClipTimer();
-            if (value) { _noClipLast = DateTime.UtcNow; _noClipTimer.Start(); } else _noClipTimer.Stop();
+            if (value) { _noClipLast = DateTime.UtcNow; _noClipPrev = null; _noClipTimer.Start(); } else _noClipTimer.Stop();
         }
     }
 
-    // Flying: while No clip is on, L2 moves up and R2 down (analog), and the left stick pushes you along your facing
-    // at the chosen speed on top of the game's own walk. Runs at ~60 Hz with the same-map teleport.
+    // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
+    // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
     public static float[] NoClipSpeeds { get; } = { 2f, 5f, 10f, 20f, 40f };
     private float _noClipSpeed = 5f;
     public float NoClipSpeed { get => _noClipSpeed; set { if (Set(ref _noClipSpeed, value)) OnPropertyChanged(nameof(NoClipSpeedText)); } }
@@ -324,6 +324,7 @@ public sealed partial class MainViewModel
     }
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;
+    private (float X, float Z)? _noClipPrev;
 
     private System.Windows.Threading.DispatcherTimer CreateNoClipTimer()
     {
@@ -338,18 +339,24 @@ public sealed partial class MainViewModel
         var dt = (float)Math.Min((now - _noClipLast).TotalSeconds, 0.1);
         _noClipLast = now;
         if (!_noClip || !IsAttached || _game.IsLoading()) return;
-        var (l, r, sx, sy) = HuntersPracticeTool.Native.XInput.Analog();
+        var (l, r, _, _) = HuntersPracticeTool.Native.XInput.Analog();
         float vert = (l > 0.1f ? l : 0) - (r > 0.1f ? r : 0);
-        float mag = MathF.Sqrt(sx * sx + sy * sy);
-        if (mag < 0.25f) mag = 0;
-        // Extra push only above walking pace: the game already walks you at about 2 m/s.
-        float push = mag * Math.Max(0, _noClipSpeed - 2f);
-        if (vert == 0 && push == 0) return;
         var pos = _game.ReadPosition();
-        if (pos is not { } p) return;
+        if (pos is not { } p) { _noClipPrev = null; return; }
+        // Faster travel: take the distance the game itself moved you since the last step (your own walking, in the
+        // direction you steer) and add a multiple of it. 2 m/s = the game's own pace, no boost.
+        float bx = 0, bz = 0;
+        if (_noClipPrev is { } q)
+        {
+            float dx = p.X - q.X, dz = p.Z - q.Z;
+            float boost = Math.Max(0, _noClipSpeed / 2f - 1f);
+            if (dx * dx + dz * dz < 1f) { bx = dx * boost; bz = dz * boost; }
+        }
         float step = _noClipSpeed * dt;
-        float fx = MathF.Sin(p.Yaw) * push * dt, fz = MathF.Cos(p.Yaw) * push * dt;
-        _game.Teleport(p.X + fx, p.Y + vert * step, p.Z + fz, p.Yaw);
+        if (vert == 0 && bx == 0 && bz == 0) { _noClipPrev = (p.X, p.Z); return; }
+        float nx = p.X + bx, nz = p.Z + bz;
+        _game.Teleport(nx, p.Y + vert * step, nz, p.Yaw);
+        _noClipPrev = (nx, nz);
     }
 
     private string ApplyNoClip(bool on, bool force)
