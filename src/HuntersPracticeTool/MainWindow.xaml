@@ -355,6 +355,12 @@
                                     <RepeatButton Content="▼" Command="{Binding GameSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
                                     <RepeatButton Content="▲" Command="{Binding GameSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
+                                    <TextBlock Text="{Binding CharSpeedText}" VerticalAlignment="Center" MinWidth="40" Foreground="{StaticResource Fg}"/>
+                                    <RepeatButton Content="▼" Command="{Binding CharSpeedDownCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="4,0,0,0" ToolTip="Slower"/>
+                                    <RepeatButton Content="▲" Command="{Binding CharSpeedUpCommand}" Style="{StaticResource SpinButton}" Width="22" Margin="2,0,0,0" ToolTip="Faster"/>
+                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>

@@ -158,6 +158,9 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: move down", () => NoClipMove(-1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.GameSpeed", "Toggle: Game speed", () => GameSpeedOn = !GameSpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.CharSpeed", "Toggle: Character speed", () => CharSpeedOn = !CharSpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Up", "Character speed: faster", () => ChangeCharSpeed(+1)));
+        HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Down", "Character speed: slower", () => ChangeCharSpeed(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
     }
 
@@ -239,6 +242,48 @@ public sealed partial class MainViewModel
         if (!_items.SetGameSpeed(next)) { UtilityStatus = "Game speed: " + _items.Status; return; }
         UtilityStatus = _gameSpeedOn ? $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".") : "Game speed normal.";
     }
+    // Character speed: the player's animation module ([chr+0x3B0]+0x30, vtable image 0x5335030) plays animations at
+    // dt * [+0x308] (per-frame factor, reset to 1 each frame) * [+0x374] ("PlaySpeed|再生速度" in the chr debug menu,
+    // default 1.0, update at BN 0x1E196B2). Scaling the animation, not the frame time, so it works at 30 FPS too.
+    private const int AnimModule = 0x30, AnimPlaySpeed = 0x374;
+    private const ulong AnimModuleVtable = 0x5335030;
+    private float _charSpeed = 1.5f;
+    public string CharSpeedText => $"{_charSpeed:0.0#}x";
+    private RelayCommand? _charUp, _charDown;
+    public RelayCommand CharSpeedUpCommand => _charUp ??= new RelayCommand(() => ChangeCharSpeed(+1), () => IsAttached);
+    public RelayCommand CharSpeedDownCommand => _charDown ??= new RelayCommand(() => ChangeCharSpeed(-1), () => IsAttached);
+    private static readonly float[] CharSpeeds = [0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f];
+    private bool _charSpeedOn;
+    public bool CharSpeedOn
+    {
+        get => _charSpeedOn;
+        set { if (Set(ref _charSpeedOn, value)) UtilityStatus = ApplyCharSpeed(true); }
+    }
+
+    private void ChangeCharSpeed(int step)
+    {
+        var i = Array.IndexOf(CharSpeeds, _charSpeed);
+        if (i < 0) i = 3;
+        _charSpeed = CharSpeeds[Math.Clamp(i + step, 0, CharSpeeds.Length - 1)];
+        OnPropertyChanged(nameof(CharSpeedText));
+        UtilityStatus = _charSpeedOn ? ApplyCharSpeed(true) : $"Character speed set to {CharSpeedText}: tick Character speed to use it.";
+    }
+
+    private string ApplyCharSpeed(bool report)
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return "Character speed: not attached.";
+        if (_game.IsLoading()) return "Character speed: waiting for the game to finish loading.";
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0 || !m.TryRead(chr + 0x3B0, out ulong mods) || mods == 0) return "Character speed: no character loaded.";
+        if (!m.TryRead(mods + AnimModule, out ulong anim) || anim == 0 || !m.TryRead(anim, out ulong vt))
+            return "Character speed: animation module not found.";
+        if (vt != _game.Abs(AnimModuleVtable)) return $"Character speed: unexpected animation module (vtable {vt:X}).";
+        var want = _charSpeedOn ? _charSpeed : 1f;
+        if (!m.TryRead(anim + AnimPlaySpeed, out float cur)) return "Character speed: couldn't read it.";
+        if (cur != want && !m.TryWrite(anim + AnimPlaySpeed, want)) return "Character speed: couldn't write it.";
+        return _charSpeedOn ? $"Character speed {CharSpeedText}." : "Character speed normal.";
+    }
+
     public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
     {
         var text = _game.AiDrawProbe();
@@ -467,6 +512,7 @@ public sealed partial class MainViewModel
     {
         TickDebugViews();
         if (_noClip) ApplyNoClip(true, false);
+        if (_charSpeedOn) ApplyCharSpeed(false);
         if (_infinitePoise) ApplyPoise(true, false);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
