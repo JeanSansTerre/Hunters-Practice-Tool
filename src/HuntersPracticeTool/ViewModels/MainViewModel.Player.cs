@@ -287,6 +287,14 @@ public sealed partial class MainViewModel
     // debug switch "マップヒット無効デバッグ" (map hit off) at byte +0x288 (debug menu entry BN 0x1917EC6). The chr's
     // debug display (BN 0x1CD054F) shows "No Gravity 重力無視" as bit 6 of byte chr+0x1E1. Both are set every tick
     // while on; the up / down buttons move the player 1.5 m with the same-map teleport.
+    private bool _noClipWalls = true;
+    /// <summary>Part of No clip: the game's DisableMapHit bit, separate so it can be tested on its own.</summary>
+    public bool NoClipWalls
+    {
+        get => _noClipWalls;
+        set { if (Set(ref _noClipWalls, value) && _noClip) UtilityStatus = ApplyNoClip(true, true); }
+    }
+
     private bool _noClip;
     public bool NoClip
     {
@@ -353,13 +361,22 @@ public sealed partial class MainViewModel
         // 0.2.253-0.2.255 touched manipulator +0x288 ("map hit off" debug entry, BN 0x1917E90) and the game crashed
         // every time, even when only writing it back to 0: it isn't a plain byte switch. Left alone now.
         var parts = new List<string>();
+        // The game's own script function DisableMapHit(chr, on) (BN 0x172F7A0, registered by name at BN 0x173DCCD)
+        // sets bit 0x10 of the u16 at [chr+0x58]+0x114. Same write here, every tick while on.
+        if (m.TryRead(ctrl + 0x114, out ushort mh))
+        {
+            var walls = on && _noClipWalls;
+            var want = walls ? (ushort)(mh | 0x10) : (ushort)(mh & ~0x10);
+            if (want != mh && (walls || force)) m.TryWrite(ctrl + 0x114, want);
+            parts.Add($"map hit off={(walls ? 1 : 0)}");
+        }
         if (m.TryRead(chr + 0x1E1, out byte g))
         {
             var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
             if (want != g && (on || force)) m.TryWrite(chr + 0x1E1, want);
             parts.Add($"no gravity={(on ? 1 : 0)}");
         }
-        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}). Walls still block you for now.";
+        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}).";
     }
 
     private void NoClipMove(float dy)
