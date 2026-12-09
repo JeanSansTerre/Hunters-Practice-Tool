@@ -323,8 +323,10 @@
                                 <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
                                 <Button Content="Blood gems" Command="{Binding BloodGemsCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's blood gem menu anywhere"/>
                                 <Button Content="Memory altar" Command="{Binding MemoryAltarCommand}" Margin="0,2,8,2" ToolTip="Opens the memory altar (Caryll runes) anywhere"/>
-                                <Button Content="Repair" Command="{Binding RepairCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's repair menu anywhere"/>
+                                <Button Content="Repair workshop" Command="{Binding RepairCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's repair menu anywhere"/>
                                 <Button Content="Haze extractor" Command="{Binding HazeExtractorCommand}" Margin="0,2,8,2" ToolTip="Opens the haze extractor anywhere"/>
+                                <Button Content="Starting weapon" Command="{Binding StartingWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting weapon"/>
+                                <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting firearm"/>
                             </WrapPanel>
                         </GroupBox>
                         <GroupBox Header="Data for Claude">

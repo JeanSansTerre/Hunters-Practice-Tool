@@ -146,7 +146,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.UpgradeWeapon", "Open weapon upgrade", () => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.BloodGems", "Open blood gems", () => _ = OpenGemMenuAsync(false)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MemoryAltar", "Open memory altar", () => _ = OpenGemMenuAsync(true)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Menu.Repair", "Open repair", () => _ = OpenTalkMenuAsync("Repair", ItemSpawner.RepairMenu)));
+        HotkeyActions.Add(new HotkeyActionViewModel("Menu.Repair", "Open repair workshop", () => _ = OpenTalkMenuAsync("Repair workshop", ItemSpawner.RepairMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.HazeExtractor", "Open haze extractor", () => _ = OpenTalkMenuAsync("Haze extractor", ItemSpawner.HazeExtractorMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.SellShop", "Open messenger sell shop", () => _ = OpenSellShopAsync()));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
@@ -161,12 +161,14 @@ public sealed partial class MainViewModel
     public RelayCommand InsightShopCommand => _insShop ??= new RelayCommand(() => _ = OpenShopAsync("Insight shop", 200000, 200099), () => IsAttached);
     private RelayCommand? _msgShop, _insShop;
 
-    private RelayCommand? _storage, _upgrade, _levelUp, _t23, _t84, _t85, _t87;
+    private RelayCommand? _startWep, _startGun, _storage, _upgrade, _levelUp, _t23, _t84, _t85, _t87;
     public RelayCommand StorageCommand => _storage ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu), () => IsAttached);
     public RelayCommand UpgradeWeaponCommand => _upgrade ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu), () => IsAttached);
     public RelayCommand LevelUpCommand => _levelUp ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Level up", ItemSpawner.LevelUpMenu), () => IsAttached);
-    public RelayCommand RepairCommand => _t23 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Repair", ItemSpawner.RepairMenu), () => IsAttached);
+    public RelayCommand RepairCommand => _t23 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Repair workshop", ItemSpawner.RepairMenu), () => IsAttached);
     public RelayCommand HazeExtractorCommand => _t87 ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Haze extractor", ItemSpawner.HazeExtractorMenu), () => IsAttached);
+    public RelayCommand StartingWeaponCommand => _startWep ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Starting weapon", ItemSpawner.StartingWeaponMenu), () => IsAttached);
+    public RelayCommand StartingFirearmCommand => _startGun ??= new RelayCommand(() => _ = OpenTalkMenuAsync("Starting firearm", ItemSpawner.StartingFirearmMenu), () => IsAttached);
     public RelayCommand BloodGemsCommand => _t84 ??= new RelayCommand(() => _ = OpenGemMenuAsync(false), () => IsAttached);
     public RelayCommand MemoryAltarCommand => _t85 ??= new RelayCommand(() => _ = OpenGemMenuAsync(true), () => IsAttached);
 
