@@ -350,21 +350,9 @@ public sealed partial class MainViewModel
         if (_game.IsLoading()) return "No clip: waiting for the game to finish loading.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
-        // The switch's debug entry (BN 0x1917E90) sits at vtable slot +0x2E0 of three manipulator classes:
-        // vtables image 0x536F720, 0x536FCA0, 0x5370430. Pick the object under the controller that has one of them.
-        ulong man = 0;
-        var seen = new List<string>();
-        foreach (var off in new ulong[] { 0x80, 0x280 })
-        {
-            if (!m.TryRead(ctrl + off, out ulong o) || o == 0 || !m.TryRead(o, out ulong vt)) { seen.Add($"+{off:X}=0"); continue; }
-            var rel = vt - _game.Abs(0);
-            seen.Add($"+{off:X} vtbl img+{rel:X}");
-            if (man == 0 && rel is 0x536F720 or 0x536FCA0 or 0x5370430) man = o;
-        }
+        // 0.2.253-0.2.255 touched manipulator +0x288 ("map hit off" debug entry, BN 0x1917E90) and the game crashed
+        // every time, even when only writing it back to 0: it isn't a plain byte switch. Left alone now.
         var parts = new List<string>();
-        // 0.2.253 wrote 1 to manipulator +0x288 here and the game crashed every time (Romain, 3 times): left off.
-        // If an earlier build left it set, put it back to 0.
-        if (man != 0 && m.TryRead(man + 0x288, out byte hit) && hit != 0) m.TryWrite(man + 0x288, (byte)0);
         if (m.TryRead(chr + 0x1E1, out byte g))
         {
             var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
