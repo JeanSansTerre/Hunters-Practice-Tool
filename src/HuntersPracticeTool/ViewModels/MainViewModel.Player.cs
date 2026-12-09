@@ -141,11 +141,13 @@ public sealed partial class MainViewModel
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
+        InitHurtboxes();
     }
 
     private void TickDebugViews()
     {
         if (_game.Memory is not { } m) return;
+        TickHurtboxes();
         foreach (var v in DebugViews)
             if (v.Synced && v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
     }

@@ -306,6 +306,7 @@
                                 </ItemsControl>
                                 <TextBlock Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                                            Text="The developers' own debug drawing, left in the game. Map collision may need an area reload."/>
+                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
