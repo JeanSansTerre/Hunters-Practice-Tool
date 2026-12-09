@@ -340,6 +340,46 @@ public sealed class ItemSpawner
         return _game.Memory!.TryWrite(_cave + FlySafeFall, on ? 1 : 0);
     }
 
+    // Ground below (No clip safe landing): the game's map ray cast, image 0x1807BD0(this, layer, &from, &ray, 0, 0,
+    // &fraction) -> bool hit, as a character routine calls it (BN 0x1CC870C: this = [[image 0x553D700]+0x28],
+    // layer 0x2B). A small thunk in the helper memory (+0xA80, args at +0xB00) passes the seven arguments.
+    private const ulong RayCastFn = 0x1807BD0, RayWorldPtr = 0x553D700;
+    private const int RayThunk = 0xA80, RayArgs = 0xB00;
+    private static readonly byte[] RayThunkCode =
+    [
+        0x55, 0x48, 0x89, 0xE5, 0x53, 0x48, 0x83, 0xEC, 0x18, 0x48, 0x89, 0xFB, 0x48, 0x8D, 0x43, 0x40, 0x48, 0x89,
+        0x04, 0x24, 0x48, 0x8B, 0x3B, 0x8B, 0x73, 0x08, 0x48, 0x8D, 0x53, 0x10, 0x48, 0x8D, 0x4B, 0x20, 0x45, 0x31,
+        0xC0, 0x45, 0x31, 0xC9, 0xFF, 0x53, 0x38, 0x0F, 0xB6, 0xC0, 0x89, 0x43, 0x48, 0x48, 0x83, 0xC4, 0x18, 0x5B,
+        0x5D, 0xC3,
+    ];
+
+    /// <summary>Height of the first map surface straight below (x, y, z) within 300 m, or null.</summary>
+    public async Task<float?> GroundBelowAsync(float x, float y, float z)
+    {
+        if (_cave == 0 && !Install()) return null;
+        var m = _game.Memory!;
+        var world = m.ResolvePointerChain(_game.Abs(RayWorldPtr));
+        if (world == 0 || !m.TryRead(world + 0x28, out ulong self) || self == 0) return null;
+        if (!m.Write(_cave + RayThunk, RayThunkCode)) return null;
+        m.FlushCode(_cave + RayThunk, RayThunkCode.Length);
+        const float depth = 300f;
+        var args = new byte[0x50];
+        BitConverter.TryWriteBytes(args.AsSpan(0x00), self);
+        BitConverter.TryWriteBytes(args.AsSpan(0x08), 0x2B);
+        BitConverter.TryWriteBytes(args.AsSpan(0x10), x);
+        BitConverter.TryWriteBytes(args.AsSpan(0x14), y + 0.5f);
+        BitConverter.TryWriteBytes(args.AsSpan(0x18), z);
+        BitConverter.TryWriteBytes(args.AsSpan(0x1C), 1f);
+        BitConverter.TryWriteBytes(args.AsSpan(0x24), -depth);
+        BitConverter.TryWriteBytes(args.AsSpan(0x38), _game.Abs(RayCastFn));
+        BitConverter.TryWriteBytes(args.AsSpan(0x40), -1f);
+        if (!m.Write(_cave + RayArgs, args)) return null;
+        var error = await CallAsync(unchecked(_cave + RayThunk - _game.Abs(0)), _cave + RayArgs, 0, 0);
+        if (error is not null || !m.TryRead(_cave + RayArgs + 0x48, out int hit) || hit == 0
+            || !m.TryRead(_cave + RayArgs + 0x40, out float f) || f is < 0f or > 1f) return null;
+        return y + 0.5f - f * depth;
+    }
+
     private static bool IsOurJump(byte[] b) => b.Length >= 14 && b[0] == 0xFF && b[1] == 0x25 && b[2] == 0 && b[3] == 0 && b[4] == 0 && b[5] == 0;
 
     /// <summary>Puts the frame call back (the helper memory stays, unused).</summary>

@@ -331,6 +331,7 @@ public sealed partial class MainViewModel
                 // Safe landing: keep the fall height at 0 until you've stood still on something for half a second.
                 _items.SetFly(false, 0, 0); _flyOnSent = false;
                 _landing = _items.SetSafeFall(true);
+                _ = SnapToGroundAsync();
                 _landingStarted = DateTime.UtcNow; _landingStill = DateTime.UtcNow; _landingY = float.NaN;
                 if (!_landing) _noClipTimer.Stop();
             }
@@ -339,7 +340,7 @@ public sealed partial class MainViewModel
 
     // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
-    public static float[] NoClipSpeeds { get; } = { 2f, 3f, 4f, 5f, 6f, 7f, 8f, 10f, 12f, 15f, 20f };
+    public static float[] NoClipSpeeds { get; } = { 2f, 3f, 4f, 5f, 7.5f, 10f, 15f, 20f };
     private float _noClipSpeed = float.NaN;
     private float NoClipSpeedValue => float.IsNaN(_noClipSpeed) ? (_noClipSpeed = Settings.NoClipSpeed > 0 ? Math.Min(Settings.NoClipSpeed, 20f) : 5f) : _noClipSpeed;
     public float NoClipSpeed
@@ -353,7 +354,7 @@ public sealed partial class MainViewModel
             Settings.Save();
         }
     }
-    public string NoClipSpeedText => $"{NoClipSpeedValue:0} m/s";
+    public string NoClipSpeedText => $"{NoClipSpeedValue:0.#} m/s";
     private RelayCommand? _clipFaster, _clipSlower;
     public RelayCommand NoClipFasterCommand => _clipFaster ??= new RelayCommand(() => StepNoClipSpeed(1));
     public RelayCommand NoClipSlowerCommand => _clipSlower ??= new RelayCommand(() => StepNoClipSpeed(-1));
@@ -438,6 +439,17 @@ public sealed partial class MainViewModel
             parts.Add($"no gravity={(on ? 1 : 0)}");
         }
         return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}).";
+    }
+
+    // Turning No clip off: put you on the first ground straight below (the game's map ray cast), if one is found.
+    private async Task SnapToGroundAsync()
+    {
+        var pos = _game.ReadPosition();
+        if (pos is not { } p) return;
+        var ground = await _items.GroundBelowAsync(p.X, p.Y, p.Z);
+        if (ground is not { } g) { UtilityStatus = "No clip off: no ground found below, falling safely."; return; }
+        if (p.Y - g < 0.3f) { UtilityStatus = "No clip off."; return; }
+        UtilityStatus = _game.Teleport(p.X, g + 0.05f, p.Z, p.Yaw) ? $"No clip off: landed {p.Y - g:0.0} m below." : "No clip off: couldn't move you down, falling safely.";
     }
 
     private void NoClipMove(float dy)
