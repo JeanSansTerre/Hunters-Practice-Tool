@@ -106,8 +106,9 @@ times 0x700-($-$$) db 0
 ; Player physics = [[[[WorldChrMan]+0x60]+0x3B0]+0x68]; position +0x1E0/+0x1F0, warp flags +0x210/+0x32A as the
 ; game's own set-position (BN 0x1CC16A0). Frame time = flipper +0x264.
 flycode:
-    cmp dword [rel $$+0x9C0], 0
-    je .off
+    mov edx, [rel $$+0x9C0]
+    or edx, [rel $$+0x9E4]
+    jz .off
     mov rax, [rel $$+0x9E8]
     test rax, rax
     jz .off
@@ -123,6 +124,11 @@ flycode:
     mov rax, [rax+0x68]
     test rax, rax
     jz .off
+    ; No fall damage: the fall height (env 51, BN 0x1E14119) is [phys+0x2B4] - y; keep the start at the current y.
+    mov edx, [rax+0x1E4]
+    mov [rax+0x2B4], edx
+    cmp dword [rel $$+0x9C0], 0
+    je .off
     mov rcx, [rel $$+0x2D8]
     test rcx, rcx
     jz .off

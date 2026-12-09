@@ -326,7 +326,14 @@ public sealed partial class MainViewModel
             if (maskError is not null) UtilityStatus += $" L2/R2 still attack ({maskError}).";
             _noClipTimer ??= CreateNoClipTimer();
             if (value) { _noClipLast = DateTime.UtcNow; _flyOnSent = false; _noClipTimer.Start(); }
-            else { _noClipTimer.Stop(); _items.SetFly(false, 0, 0); _flyOnSent = false; }
+            else
+            {
+                // Safe landing: keep the fall height at 0 until you've stood still on something for half a second.
+                _items.SetFly(false, 0, 0); _flyOnSent = false;
+                _landing = _items.SetSafeFall(true);
+                _landingStarted = DateTime.UtcNow; _landingStill = DateTime.UtcNow; _landingY = float.NaN;
+                if (!_landing) _noClipTimer.Stop();
+            }
         }
     }
 
@@ -359,7 +366,9 @@ public sealed partial class MainViewModel
     private System.Windows.Threading.DispatcherTimer? _noClipTimer;
     private DateTime _noClipLast;
     private float _flyUpSent = float.NaN, _flyBoostSent = float.NaN;
-    private bool _flyOnSent;
+    private bool _flyOnSent, _landing;
+    private DateTime _landingStarted, _landingStill;
+    private float _landingY = float.NaN;
 
     private System.Windows.Threading.DispatcherTimer CreateNoClipTimer()
     {
@@ -372,7 +381,20 @@ public sealed partial class MainViewModel
     {
         var now = DateTime.UtcNow;
         _noClipLast = now;
-        if (!_noClip || !IsAttached) return;
+        if (!_noClip)
+        {
+            if (!_landing || !IsAttached) { _noClipTimer?.Stop(); return; }
+            var y = _game.ReadPosition()?.Y ?? float.NaN;
+            if (float.IsNaN(_landingY) || Math.Abs(y - _landingY) > 0.02f) { _landingY = y; _landingStill = now; }
+            if ((now - _landingStill).TotalSeconds > 0.5 || (now - _landingStarted).TotalSeconds > 30)
+            {
+                _items.SetSafeFall(false);
+                _landing = false;
+                _noClipTimer?.Stop();
+            }
+            return;
+        }
+        if (!IsAttached) return;
         if (_game.IsLoading())
         {
             if (_flyOnSent && _items.SetFly(false, 0, 0)) _flyOnSent = false;
