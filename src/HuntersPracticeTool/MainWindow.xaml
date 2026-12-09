@@ -302,14 +302,22 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="4,8">
                         <GroupBox Header="Hunter's Dream menus">
-                            <WrapPanel>
-                                <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
-                                <Button Content="Sell shop" Command="{Binding SellShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' sell menu anywhere"/>
-                                <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,2,8,2" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                            <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="Messenger shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
+                                <Button Content="Buy" Command="{Binding MessengerShopCommand}" MinWidth="60" Margin="0,0,8,0" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
+                                <Button Content="Sell" Command="{Binding SellShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' sell menu anywhere"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <TextBlock Text="Insight shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
+                                <Button Content="Buy" Command="{Binding InsightShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                            </StackPanel>
+                            <WrapPanel Margin="0,4,0,0">
                                 <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,2,8,2" ToolTip="Opens the Hunter's Dream storage anywhere"/>
                                 <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
                                 <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,2,8,2" ToolTip="Opens the Doll's level up menu anywhere"/>
                             </WrapPanel>
+                            </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Menus to identify (tell Claude what each one opens)">
                             <WrapPanel>
