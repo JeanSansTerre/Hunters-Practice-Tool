@@ -402,8 +402,25 @@ public sealed partial class MainViewModel
     public bool ImmuneFrenzy
     {
         get => _immuneFrenzy;
-        set { if (Set(ref _immuneFrenzy, value)) { ApplyImmunity(3, value); UpdateImmunityTimer(); LastAction = value ? "Immune to frenzy" : "Frenzy back to normal"; } }
+        set
+        {
+            if (!Set(ref _immuneFrenzy, value)) return;
+            ApplyImmunity(3, value);
+            UpdateImmunityTimer();
+            _spBlock ??= new SpEffectBlock(_game);
+            var error = _spBlock.SetIds(value ? FrenzySourceEffects : []);
+            LastAction = (value ? "Immune to frenzy" : "Frenzy back to normal") + (error is null ? "" : $" (frenzy sources: {error})");
+            MovesStatus = LastAction;
+        }
     }
+
+    // Frenzy sources (SpEffectParam, Romain's effect list near a Winter Lantern in Mensis, 0.2.275): 4690-4694 the
+    // Mensis zone (4691/4693/4694 drain 0.3/0.4/0.5% max HP: the HP loss he saw), 5280-5299 a Winter Lantern's gaze
+    // (every 0.1 s, chains 5290+ frenzy buildup), 5220-5239 frenzy going off (5230+: 70% max HP). Blocked for the
+    // player while Immune to frenzy is on (Game/SpEffectBlock.cs).
+    private SpEffectBlock? _spBlock;
+    private static readonly int[] FrenzySourceEffects =
+        [.. Enumerable.Range(4690, 5), .. Enumerable.Range(5220, 20), .. Enumerable.Range(5280, 20)];
 
     // Refilled at ~60 Hz (not only on the 100 ms tick) so the bar barely moves (Romain saw it flicker in 0.2.273).
     private System.Windows.Threading.DispatcherTimer? _immunityTimer;
@@ -420,6 +437,8 @@ public sealed partial class MainViewModel
     }
     private void ImmunityTick(object? sender, EventArgs e)
     {
+        if (_immuneFrenzy && _spBlock is not null && _game.Memory is { } mem && _game.IsAttached)
+            _spBlock.SetPlayer(mem.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr));
         if (_immunePoison) ApplyImmunity(0, true);
         if (_immuneFrenzy) ApplyImmunity(3, true);
     }

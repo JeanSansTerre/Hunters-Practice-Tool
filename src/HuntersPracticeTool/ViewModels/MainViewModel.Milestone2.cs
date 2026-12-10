@@ -308,6 +308,7 @@ public sealed partial class MainViewModel
     {
         _moves.Reset();
         _actionMask?.Reset();
+        _spBlock?.Reset();
         MovesStatus = "Waiting for the game.";
         _pending = null;
         _bossWindow?.Update([]);
