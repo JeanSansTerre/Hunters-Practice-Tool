@@ -47,6 +47,16 @@ public sealed partial class MainViewModel
     private int _selectedAltar = 1;
     public int SelectedAltar { get => _selectedAltar; set => Set(ref _selectedAltar, value); }
 
+    private RelayCommand? _openGates;
+    public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() =>
+    {
+        var n = Chalices.PullAllLevers(_game);
+        ChaliceStatus = n < 0 ? "Open boss gates: no current dungeon (enter one first)."
+            : n == 0 ? "Open boss gates: could not write the flags."
+            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags). Warp to a layer (or reload) to see the gates open.";
+        LastAction = ChaliceStatus;
+    }, () => IsAttached);
+
     private RelayCommand? _giveMaterials;
     public RelayCommand GiveMaterialsCommand => _giveMaterials ??= new RelayCommand(() => _ = GiveMaterialsAsync(), () => IsAttached);
 
@@ -81,6 +91,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Cheap chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action (bosses, lock-on target)", () => { if (IsAttached) RepeatAction = !RepeatAction; }));
         HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
+        HotkeyActions.Add(new HotkeyActionViewModel("Chalice.OpenGates", "Open boss gates (current dungeon)", () => OpenGatesCommand.Execute(null)));
         HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Start", "Flag watcher: start", StartFlagWatch));
         HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Show", "Flag watcher: show changes", ShowFlagChanges));
     }

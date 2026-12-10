@@ -127,6 +127,26 @@ public sealed class Chalices
         return found;
     }
 
+    /// <summary>
+    /// Pulls every layer's boss lever of the current dungeon. Romain's flag watcher (0.2.285): pulling the layer L lever
+    /// (L = 1..) turns on 12900191+L and 12900228+L, plus a gate flag around 129005xx that varies, and the same flags in the
+    /// altar's own copy 14000000 + altar index * 100000 (altar 2 -> 141xxxxx, altar 3 -> 142xxxxx).
+    /// The tool sets the lever flags for layers 1 to 4 in both; the gate follows when the layer loads again.
+    /// Returns how many flags it could write, or -1 when no dungeon is current.
+    /// </summary>
+    public static int PullAllLevers(GameConnection game)
+    {
+        if (CurrentDungeonIndex(game) is not { } altar) return -1;
+        var n = 0;
+        foreach (var bank in new uint[] { 12900000, 14000000 + (uint)altar * 100000 })
+            for (uint layer = 1; layer <= 4; layer++)
+            {
+                if (game.WriteEventFlag(bank + 191 + layer, true)) n++;
+                if (game.WriteEventFlag(bank + 228 + layer, true)) n++;
+            }
+        return n;
+    }
+
     public static bool SetCurrentDungeonIndex(GameConnection game, int index)
     {
         var ok = true;

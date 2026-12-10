@@ -34,7 +34,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
         "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" or "Menu.Storage" or "Menu.UpgradeWeapon" => "Utility",
         _ when Id.StartsWith("Menu.") || Id.StartsWith("NoClip.") || Id == "Toggle.NoClip" || Id == "Toggle.GameSpeed" || Id == "Toggle.CharSpeed" || Id.StartsWith("CharSpeed.") || Id == "Toggle.EnemySpeed" || Id.StartsWith("EnemySpeed.") => "Utility",
-        "Toggle.FreeRituals" or "FlagWatch.Start" or "FlagWatch.Show" => "Chalices",
+        "Toggle.FreeRituals" or "Chalice.OpenGates" or "FlagWatch.Start" or "FlagWatch.Show" => "Chalices",
         _ => "Game",
     };
     public Action Run { get; }
