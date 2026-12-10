@@ -190,6 +190,7 @@ public sealed partial class MainViewModel
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneSlowPoison", "Toggle: Immune to slow poison", () => ImmuneSlowPoison = !ImmuneSlowPoison));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneRapidPoison", "Toggle: Immune to rapid poison", () => ImmuneRapidPoison = !ImmuneRapidPoison));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneFrenzy", "Toggle: Immune to frenzy", () => ImmuneFrenzy = !ImmuneFrenzy));
         HotkeyActions.Add(new HotkeyActionViewModel("RepairLeftWeapon", "Repair left-hand weapon", () => _ = WeaponDurabilityAsync(true, true)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakLeftWeapon", "Break left-hand weapon", () => _ = WeaponDurabilityAsync(false, true)));
@@ -394,6 +395,13 @@ public sealed partial class MainViewModel
     // +0x24, recomputed by the game (BN 0x1E5C560). Buildup lowers the remaining value and the status triggers at 0
     // (0.2.272 zeroed it, which triggered it: Romain got poisoned). While on, the remaining value is refilled every tick.
     private bool _immunePoison, _immuneFrenzy;
+    private bool _immuneRapid;
+    /// <summary>Rapid poison is the game's bleed slot (gauge 2, 出血), see BossBars.GaugeNames.</summary>
+    public bool ImmuneRapidPoison
+    {
+        get => _immuneRapid;
+        set { if (Set(ref _immuneRapid, value)) { ApplyImmunity(2, value); UpdateImmunityTimer(); LastAction = value ? "Immune to rapid poison" : "Rapid poison back to normal"; } }
+    }
     public bool ImmuneSlowPoison
     {
         get => _immunePoison;
@@ -426,7 +434,7 @@ public sealed partial class MainViewModel
     private System.Windows.Threading.DispatcherTimer? _immunityTimer;
     private void UpdateImmunityTimer()
     {
-        if (_immunePoison || _immuneFrenzy)
+        if (_immunePoison || _immuneFrenzy || _immuneRapid)
         {
             _immunityTimer ??= new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(15) };
             _immunityTimer.Tick -= ImmunityTick;
@@ -440,6 +448,7 @@ public sealed partial class MainViewModel
         if (_immuneFrenzy && _spBlock is not null && _game.Memory is { } mem && _game.IsAttached)
             _spBlock.SetPlayer(mem.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr));
         if (_immunePoison) ApplyImmunity(0, true);
+        if (_immuneRapid) ApplyImmunity(2, true);
         if (_immuneFrenzy) ApplyImmunity(3, true);
     }
 
@@ -664,6 +673,7 @@ public sealed partial class MainViewModel
         if (_infinitePoise) ApplyPoise(true, false);
         if (_noDamage) ApplyNoDamage(true, false);
         if (_immunePoison) ApplyImmunity(0, true);
+        if (_immuneRapid) ApplyImmunity(2, true);
         if (_immuneFrenzy) ApplyImmunity(3, true);
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)

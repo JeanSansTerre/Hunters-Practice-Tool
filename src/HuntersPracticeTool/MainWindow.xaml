@@ -213,6 +213,7 @@
                                 <CheckBox Content="No damage (hits still land, your HP doesn't drop)" IsChecked="{Binding NoDamage}"/>
                                 <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
                                 <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
+                                <CheckBox Content="Immune to rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
                                 <CheckBox Content="Immune to frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
                                 <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
