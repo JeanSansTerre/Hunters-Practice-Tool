@@ -435,7 +435,7 @@ public sealed partial class MainViewModel
     private System.Windows.Threading.DispatcherTimer? _immunityTimer;
     private void UpdateImmunityTimer()
     {
-        if (_immunePoison || _immuneFrenzy || _immuneRapid)
+        if (_immunePoison || _immuneFrenzy || _immuneRapid || _noDamage)
         {
             _immunityTimer ??= new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(15) };
             _immunityTimer.Tick -= ImmunityTick;
@@ -451,6 +451,7 @@ public sealed partial class MainViewModel
         if (_immunePoison) ApplyImmunity(0, true);
         if (_immuneRapid) ApplyImmunity(2, true);
         if (_immuneFrenzy) ApplyImmunity(3, true);
+        if (_noDamage) ApplyHpLock();
     }
 
     private void ApplyImmunity(int gauge, bool on)
@@ -486,7 +487,15 @@ public sealed partial class MainViewModel
     public bool NoDamage
     {
         get => _noDamage;
-        set { if (Set(ref _noDamage, value)) { ApplyNoDamage(value, true); LastAction = value ? "No damage on" : "No damage off"; } }
+        set
+        {
+            if (!Set(ref _noDamage, value)) return;
+            ApplyNoDamage(value, true);
+            _hpLock = -1;
+            _hpLockChr = 0;
+            UpdateImmunityTimer();
+            LastAction = value ? "No damage on" : "No damage off";
+        }
     }
 
     private void ApplyNoDamage(bool on, bool force)
@@ -496,8 +505,27 @@ public sealed partial class MainViewModel
         if (chr == 0) return;
         var data = m.ResolvePointerChain(chr + 0x3B0, 0x20);
         if (data == 0 || !m.TryRead(data + Offsets.Data_Flags, out ushort f)) return;
-        var want = on ? (ushort)(f | 0x8) : (ushort)(f & ~0x8);
+        // 0x8 = no damage from hits; 0x4 = can't die (per-character No Dead), so nothing that bypasses the first can
+        // kill you before the HP lock below puts your HP back.
+        var want = on ? (ushort)(f | 0xC) : (ushort)(f & ~0xC);
         if (want != f && (on || force)) m.TryWrite(data + Offsets.Data_Flags, want);
+    }
+
+    // Broader No damage (Romain, like SilkySouls): poison, rapid poison, frenzy, damaging floors and effects all go
+    // around the "no damage" bit, so the HP lock puts back any HP you lose (every ~15 ms). Healing raises the lock.
+    private int _hpLock = -1;
+    private ulong _hpLockChr;
+    private void ApplyHpLock()
+    {
+        if (_game.Memory is not { } m || !_game.IsAttached) return;
+        if (_game.IsLoading()) { _hpLock = -1; return; }
+        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return;
+        var data = m.ResolvePointerChain(chr + 0x3B0, 0x20);
+        if (data == 0 || !m.TryRead(data + Offsets.Data_Hp, out int hp) || !m.TryRead(data + Offsets.Data_MaxHp, out int max)) return;
+        if (chr != _hpLockChr) { _hpLockChr = chr; _hpLock = -1; }
+        if (_hpLock < 0 || hp > _hpLock || _hpLock > max) { _hpLock = Math.Min(hp, max); return; }
+        if (hp < _hpLock) m.TryWrite(data + Offsets.Data_Hp, _hpLock);
     }
 
     private void ApplyPoise(bool on, bool force)

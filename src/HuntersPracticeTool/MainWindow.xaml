@@ -210,7 +210,7 @@
                             <StackPanel>
                                 <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
                                 <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
-                                <CheckBox Content="No damage (hits still land, your HP doesn't drop)" IsChecked="{Binding NoDamage}"/>
+                                <CheckBox Content="No damage (hits still land; nothing lowers your HP)" IsChecked="{Binding NoDamage}"/>
                                 <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
                                 <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
                                 <CheckBox Content="Immune to rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
