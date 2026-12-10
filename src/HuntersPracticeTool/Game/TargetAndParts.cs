@@ -167,48 +167,35 @@ public sealed partial class GameConnection
     public string TargetDiagnostics { get; private set; } = "";
     public ulong LastLockOnChr { get; private set; }
 
-    /// <summary>Diagnostic for hurtboxes: for you and your lock-on target, the manipulator's sub-objects and the model
-    /// resources the ragdoll is built from (manipulator init BN 0x1912500: [[[chr+0x30]+0x28]+0x80] type 4 -> +0x98 -> +0xA0).</summary>
+    /// <summary>Diagnostic: your active special effects (SpEffects). The chr debug page (BN 0x1BEC4D0) walks a list
+    /// object whose +8 is the first node; node +0 life, +8 interval, +0x40 SpEffectParam id, +0x58 next. The object is
+    /// found by scanning the character for a pointer that leads to such a chain.</summary>
     public string PlayerModulesProbe()
     {
         if (!IsAttached || Memory is not { } m) return "not attached";
-        var player = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
-        if (player == 0) return "no player";
-        string V(ulong v) => v >= Abs(0) && v < Abs(0x6000000) ? $"img+{v - Abs(0):X}" : $"{v:X}";
-        string P(ulong p) => p == 0 ? "0" : m.TryRead(p, out ulong vt) ? $"{p:X}(vt {V(vt)})" : $"{p:X}(?)";
-        ulong R(ulong p) => m.TryRead(p, out ulong v) ? v : 0;
-        var sb = new System.Text.StringBuilder();
-        ReadLockOnTarget();
-        foreach (var (name, chr) in new[] { ("you", player), ("target", LastLockOnChr) })
+        var chr = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
+        if (chr == 0) return "no player";
+        var sb = new System.Text.StringBuilder($"chr {chr:X}\n");
+        var buf = new byte[0x1800];
+        if (!m.Read(chr, buf)) return "couldn't read the character";
+        for (var off = 0; off < buf.Length; off += 8)
         {
-            if (chr == 0) { sb.AppendLine($"{name}: none"); continue; }
-            sb.AppendLine($"{name}: chr {P(chr)} +358={(m.TryRead(chr + 0x358, out ushort f) ? f.ToString("X4") : "?")}");
-            var ctrl = R(chr + 0x58);
-            sb.AppendLine($" ctrl {P(ctrl)}");
-            foreach (var off in new ulong[] { 0x80, 0x280 })
+            var obj = BitConverter.ToUInt64(buf, off);
+            if (obj < 0x10000 || obj > 0x7FFFFFFFFFFF || (obj & 7) != 0) continue;
+            if (!m.TryRead(obj + 8, out ulong node) || node < 0x10000 || node > 0x7FFFFFFFFFFF) continue;
+            var items = new List<string>();
+            var ok = true;
+            for (var i = 0; node != 0 && i < 64; i++)
             {
-                var man = R(ctrl + off);
-                if (man == 0) continue;
-                sb.Append($" ctrl+{off:X} {P(man)} +8={(R(man + 8) == chr ? "chr" : R(man + 8).ToString("X"))}");
-                for (ulong o = 0x10; o <= 0x48; o += 8) sb.Append($" +{o:X}={P(R(man + o))}");
-                sb.AppendLine();
+                if (!m.TryRead(node + 0x40, out int id) || id is < 0 or > 200_000_000) { ok = false; break; }
+                m.TryRead(node, out float life);
+                m.TryRead(node + 8, out float interval);
+                items.Add($"{id} (life {life:0.0}, every {interval:0.00})");
+                if (!m.TryRead(node + 0x58, out node)) { ok = false; break; }
+                if (node != 0 && (node < 0x10000 || node > 0x7FFFFFFFFFFF)) { ok = false; break; }
             }
-            var res = R(R(chr + 0x30) + 0x28);
-            sb.Append($" res {P(res)}");
-            foreach (var o in new ulong[] { 0x78, 0x80 })
-            {
-                var r = R(res + o);
-                if (r == 0) { sb.Append($" +{o:X}=0"); continue; }
-                m.TryRead(r + 0x78, out byte type);
-                sb.Append($" +{o:X}={P(r)} type {type} +88={P(R(r + 0x88))} +98={P(R(r + 0x98))}");
-                var d98 = R(r + 0x98);
-                if (d98 != 0) sb.Append($" +98.A0={P(R(d98 + 0xA0))} +98.F0={R(d98 + 0xF0):X}");
-            }
-            sb.AppendLine();
-            var mods = R(chr + 0x3B0);
-            sb.Append(" mods");
-            for (ulong o = 0; o < 0xC0; o += 8) { var md = R(mods + o); if (md != 0) sb.Append($" +{o:X}={V(R(md))}"); }
-            sb.AppendLine();
+            if (!ok || node != 0 || items.Count < 2) continue;
+            sb.Append($"chr+{off:X} -> {obj:X}: {items.Count} effects: {string.Join(", ", items)}\n");
         }
         return sb.ToString();
     }
