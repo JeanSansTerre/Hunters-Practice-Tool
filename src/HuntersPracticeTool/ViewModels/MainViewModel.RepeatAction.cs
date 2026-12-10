@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using HuntersPracticeTool.Game;
 
@@ -68,6 +69,8 @@ public sealed partial class MainViewModel
         {
             var ai = _game.AiThink(chr, out var why);
             if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) { lines.Add($"{name}: no AI found ({why})"); continue; }
+            // A boss bar can point at a part of the boss whose AI never chooses (Romain 0.2.285: last 0): leave it out.
+            if (name != "Lock-on target" && acts.Last == 0 && acts.Forced == 0 && !_repeatForced.ContainsKey(ai)) continue;
             if (_repeatForced.TryGetValue(ai, out var forced))
             {
                 if (acts.Forced != forced) _game.ForceAiAct(ai, forced);
@@ -89,7 +92,7 @@ public sealed partial class MainViewModel
                 lines.Add($"{name}: waiting for its next attack (last {acts.Last}, forced {acts.Forced})");
             }
         }
-        RepeatStatus = lines.Count == 0 ? "No boss bar and no lock-on target." : string.Join("\n", lines);
+        RepeatStatus = lines.Count == 0 ? "Lock on to the boss (or an enemy) once." : string.Join("\n", lines);
     }
 
     private void ReleaseRepeat()
@@ -109,5 +112,49 @@ public sealed partial class MainViewModel
         _repeatAction = false;
         OnPropertyChanged(nameof(RepeatAction));
         RepeatStatus = "";
+    }
+
+    // ---------- Action list (Romain: pick the action to repeat, like SilkySouls) ----------
+
+    /// <summary>Actions the lock-on target has chosen so far (its AI act numbers), to pick one to repeat.</summary>
+    public ObservableCollection<int> SeenActions { get; } = new();
+    private ulong _seenFor;
+    private DateTime _seenLast;
+    private string _chosenActionText = "";
+    public string ChosenActionText { get => _chosenActionText; set => Set(ref _chosenActionText, value); }
+
+    private RelayCommand? _repeatChosen;
+    public RelayCommand RepeatChosenCommand => _repeatChosen ??= new RelayCommand(RepeatChosen, () => IsAttached);
+
+    /// <summary>Records each new act the lock-on target chooses (only while nothing is forced on it).</summary>
+    private void TickActionLearning()
+    {
+        if (!IsAttached || (DateTime.UtcNow - _seenLast).TotalMilliseconds < 100) return;
+        _seenLast = DateTime.UtcNow;
+        if (_game.IsLoading()) return;
+        _game.ReadLockOnTarget();
+        var chr = _game.LastLockOnChr;
+        var ai = chr == 0 ? 0 : _game.AiThink(chr, out _);
+        if (ai != _seenFor) { _seenFor = ai; SeenActions.Clear(); }
+        if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) return;
+        if (acts.Forced != 0 || acts.Last <= 0 || SeenActions.Contains(acts.Last)) return;
+        var i = 0;
+        while (i < SeenActions.Count && SeenActions[i] < acts.Last) i++;
+        SeenActions.Insert(i, acts.Last);
+    }
+
+    private void RepeatChosen()
+    {
+        if (!int.TryParse(ChosenActionText.Trim(), out var act) || act is < 1 or > 127)
+        { RepeatStatus = "Pick an action from the list (or type a number from 1 to 127)."; return; }
+        _game.ReadLockOnTarget();
+        var chr = _game.LastLockOnChr;
+        var ai = chr == 0 ? 0 : _game.AiThink(chr, out var why);
+        if (ai == 0) { RepeatStatus = "Lock on to the boss (or an enemy) first."; return; }
+        _repeatForced[ai] = act;
+        _game.ForceAiAct(ai, act);
+        if (!_repeatAction) { _repeatAction = true; OnPropertyChanged(nameof(RepeatAction)); }
+        RepeatStatus = $"Lock-on target: repeating action {act}";
+        LastAction = $"Repeating action {act}";
     }
 }

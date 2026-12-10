@@ -40,7 +40,7 @@ public sealed partial class MainViewModel
     /// arena (2/3 layer 1, 4/5 layer 2, ...). Lamp 10 warps into the void, so it isn't offered.</summary>
     public IReadOnlyList<DungeonLampChoice> DungeonLamps { get; } =
         [new(1, "Entrance"), new(2, "Layer 1"), new(3, "After boss 1"), new(4, "Layer 2"), new(5, "After boss 2"),
-         new(6, "Layer 3"), new(7, "After boss 3"), new(8, "Layer 4"), new(9, "After boss 4")];
+         new(6, "Layer 3"), new(7, "After boss 3"), new(8, "Layer 4 (Lower Pthumeru; cut elsewhere)"), new(9, "After boss 4 (Lower Pthumeru; cut elsewhere)")];
     public IReadOnlyList<int> AltarNumbers { get; } = Enumerable.Range(1, Chalices.DungeonIndexCount).ToList();
     public sealed record DungeonLampChoice(int Number, string Name);
 
@@ -100,6 +100,7 @@ public sealed partial class MainViewModel
     private void TickChalices()
     {
         TickRepeatAction();
+        TickActionLearning();
         if ((DateTime.UtcNow - _chaliceLast).TotalMilliseconds < 1000) return;
         _chaliceLast = DateTime.UtcNow;
         var index = Chalices.CurrentDungeonIndex(_game);
@@ -115,6 +116,8 @@ public sealed partial class MainViewModel
     private void DetachChalices()
     {
         DetachRepeat();
+        _seenFor = 0;
+        SeenActions.Clear();
         _chalices.Forget();
         _freeRituals = false;
         OnPropertyChanged(nameof(FreeRituals));
