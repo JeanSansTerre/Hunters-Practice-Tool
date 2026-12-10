@@ -192,6 +192,12 @@ public sealed class BossWindow : Window
         [(313000, 3)] = "Left arm",
         [(313000, 4)] = "Right leg",
         [(313000, 5)] = "Left leg",
+        // Bloodletting Beast (ids checked by Romain)
+        [(509000, 1)] = "Head",
+        [(509000, 2)] = "Right arm",
+        [(509000, 3)] = "Left arm",
+        [(509000, 4)] = "Right leg",
+        [(509000, 5)] = "Left leg",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
