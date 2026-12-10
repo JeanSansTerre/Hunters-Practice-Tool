@@ -17,6 +17,7 @@ public sealed partial class MainViewModel
     public string CurrentAltarText { get => _currentAltarText; private set => Set(ref _currentAltarText, value); }
 
     private bool _freeRituals;
+    private bool _ritualsChecked;
     public bool FreeRituals
     {
         get => _freeRituals;
@@ -105,6 +106,8 @@ public sealed partial class MainViewModel
         _chaliceLast = DateTime.UtcNow;
         var index = Chalices.CurrentDungeonIndex(_game);
         CurrentAltarText = index is { } i ? $"altar {i + 1}" : "none";
+        // Costs left cheap by an earlier run of the tool (closed or restarted while on): put them back once.
+        if (!_freeRituals && !_ritualsChecked && !_game.IsLoading()) _ritualsChecked = _chalices.DisableFreeRituals(_game);
         // The game can reload its params (title screen / new load): free the rituals again.
         if (_freeRituals && !_chalices.StillFree(_game))
         {
@@ -120,6 +123,7 @@ public sealed partial class MainViewModel
         SeenActions.Clear();
         _chalices.Forget();
         _freeRituals = false;
+        _ritualsChecked = false;
         OnPropertyChanged(nameof(FreeRituals));
         _flagBaseline = null;
         CurrentAltarText = "-";

@@ -621,6 +621,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         DisposeMilestone2();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
+        if (_freeRituals) _chalices.DisableFreeRituals(_game);
         _game.Dispose();
         Settings.Save();
     }
