@@ -34,12 +34,11 @@ public sealed class Chalices
         (6530, "Isz Root Chalice"), (6532, "Sinister Isz Root Chalice"),
     ];
 
-    /// <summary>Every ritual material and rite offering (goods ids): blood, flowers, tomb mold, rite items, special materials.</summary>
+    /// <summary>Every ritual material and rite material the game's ritual cost table uses (goods ids), nothing cut.</summary>
     public static readonly int[] AllMaterials =
     [
-        7000, 7001, 7002, 7003, 7004, 7005, 7006, 7010, 7011, 7012, 7013, 7014, 7015, 7016,
-        7020, 7021, 7022, 7023, 7024, 7025, 7026, 7050, 7100, 7101, 7102, 7110, 7120, 7121,
-        7130, 7131, 7140, 7150, 7200,
+        7000, 7001, 7002, 7003, 7004, 7012, 7013, 7014, 7020, 7021, 7022, 7023, 7024,
+        7050, 7100, 7110, 7120, 7121, 7130, 7131, 7140, 7150, 7200,
     ];
 
     private readonly List<(ulong At, byte[] Original)> _freed = new();
