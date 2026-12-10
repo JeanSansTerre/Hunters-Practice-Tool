@@ -26,11 +26,11 @@ public sealed partial class MainViewModel
             if (value)
             {
                 var error = _chalices.EnableFreeRituals(_game);
-                if (error is not null) { ChaliceStatus = "Free rituals: " + error; OnPropertyChanged(); return; }
+                if (error is not null) { ChaliceStatus = "Cheap rituals: " + error; OnPropertyChanged(); return; }
             }
             else _chalices.DisableFreeRituals(_game);
             _freeRituals = value;
-            ChaliceStatus = value ? "Free rituals on: every chalice ritual costs no Blood Echoes and no materials, rites included." : "Free rituals off: normal costs.";
+            ChaliceStatus = value ? "Cheap rituals on: every ritual (rites included) costs 1 Blood Echo and 1 of its first material. Use Give ritual materials once." : "Cheap rituals off: normal costs.";
             LastAction = ChaliceStatus;
             OnPropertyChanged();
         }
@@ -72,7 +72,7 @@ public sealed partial class MainViewModel
     {
         if (_chalicesInit) return;
         _chalicesInit = true;
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Free chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Cheap chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action (bosses, lock-on target)", () => { if (IsAttached) RepeatAction = !RepeatAction; }));
         HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
         HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Start", "Flag watcher: start", StartFlagWatch));
@@ -91,7 +91,7 @@ public sealed partial class MainViewModel
         if (_freeRituals && !_chalices.StillFree(_game))
         {
             _chalices.Forget();
-            if (_chalices.EnableFreeRituals(_game) is null) ChaliceStatus = "Free rituals on (applied again after a load).";
+            if (_chalices.EnableFreeRituals(_game) is null) ChaliceStatus = "Cheap rituals on (applied again after a load).";
         }
     }
 

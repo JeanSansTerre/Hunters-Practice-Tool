@@ -55,7 +55,6 @@ public sealed class Chalices
         if (rows is null || rows.Count < 2) return "ritual cost table not found (load a save first?)";
         if (rows[1].Data - rows[0].Data != RitualRowSize) return "ritual cost table layout not recognised";
 
-        var zero = new byte[RitualRowSize];
         var done = 0;
         foreach (var r in rows)
         {
@@ -63,12 +62,36 @@ public sealed class Chalices
             var buf = new byte[RitualRowSize];
             if (!m.Read(r.Data, buf)) continue;
             if (buf.All(b => b == 0)) continue;
-            if (m.Write(r.Data, zero)) { _freed.Add((r.Data, buf)); done++; }
+            var cheap = Cheap(buf);
+            if (cheap.AsSpan().SequenceEqual(buf)) continue;
+            if (m.Write(r.Data, cheap)) { _freed.Add((r.Data, buf)); done++; }
         }
         return done > 0 || _freed.Count > 0 ? null : "could not write the ritual cost table";
     }
 
-    /// <summary>Puts the real costs back (only rows still zeroed).</summary>
+    /// <summary>
+    /// The cheapest cost the ritual still accepts. A cost of nothing at all (0.2.281) showed an empty list but the
+    /// ritual's "Yes" did nothing and the ritual system stayed stuck until a reload, so each ritual keeps 1 Blood Echo
+    /// and 1 of its first material (the tool gives materials), everything else free.
+    /// </summary>
+    private static byte[] Cheap(byte[] row)
+    {
+        var c = new byte[RitualRowSize];
+        var echoes = BitConverter.ToUInt32(row, 0);
+        BitConverter.TryWriteBytes(c.AsSpan(0), echoes > 0 ? 1u : 0u);
+        for (var i = 0; i < 5; i++)
+        {
+            var id = BitConverter.ToUInt32(row, 4 + 4 * i);
+            var n = BitConverter.ToUInt32(row, 0x18 + 4 * i);
+            if (id == 0 || n == 0) continue;
+            BitConverter.TryWriteBytes(c.AsSpan(4), id);
+            BitConverter.TryWriteBytes(c.AsSpan(0x18), 1u);
+            break;
+        }
+        return c;
+    }
+
+    /// <summary>Puts the real costs back (only rows still as the tool left them).</summary>
     public void DisableFreeRituals(GameConnection game)
     {
         if (game.IsAttached)
@@ -76,7 +99,7 @@ public sealed class Chalices
             var m = game.Memory!;
             var now = new byte[RitualRowSize];
             foreach (var (at, original) in _freed)
-                if (m.Read(at, now) && now.All(b => b == 0)) m.Write(at, original);
+                if (m.Read(at, now) && now.AsSpan().SequenceEqual(Cheap(original))) m.Write(at, original);
         }
         _freed.Clear();
     }
@@ -86,7 +109,7 @@ public sealed class Chalices
     {
         if (!game.IsAttached || _freed.Count == 0) return false;
         var buf = new byte[RitualRowSize];
-        return game.Memory!.Read(_freed[0].At, buf) && buf.All(b => b == 0);
+        return game.Memory!.Read(_freed[0].At, buf) && buf.AsSpan().SequenceEqual(Cheap(_freed[0].Original));
     }
 
     public void Forget() => _freed.Clear();
