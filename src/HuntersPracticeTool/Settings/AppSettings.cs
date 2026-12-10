@@ -35,6 +35,7 @@ public sealed class AppSettings
     /// <summary>Always-on-top boss HP window.</summary>
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;
+    public bool GatesAlwaysOpen { get; set; }
     public double? TargetWindowLeft { get; set; }
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }

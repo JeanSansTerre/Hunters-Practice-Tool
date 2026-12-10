@@ -310,9 +310,10 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Action" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                                    <ComboBox ItemsSource="{Binding SeenActions}" Text="{Binding ChosenActionText, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" MinWidth="70" VerticalAlignment="Center"
-                                              ToolTip="The actions your lock-on target has done so far (the list fills as it fights). You can also type a number."/>
-                                    <Button Content="Repeat this action" Command="{Binding RepeatChosenCommand}" Margin="8,0,0,0" ToolTip="Your lock-on target repeats this action over and over"/>
+                                    <ComboBox ItemsSource="{Binding SeenActions}" SelectedItem="{Binding SelectedAction}" MinWidth="70" VerticalAlignment="Center"
+                                              ToolTip="The actions your lock-on target has done so far (the list fills as it fights). Picking one makes it repeat that action."/>
+                                    <Button Content="Repeat again" Command="{Binding RepeatChosenCommand}" Margin="8,0,0,0" ToolTip="Applies the picked action again (for example to a new lock-on target)"/>
+                                    <TextBlock Text="{Binding RepeatingNow}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding RepeatStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,2,0,0"/>
                             </StackPanel>
@@ -443,6 +444,7 @@
                                 </ItemsControl>
                                 <WrapPanel Margin="0,6,0,0">
                                     <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
+                                    <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>
                                 </WrapPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
                                     <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>

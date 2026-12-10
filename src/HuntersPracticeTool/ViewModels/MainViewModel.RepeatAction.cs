@@ -16,7 +16,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _repeatAction, value)) return;
-            if (!value) ReleaseRepeat();
+            if (!value) { ReleaseRepeat(); _selectedAction = null; OnPropertyChanged(nameof(SelectedAction)); RepeatingNow = ""; }
             else TickRepeatAction(true);
             LastAction = value ? "Repeat last action on" : "Repeat last action off";
         }
@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
     {
         foreach (var ai in _repeatForced.Keys) _game.ForceAiAct(ai, 0);
         _repeatForced.Clear();
+        _selectedAction = null; OnPropertyChanged(nameof(SelectedAction)); RepeatingNow = "";
         _repeatWaitUntil = DateTime.UtcNow.AddSeconds(0.1);
         RepeatStatus = "Picking up the next attack each enemy does...";
     }
@@ -120,8 +121,22 @@ public sealed partial class MainViewModel
     public ObservableCollection<int> SeenActions { get; } = new();
     private ulong _seenFor;
     private DateTime _seenLast;
-    private string _chosenActionText = "";
-    public string ChosenActionText { get => _chosenActionText; set => Set(ref _chosenActionText, value); }
+    /// <summary>Picking a number switches the attack at once (Romain 0.2.295: having to press the button again was confusing).</summary>
+    private int? _selectedAction;
+    public int? SelectedAction
+    {
+        get => _selectedAction;
+        set
+        {
+            if (value is null) return; // the list was refilled for a new target: keep showing the last pick
+            if (!Set(ref _selectedAction, value)) return;
+            RepeatChosen();
+        }
+    }
+
+    private string _repeatingNow = "";
+    /// <summary>The action being repeated, shown big next to the list.</summary>
+    public string RepeatingNow { get => _repeatingNow; private set => Set(ref _repeatingNow, value); }
 
     private RelayCommand? _repeatChosen;
     public RelayCommand RepeatChosenCommand => _repeatChosen ??= new RelayCommand(RepeatChosen, () => IsAttached);
@@ -145,8 +160,8 @@ public sealed partial class MainViewModel
 
     private void RepeatChosen()
     {
-        if (!int.TryParse(ChosenActionText.Trim(), out var act) || act is < 1 or > 127)
-        { RepeatStatus = "Pick an action from the list (or type a number from 1 to 127)."; return; }
+        if (_selectedAction is not { } act || act is < 1 or > 127)
+        { RepeatStatus = "Pick an action from the list."; return; }
         _game.ReadLockOnTarget();
         var chr = _game.LastLockOnChr;
         var ai = chr == 0 ? 0 : _game.AiThink(chr, out var why);
@@ -155,6 +170,7 @@ public sealed partial class MainViewModel
         _game.ForceAiAct(ai, act);
         if (!_repeatAction) { _repeatAction = true; OnPropertyChanged(nameof(RepeatAction)); }
         RepeatStatus = $"Lock-on target: repeating action {act}";
+        RepeatingNow = $"Repeating {act}";
         LastAction = $"Repeating action {act}";
     }
 }

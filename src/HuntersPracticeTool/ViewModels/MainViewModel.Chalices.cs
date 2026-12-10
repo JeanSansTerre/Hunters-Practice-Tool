@@ -23,18 +23,38 @@ public sealed partial class MainViewModel
         get => _freeRituals;
         set
         {
-            if (value == _freeRituals) return;
-            if (value)
-            {
-                var error = _chalices.EnableFreeRituals(_game);
-                if (error is not null) { ChaliceStatus = "Cheap rituals: " + error; OnPropertyChanged(); return; }
-            }
-            else _chalices.DisableFreeRituals(_game);
+            if (value == _freeRituals || _ritualsBusy) return;
+            // The box flips at once; the table is written in the background (Romain 0.2.295: the lag made him click twice).
             _freeRituals = value;
-            ChaliceStatus = value ? "Cheap rituals on: every ritual (rites included) costs 1 Blood Echo and 1 of its first material. Use Give ritual materials once." : "Cheap rituals off: normal costs.";
-            LastAction = ChaliceStatus;
             OnPropertyChanged();
+            _ = ApplyFreeRitualsAsync(value);
         }
+    }
+
+    private bool _ritualsBusy;
+
+    private async Task ApplyFreeRitualsAsync(bool on)
+    {
+        _ritualsBusy = true;
+        string? error = null;
+        try { error = await Task.Run(() => { if (on) return _chalices.EnableFreeRituals(_game); _chalices.DisableFreeRituals(_game); return null; }); }
+        finally { _ritualsBusy = false; }
+        if (error is not null)
+        {
+            _freeRituals = false;
+            OnPropertyChanged(nameof(FreeRituals));
+            ChaliceStatus = "Cheap rituals: " + error;
+            return;
+        }
+        ChaliceStatus = on ? "Cheap rituals on: every ritual (rites included) costs 1 Blood Echo and 1 of its first material. Use Give ritual materials once." : "Cheap rituals off: normal costs.";
+        LastAction = ChaliceStatus;
+    }
+
+    /// <summary>Romain 0.2.295: gates open after a warp, so when this is on every dungeon warp pulls the levers first.</summary>
+    public bool GatesAlwaysOpen
+    {
+        get => Settings.GatesAlwaysOpen;
+        set { Settings.GatesAlwaysOpen = value; Settings.Save(); OnPropertyChanged(); }
     }
 
     /// <summary>Dungeon lamps as Romain found them (0.2.284): 1 entrance, then per layer its start and the lamp behind its boss
@@ -54,7 +74,7 @@ public sealed partial class MainViewModel
         var n = Chalices.PullAllLevers(_game);
         ChaliceStatus = n < 0 ? "Open boss gates: no current dungeon (enter one first)."
             : n == 0 ? "Open boss gates: could not write the flags."
-            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags). Warp to a layer (or reload) to see the gates open.";
+            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags). Warp to a layer with the buttons above to see the gates open.";
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
@@ -107,8 +127,9 @@ public sealed partial class MainViewModel
         var index = Chalices.CurrentDungeonIndex(_game);
         CurrentAltarText = index is { } i ? $"altar {i + 1}" : "none";
         // Costs left cheap by an earlier run of the tool (closed or restarted while on): put them back once.
-        if (!_freeRituals && !_ritualsChecked && !_game.IsLoading()) _ritualsChecked = _chalices.DisableFreeRituals(_game);
+        if (!_ritualsBusy && !_freeRituals && !_ritualsChecked && !_game.IsLoading()) _ritualsChecked = _chalices.DisableFreeRituals(_game);
         // The game can reload its params (title screen / new load): free the rituals again.
+        if (_ritualsBusy) return;
         if (_freeRituals && !_chalices.StillFree(_game))
         {
             _chalices.Forget();
@@ -149,6 +170,7 @@ public sealed partial class MainViewModel
     {
         if (!IsAttached) return;
         _pending = null;
+        if (GatesAlwaysOpen) Chalices.PullAllLevers(_game);
         var target = _game.LampWarp(Chalices.DungeonLampFirst + number - 1, out var error);
         var label = DungeonLamps.FirstOrDefault(l => l.Number == number)?.Name ?? $"lamp {number}";
         ChaliceStatus = target is null ? $"{label}: {error}" : $"Warping to {label} of the current dungeon ({CurrentAltarText})...";
@@ -160,6 +182,7 @@ public sealed partial class MainViewModel
         if (!IsAttached) return;
         if (!Chalices.SetCurrentDungeonIndex(_game, SelectedAltar - 1)) { ChaliceStatus = "Could not set the current altar (no save loaded?)."; return; }
         _pending = null;
+        if (GatesAlwaysOpen) Chalices.PullAllLevers(_game);
         var target = _game.LampWarp(Chalices.DungeonLampFirst, out var error);
         ChaliceStatus = target is null ? $"Enter altar {SelectedAltar}: {error}" : $"Entering the dungeon of altar {SelectedAltar} (test)...";
         LastAction = ChaliceStatus;
