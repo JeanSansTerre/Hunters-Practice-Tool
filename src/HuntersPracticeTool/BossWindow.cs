@@ -134,10 +134,9 @@ public sealed class BossWindow : Window
         [(510000, 3200)] = "Head",
         [(510000, 3201)] = "Right side",
         [(510000, 3202)] = "Left side",
-        // Rom in a chalice dungeon (same limbs if its part ids match; otherwise ids show for naming)
-        [(510010, 3200)] = "Head",
-        [(510010, 3201)] = "Right side",
-        [(510010, 3202)] = "Left side",
+        // Rom in a chalice dungeon (Romain: no head limb, ids 2/3 are the flanks)
+        [(510010, 2)] = "Right side",
+        [(510010, 3)] = "Left side",
         // The One Reborn
         [(507000, 2800)] = "Control corpse",
         [(507000, 2801)] = "Right arm",
