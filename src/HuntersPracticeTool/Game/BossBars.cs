@@ -218,6 +218,9 @@ public static class BossNames
         [212030] = "Shadow of Yharnam",
         [510000] = "Rom, the Vacuous Spider",
         [510010] = "Rom, the Vacuous Spider", // chalice dungeon (Romain)
+        [304001] = "Watcher Chieftain", // chalice (Romain)
+        [304002] = "Merciless Watcher",
+        [304003] = "Merciless Watcher",
         [507000] = "The One Reborn",
         [232000] = "Martyr Logarius",
         [512000] = "Amygdala",
