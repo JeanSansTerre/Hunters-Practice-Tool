@@ -192,6 +192,7 @@ public sealed class BossWindow : Window
         [(313000, 3)] = "Left arm",
         [(313000, 4)] = "Right leg",
         [(313000, 5)] = "Left leg",
+        [(313000, 7)] = "Tumor",
         // Bloodletting Beast (ids checked by Romain)
         [(509000, 1)] = "Head",
         [(509000, 2)] = "Right arm",
