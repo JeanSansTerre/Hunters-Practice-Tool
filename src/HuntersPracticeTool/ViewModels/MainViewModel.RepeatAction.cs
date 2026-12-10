@@ -66,8 +66,8 @@ public sealed partial class MainViewModel
         var lines = new List<string>();
         foreach (var (name, chr) in RepeatTargets())
         {
-            var ai = _game.AiThink(chr);
-            if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) { lines.Add($"{name}: no AI found"); continue; }
+            var ai = _game.AiThink(chr, out var why);
+            if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) { lines.Add($"{name}: no AI found ({why})"); continue; }
             if (_repeatForced.TryGetValue(ai, out var forced))
             {
                 if (acts.Forced != forced) _game.ForceAiAct(ai, forced);

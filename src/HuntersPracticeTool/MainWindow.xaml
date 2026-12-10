@@ -416,20 +416,20 @@
                                 </WrapPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Dungeons (test)">
+                        <GroupBox Header="Dungeons">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
                                     <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
                                     <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <TextBlock Text="Dungeon lamps of the current dungeon:" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
-                                <ItemsControl ItemsSource="{Binding DungeonLampNumbers}">
+                                <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
+                                <ItemsControl ItemsSource="{Binding DungeonLamps}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Content="{Binding}" MinWidth="34" Margin="0,2,6,2" CommandParameter="{Binding}"
+                                            <Button Content="{Binding Name}" MinWidth="34" Margin="0,2,6,2" CommandParameter="{Binding Number}"
                                                     Command="{Binding DataContext.DungeonLampCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
                                         </DataTemplate>

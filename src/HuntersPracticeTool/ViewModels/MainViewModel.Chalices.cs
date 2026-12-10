@@ -36,8 +36,14 @@ public sealed partial class MainViewModel
         }
     }
 
-    public IReadOnlyList<int> DungeonLampNumbers { get; } = Enumerable.Range(1, Chalices.DungeonLampCount).ToList();
+    /// <summary>Dungeon lamps as Romain found them (0.2.284): 1 entrance, then per layer its start and the lamp behind its boss
+    /// arena (2/3 layer 1, 4/5 layer 2, ...). Lamp 10 warps into the void, so it isn't offered.</summary>
+    public IReadOnlyList<DungeonLampChoice> DungeonLamps { get; } =
+        [new(1, "Entrance"), new(2, "Layer 1"), new(3, "After boss 1"), new(4, "Layer 2"), new(5, "After boss 2"),
+         new(6, "Layer 3"), new(7, "After boss 3"), new(8, "Layer 4"), new(9, "After boss 4")];
     public IReadOnlyList<int> AltarNumbers { get; } = Enumerable.Range(1, Chalices.DungeonIndexCount).ToList();
+    public sealed record DungeonLampChoice(int Number, string Name);
+
     private int _selectedAltar = 1;
     public int SelectedAltar { get => _selectedAltar; set => Set(ref _selectedAltar, value); }
 
@@ -126,7 +132,8 @@ public sealed partial class MainViewModel
         if (!IsAttached) return;
         _pending = null;
         var target = _game.LampWarp(Chalices.DungeonLampFirst + number - 1, out var error);
-        ChaliceStatus = target is null ? $"Dungeon lamp {number}: {error}" : $"Warping to dungeon lamp {number} of the current dungeon ({CurrentAltarText})...";
+        var label = DungeonLamps.FirstOrDefault(l => l.Number == number)?.Name ?? $"lamp {number}";
+        ChaliceStatus = target is null ? $"{label}: {error}" : $"Warping to {label} of the current dungeon ({CurrentAltarText})...";
         LastAction = ChaliceStatus;
     }
 
