@@ -412,6 +412,7 @@
                                 <CheckBox Content="Free rituals (no Blood Echoes, no materials, rites included)" IsChecked="{Binding FreeRituals}" IsEnabled="{Binding IsAttached}" Margin="0,2" ToolTip="Every chalice ritual at an altar costs nothing. Turn off to get the normal costs back."/>
                                 <WrapPanel Margin="0,4,0,0">
                                     <Button Content="Give all chalices" Command="{Binding GiveAllChalicesCommand}" Margin="0,2,8,2" ToolTip="Gives every fixed and root chalice, Sinister ones included"/>
+                                    <Button Content="Give ritual materials (99 each)" Command="{Binding GiveMaterialsCommand}" Margin="0,2,8,2" ToolTip="Gives 99 of every ritual material and rite offering"/>
                                 </WrapPanel>
                             </StackPanel>
                         </GroupBox>

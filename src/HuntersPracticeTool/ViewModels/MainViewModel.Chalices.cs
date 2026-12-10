@@ -41,6 +41,25 @@ public sealed partial class MainViewModel
     private int _selectedAltar = 1;
     public int SelectedAltar { get => _selectedAltar; set => Set(ref _selectedAltar, value); }
 
+    private RelayCommand? _giveMaterials;
+    public RelayCommand GiveMaterialsCommand => _giveMaterials ??= new RelayCommand(() => _ = GiveMaterialsAsync(), () => IsAttached);
+
+    private async Task GiveMaterialsAsync()
+    {
+        int given = 0;
+        string? lastError = null;
+        foreach (var id in Chalices.AllMaterials)
+        {
+            var error = await _items.GiveAsync(ItemCategory.Consumable, id, 99);
+            if (error is null) given++;
+            else { lastError = error; break; }
+        }
+        ChaliceStatus = lastError is null
+            ? $"Gave 99 of each of {given} ritual materials and rite offerings."
+            : $"Gave {given} materials, then: {lastError}";
+        LastAction = ChaliceStatus;
+    }
+
     private RelayCommand? _giveChalices, _dungeonLamp, _enterAltar, _flagWatchStart, _flagWatchShow;
     public RelayCommand GiveAllChalicesCommand => _giveChalices ??= new RelayCommand(() => _ = GiveAllChalicesAsync(), () => IsAttached);
     public RelayCommand DungeonLampCommand => _dungeonLamp ??= new RelayCommand(p => WarpToDungeonLamp(p is int i ? i : 1), _ => IsAttached);

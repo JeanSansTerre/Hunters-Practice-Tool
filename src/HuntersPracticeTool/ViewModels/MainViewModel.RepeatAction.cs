@@ -71,7 +71,7 @@ public sealed partial class MainViewModel
             if (_repeatForced.TryGetValue(ai, out var forced))
             {
                 if (acts.Forced != forced) _game.ForceAiAct(ai, forced);
-                lines.Add($"{name}: repeating action {forced}");
+                lines.Add($"{name}: repeating action {forced} (game reads last {acts.Last}, forced {acts.Forced})");
                 continue;
             }
             // After "Pick again", wait for the AI to choose a new act (LastAct changes) before locking it.
@@ -86,7 +86,7 @@ public sealed partial class MainViewModel
             else
             {
                 _repeatSeen[ai] = acts.Last;
-                lines.Add($"{name}: waiting for its next attack");
+                lines.Add($"{name}: waiting for its next attack (last {acts.Last}, forced {acts.Forced})");
             }
         }
         RepeatStatus = lines.Count == 0 ? "No boss bar and no lock-on target." : string.Join("\n", lines);
