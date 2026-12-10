@@ -267,6 +267,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             if (_game.TryReadFlag(f.Info, out var on)) f.SyncFromGame(on);
 
         TickMilestone2();
+        TickChalices();
     }
 
     private void BeginAttach()
@@ -307,6 +308,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         HpFraction = 0;
         foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
         DetachMilestone2();
+        DetachChalices();
         DetachItems();
         CommandManagerInvalidate();
     }

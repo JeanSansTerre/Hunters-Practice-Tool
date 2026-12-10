@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using HuntersPracticeTool.Game;
+
+namespace HuntersPracticeTool.ViewModels;
+
+// Milestone 4: Chalice dungeons without restrictions (Romain 2026-12-09).
+public sealed partial class MainViewModel
+{
+    private readonly Chalices _chalices = new();
+
+    private string _chaliceStatus = "";
+    public string ChaliceStatus { get => _chaliceStatus; private set => Set(ref _chaliceStatus, value); }
+
+    private string _currentAltarText = "-";
+    public string CurrentAltarText { get => _currentAltarText; private set => Set(ref _currentAltarText, value); }
+
+    private bool _freeRituals;
+    public bool FreeRituals
+    {
+        get => _freeRituals;
+        set
+        {
+            if (value == _freeRituals) return;
+            if (value)
+            {
+                var error = _chalices.EnableFreeRituals(_game);
+                if (error is not null) { ChaliceStatus = "Free rituals: " + error; OnPropertyChanged(); return; }
+            }
+            else _chalices.DisableFreeRituals(_game);
+            _freeRituals = value;
+            ChaliceStatus = value ? "Free rituals on: every chalice ritual costs no Blood Echoes and no materials, rites included." : "Free rituals off: normal costs.";
+            LastAction = ChaliceStatus;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<int> DungeonLampNumbers { get; } = Enumerable.Range(1, Chalices.DungeonLampCount).ToList();
+    public IReadOnlyList<int> AltarNumbers { get; } = Enumerable.Range(1, Chalices.DungeonIndexCount).ToList();
+    private int _selectedAltar = 1;
+    public int SelectedAltar { get => _selectedAltar; set => Set(ref _selectedAltar, value); }
+
+    private RelayCommand? _giveChalices, _dungeonLamp, _enterAltar, _flagWatchStart, _flagWatchShow;
+    public RelayCommand GiveAllChalicesCommand => _giveChalices ??= new RelayCommand(() => _ = GiveAllChalicesAsync(), () => IsAttached);
+    public RelayCommand DungeonLampCommand => _dungeonLamp ??= new RelayCommand(p => WarpToDungeonLamp(p is int i ? i : 1), _ => IsAttached);
+    public RelayCommand EnterAltarCommand => _enterAltar ??= new RelayCommand(EnterAltarDungeon, () => IsAttached);
+    public RelayCommand FlagWatchStartCommand => _flagWatchStart ??= new RelayCommand(StartFlagWatch, () => IsAttached);
+    public RelayCommand FlagWatchShowCommand => _flagWatchShow ??= new RelayCommand(ShowFlagChanges, () => IsAttached && _flagBaseline is not null);
+
+    private bool _chalicesInit;
+    private void InitChalices()
+    {
+        if (_chalicesInit) return;
+        _chalicesInit = true;
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Free chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Start", "Flag watcher: start", StartFlagWatch));
+        HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Show", "Flag watcher: show changes", ShowFlagChanges));
+    }
+
+    private DateTime _chaliceLast;
+    private void TickChalices()
+    {
+        if ((DateTime.UtcNow - _chaliceLast).TotalMilliseconds < 1000) return;
+        _chaliceLast = DateTime.UtcNow;
+        var index = Chalices.CurrentDungeonIndex(_game);
+        CurrentAltarText = index is { } i ? $"altar {i + 1}" : "none";
+        // The game can reload its params (title screen / new load): free the rituals again.
+        if (_freeRituals && !_chalices.StillFree(_game))
+        {
+            _chalices.Forget();
+            if (_chalices.EnableFreeRituals(_game) is null) ChaliceStatus = "Free rituals on (applied again after a load).";
+        }
+    }
+
+    private void DetachChalices()
+    {
+        _chalices.Forget();
+        _freeRituals = false;
+        OnPropertyChanged(nameof(FreeRituals));
+        _flagBaseline = null;
+        CurrentAltarText = "-";
+    }
+
+    private async Task GiveAllChalicesAsync()
+    {
+        int given = 0;
+        string? lastError = null;
+        foreach (var (id, _) in Chalices.AllChalices)
+        {
+            var error = await _items.GiveAsync(ItemCategory.Consumable, id, 1);
+            if (error is null) given++;
+            else { lastError = error; break; }
+        }
+        ChaliceStatus = lastError is null
+            ? $"Gave all {given} chalices (fixed and root, Sinister ones included)."
+            : $"Gave {given} chalices, then: {lastError}";
+        LastAction = ChaliceStatus;
+    }
+
+    private void WarpToDungeonLamp(int number)
+    {
+        if (!IsAttached) return;
+        _pending = null;
+        var target = _game.LampWarp(Chalices.DungeonLampFirst + number - 1, out var error);
+        ChaliceStatus = target is null ? $"Dungeon lamp {number}: {error}" : $"Warping to dungeon lamp {number} of the current dungeon ({CurrentAltarText})...";
+        LastAction = ChaliceStatus;
+    }
+
+    private void EnterAltarDungeon()
+    {
+        if (!IsAttached) return;
+        if (!Chalices.SetCurrentDungeonIndex(_game, SelectedAltar - 1)) { ChaliceStatus = "Could not set the current altar (no save loaded?)."; return; }
+        _pending = null;
+        var target = _game.LampWarp(Chalices.DungeonLampFirst, out var error);
+        ChaliceStatus = target is null ? $"Enter altar {SelectedAltar}: {error}" : $"Entering the dungeon of altar {SelectedAltar} (test)...";
+        LastAction = ChaliceStatus;
+    }
+
+    // ---------- Flag watcher (finds which event flags a lever, gate or lamp changes) ----------
+
+    private Dictionary<uint, byte[]>? _flagBaseline;
+    private DateTime _flagBaselineAt;
+
+    private void StartFlagWatch()
+    {
+        if (!IsAttached) return;
+        _flagBaseline = _game.SnapshotEventFlags();
+        _flagBaselineAt = DateTime.Now;
+        ChaliceStatus = _flagBaseline is null
+            ? "Flag watcher: could not read the event flags (no save loaded?)."
+            : $"Flag watcher started ({_flagBaseline.Count} flag blocks). Now do the thing (pull the lever...), then press Show changes.";
+        CommandManagerInvalidate();
+    }
+
+    private void ShowFlagChanges()
+    {
+        if (!IsAttached || _flagBaseline is null) return;
+        var now = _game.SnapshotEventFlags();
+        var size = _game.EventFlagBlockSize();
+        if (now is null || size == 0) { ChaliceStatus = "Flag watcher: could not read the event flags."; return; }
+        var changes = new List<(uint Id, bool On)>();
+        foreach (var (block, bytes) in now)
+        {
+            _flagBaseline.TryGetValue(block, out var before);
+            for (var i = 0; i < bytes.Length; i++)
+            {
+                var was = before is not null && i < before.Length ? before[i] : (byte)0;
+                if (was == bytes[i]) continue;
+                for (var bit = 0; bit < 8; bit++)
+                {
+                    var mask = 0x80 >> bit;
+                    if ((was & mask) == (bytes[i] & mask)) continue;
+                    changes.Add((block * size + (uint)(i * 8 + bit), (bytes[i] & mask) != 0));
+                }
+            }
+        }
+        var sb = new StringBuilder();
+        var block0 = _game.PlayerBlock();
+        sb.Append($"Flag changes since {_flagBaselineAt:HH:mm:ss}, map {(block0 is { } b ? $"m{b >> 24}_{(b >> 16) & 0xFF:00}" : "?")}, altar {CurrentAltarText}: {changes.Count}");
+        foreach (var (id, on) in changes.Take(300)) sb.Append($"\n{id} {(on ? "on" : "off")}");
+        if (changes.Count > 300) sb.Append($"\n... {changes.Count - 300} more");
+        var text = sb.ToString();
+        try { System.Windows.Clipboard.SetText(text); ChaliceStatus = text + "\n(copied: paste it in the thread)"; }
+        catch { ChaliceStatus = text; }
+        _flagBaseline = now;
+        _flagBaselineAt = DateTime.Now;
+    }
+}

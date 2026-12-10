@@ -18,7 +18,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
 
     private static int _next;
     public int Index { get; }
-    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Utility" => 2, "Warps" => 3, _ => 4 };
+    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Utility" => 2, "Chalices" => 3, "Warps" => 4, _ => 5 };
 
     public string Id { get; }
     public string Name { get; }
@@ -34,6 +34,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
         "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" or "Menu.Storage" or "Menu.UpgradeWeapon" => "Utility",
         _ when Id.StartsWith("Menu.") || Id.StartsWith("NoClip.") || Id == "Toggle.NoClip" || Id == "Toggle.GameSpeed" || Id == "Toggle.CharSpeed" || Id.StartsWith("CharSpeed.") || Id == "Toggle.EnemySpeed" || Id.StartsWith("EnemySpeed.") => "Utility",
+        "Toggle.FreeRituals" or "FlagWatch.Start" or "FlagWatch.Show" => "Chalices",
         _ => "Game",
     };
     public Action Run { get; }

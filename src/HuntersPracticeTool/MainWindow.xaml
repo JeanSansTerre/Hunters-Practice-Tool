@@ -393,6 +393,55 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- Chalices (milestone 4) -->
+            <TabItem Header="Chalices">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="4,8">
+                        <GroupBox Header="Rituals">
+                            <StackPanel>
+                                <CheckBox Content="Free rituals (no Blood Echoes, no materials, rites included)" IsChecked="{Binding FreeRituals}" IsEnabled="{Binding IsAttached}" Margin="0,2" ToolTip="Every chalice ritual at an altar costs nothing. Turn off to get the normal costs back."/>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button Content="Give all chalices" Command="{Binding GiveAllChalicesCommand}" Margin="0,2,8,2" ToolTip="Gives every fixed and root chalice, Sinister ones included"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Dungeons (test)">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="Dungeon lamps of the current dungeon:" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
+                                <ItemsControl ItemsSource="{Binding DungeonLampNumbers}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding}" MinWidth="34" Margin="0,2,6,2" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.DungeonLampCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
+                                    <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <ComboBox ItemsSource="{Binding AltarNumbers}" SelectedItem="{Binding SelectedAltar}" MinWidth="50" VerticalAlignment="Center"/>
+                                    <Button Content="Enter its dungeon" Command="{Binding EnterAltarCommand}" Margin="8,0,0,0" ToolTip="Makes this altar's dungeon the current one and warps to its first lamp"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Data for Claude: flag watcher">
+                            <WrapPanel>
+                                <Button Content="Start" Command="{Binding FlagWatchStartCommand}" Margin="0,2,8,2" ToolTip="Remembers every event flag now"/>
+                                <Button Content="Show changes" Command="{Binding FlagWatchShowCommand}" Margin="0,2,8,2" ToolTip="Lists the event flags that changed since Start and copies them"/>
+                            </WrapPanel>
+                        </GroupBox>
+                        <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
             <!-- Warps -->
             <TabItem Header="Warps">
                 <TabControl Margin="0,6,0,0">

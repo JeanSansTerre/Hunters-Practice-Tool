@@ -219,6 +219,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Up", "Enemy speed: faster", () => EnemySpeedSpin.Step(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Down", "Enemy speed: slower", () => EnemySpeedSpin.Step(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
+        InitChalices();
     }
 
     public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
