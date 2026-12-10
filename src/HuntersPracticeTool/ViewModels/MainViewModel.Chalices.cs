@@ -54,6 +54,8 @@ public sealed partial class MainViewModel
         if (_chalicesInit) return;
         _chalicesInit = true;
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Free chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action (bosses, lock-on target)", () => { if (IsAttached) RepeatAction = !RepeatAction; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
         HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Start", "Flag watcher: start", StartFlagWatch));
         HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Show", "Flag watcher: show changes", ShowFlagChanges));
     }
@@ -61,6 +63,7 @@ public sealed partial class MainViewModel
     private DateTime _chaliceLast;
     private void TickChalices()
     {
+        TickRepeatAction();
         if ((DateTime.UtcNow - _chaliceLast).TotalMilliseconds < 1000) return;
         _chaliceLast = DateTime.UtcNow;
         var index = Chalices.CurrentDungeonIndex(_game);
@@ -75,6 +78,7 @@ public sealed partial class MainViewModel
 
     private void DetachChalices()
     {
+        DetachRepeat();
         _chalices.Forget();
         _freeRituals = false;
         OnPropertyChanged(nameof(FreeRituals));
