@@ -182,6 +182,12 @@ public sealed class BossWindow : Window
         [(450000, 3452)] = "Left arm",
         [(450000, 3453)] = "Right leg",
         [(450000, 3454)] = "Left leg",
+        // Undead Giant (Lower Pthumeru; ids checked by Romain)
+        [(313000, 1)] = "Head",
+        [(313000, 2)] = "Right arm",
+        [(313000, 3)] = "Left arm",
+        [(313000, 4)] = "Right leg",
+        [(313000, 5)] = "Left leg",
     };
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
