@@ -381,7 +381,9 @@ public sealed partial class MainViewModel
             if (!bothBroken && (b.Hp != p.Hp || b.Max != p.MaxHp)) _damagedParts.Add(p.EventId);
         }
         var parts = GameConnection.Dedupe(all.Select(x => x.Part)
-            .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || _damagedParts.Contains(p.EventId)));
+            // With several bars (Watchers) a damaged part can't be told apart between them (Romain 0.2.291: bar 1 got
+            // false limbs): then only known limbs are shown.
+            .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || (copy.Count == 1 && _damagedParts.Contains(p.EventId))));
         copy[0] = top with { Parts = parts };
         return copy;
     }
