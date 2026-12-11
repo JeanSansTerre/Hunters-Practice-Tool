@@ -21,9 +21,49 @@ public sealed partial class GameConnection
         var m = Memory!;
         if (chr == PlayerChr()) { why = "that's you"; return 0; }
         if (!m.TryRead(chr + 0x3B8, out ulong ctrl) || ctrl < 0x10000) { why = $"chr {chr:X} +3B8 = {ctrl:X}"; return 0; }
-        if (!m.TryRead(ctrl + 0xB0, out ulong ai) || ai < 0x10000) { why = $"ctrl {ctrl:X} +B0 = {ai:X}"; return 0; }
+        if (!m.TryRead(ctrl + 0xB0, out ulong ai) || ai < 0x10000)
+        {
+            // Hunter-type bosses (Forgotten Madman, Romain 0.2.313: +B0 = 0) keep their AI elsewhere: look for an object
+            // with the same class (vtable) as an AI found the normal way, near the controller.
+            var found = FindAiNear(ctrl);
+            if (found != 0) return found;
+            why = $"ctrl {ctrl:X} +B0 = {ai:X}" + (_aiVtable == 0 ? ", lock on to a beast boss or enemy first so the tool learns what an AI looks like" : ", no AI near it");
+            return 0;
+        }
         if (!m.TryRead(ai + Ai_ForceAct, out byte f) || !m.TryRead(ai + Ai_LastAct, out byte l)) { why = $"ai {ai:X} unreadable"; return 0; }
+        if (_aiVtable == 0 && m.TryRead(ai, out ulong vt) && vt > 0x10000) _aiVtable = vt;
         return ai;
+    }
+
+    private ulong _aiVtable;
+    private readonly Dictionary<ulong, ulong> _aiNear = new();
+
+    private ulong FindAiNear(ulong ctrl)
+    {
+        if (_aiVtable == 0) return 0;
+        if (_aiNear.TryGetValue(ctrl, out var cached)) return cached;
+        var m = Memory!;
+        ulong hit = 0;
+        bool IsAi(ulong p) => p > 0x10000 && m.TryRead(p, out ulong vt) && vt == _aiVtable;
+        var outer = new byte[0x400];
+        if (m.Read(ctrl, outer))
+        {
+            for (var o = 0; o < outer.Length && hit == 0; o += 8)
+            {
+                var p = BitConverter.ToUInt64(outer, o);
+                if (p < 0x10000 || (p & 7) != 0) continue;
+                if (IsAi(p)) { hit = p; break; }
+                var inner = new byte[0x200];
+                if (!m.Read(p, inner)) continue;
+                for (var i = 0; i < inner.Length; i += 8)
+                {
+                    var q = BitConverter.ToUInt64(inner, i);
+                    if (q > 0x10000 && (q & 7) == 0 && IsAi(q)) { hit = q; break; }
+                }
+            }
+        }
+        _aiNear[ctrl] = hit;
+        return hit;
     }
 
     public (int Last, int Forced)? ReadAiActs(ulong ai)

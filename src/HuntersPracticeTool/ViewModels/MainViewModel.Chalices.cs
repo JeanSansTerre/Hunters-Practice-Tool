@@ -18,6 +18,9 @@ public sealed partial class MainViewModel
 
     private bool _freeRituals;
     private bool _ritualsChecked;
+    // Boss gates always open: pull the levers again once the warp's load is over (the map may reset them while loading).
+    private DateTime? _gatesAfterLoad;
+    private bool _gatesSawLoad;
     public bool FreeRituals
     {
         get => _freeRituals;
@@ -122,6 +125,13 @@ public sealed partial class MainViewModel
     {
         TickRepeatAction();
         TickActionLearning();
+        if (_gatesAfterLoad is { } since)
+        {
+            var loading = _game.IsLoading();
+            if (loading) _gatesSawLoad = true;
+            else if (_gatesSawLoad) { Chalices.PullAllLevers(_game); _gatesAfterLoad = null; }
+            else if ((DateTime.UtcNow - since).TotalSeconds > 20) _gatesAfterLoad = null;
+        }
         if ((DateTime.UtcNow - _chaliceLast).TotalMilliseconds < 1000) return;
         _chaliceLast = DateTime.UtcNow;
         var index = Chalices.CurrentDungeonIndex(_game);
@@ -170,7 +180,7 @@ public sealed partial class MainViewModel
     {
         if (!IsAttached) return;
         _pending = null;
-        if (GatesAlwaysOpen) Chalices.PullAllLevers(_game);
+        if (GatesAlwaysOpen) { Chalices.PullAllLevers(_game); _gatesAfterLoad = DateTime.UtcNow; _gatesSawLoad = false; }
         var target = _game.LampWarp(Chalices.DungeonLampFirst + number - 1, out var error);
         var label = DungeonLamps.FirstOrDefault(l => l.Number == number)?.Name ?? $"lamp {number}";
         ChaliceStatus = target is null ? $"{label}: {error}" : $"Warping to {label} of the current dungeon ({CurrentAltarText})...";
@@ -182,7 +192,7 @@ public sealed partial class MainViewModel
         if (!IsAttached) return;
         if (!Chalices.SetCurrentDungeonIndex(_game, SelectedAltar - 1)) { ChaliceStatus = "Could not set the current altar (no save loaded?)."; return; }
         _pending = null;
-        if (GatesAlwaysOpen) Chalices.PullAllLevers(_game);
+        if (GatesAlwaysOpen) { Chalices.PullAllLevers(_game); _gatesAfterLoad = DateTime.UtcNow; _gatesSawLoad = false; }
         var target = _game.LampWarp(Chalices.DungeonLampFirst, out var error);
         ChaliceStatus = target is null ? $"Enter altar {SelectedAltar}: {error}" : $"Entering the dungeon of altar {SelectedAltar} (test)...";
         LastAction = ChaliceStatus;
