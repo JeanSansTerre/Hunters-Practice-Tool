@@ -202,7 +202,8 @@ public sealed partial class GameConnection
 }
 
 /// <summary>Boss bar names by NpcName id, exactly as the game's own text names them (dvdroot_ps4/msg/engUS/item.msgbnd.dcx,
-/// NPC名.fmg, game 1.09 with the DLC). Only boss-bar characters are listed; hunters and NPCs with bars are not bosses here.</summary>
+/// NPC名.fmg, game 1.09 with the DLC). Every name in that file is listed. Bars use these ids; characters carry their NpcParam
+/// row's name id, which differs for a few bosses (75000, 212000, 306000, 504000), so those are added too.</summary>
 public static class BossNames
 {
     private static readonly Dictionary<int, string> Names = new()
@@ -219,6 +220,7 @@ public static class BossNames
         [212010] = "Shadow of Yharnam",
         [212020] = "Shadow of Yharnam",
         [212030] = "Shadow of Yharnam",
+        [212000] = "Shadow of Yharnam", // the Shadows' own NpcParam name id (bars use 212010/20/30)
         [510000] = "Rom, the Vacuous Spider",
         [510010] = "Rom, the Vacuous Spider", // chalice dungeon
         [507000] = "The One Reborn",
@@ -251,20 +253,102 @@ public static class BossNames
         [304003] = "Merciless Watcher",
         [501000] = "Watchdog of the Old Lords",
         [750000] = "Beast-possessed Soul",
+        [75000] = "Beast-possessed Soul", // its NpcParam rows carry 75000 (game data typo); the bar uses 750000
         [216000] = "Keeper of the Old Lords",
         [305000] = "Pthumerian Descendant",
         [305001] = "Pthumerian Descendant",
         [305002] = "Pthumerian Elder",
         [509000] = "Bloodletting Beast",
         [509010] = "Bloodletting Beast",
-        [504000] = "Loran Darkbeast",
+        [504000] = "Abhorrent Beast", // its NpcParam rows carry 504000; the game text's "Loran Darkbeast" here is a leftover, the bar uses 504010
         [504010] = "Abhorrent Beast",
         [306001] = "Yharnam, Pthumerian Queen",
+        [306000] = "Yharnam, Pthumerian Queen", // her NpcParam rows carry 306000 (game text: unused "Pthumerian Bride")
         [1000] = "Madman's Escort",
         [1010] = "Forgotten Madman",
+        // Chalice dungeon bosses
+        [101000] = "Degenerate Beast",
+        [106000] = "Brainsucker",
+        [127000] = "Maneater Boar",
+        [218000] = "Loran Silverbeast",
+    };
+
+    /// <summary>Hunters, NPCs and unused names from the same file: named on a bar or in the target window, but not
+    /// treated as bosses (no "boss can't die" on them, target window still allowed), since friendly NPCs share these names.</summary>
+    private static readonly Dictionary<int, string> Others = new()
+    {
+        // Hunters and NPCs with a boss bar
+        [6400] = "Old Hunter Henryk",
+        [6500] = "Valtr, Master of the League",
+        [6505] = "Valtr, Beast Eater",
+        [6530] = "Yamamura the Wanderer",
+        [6540] = "Younger Madaras Twin",
+        [6550] = "Mensis Scholar Damian",
+        [6600] = "Henriett",
+        [6640] = "Defector Antal",
+        [7040] = "Tomb Prospector Olek",
+        [7045] = "Tomb Prospector Gremia",
+        [7060] = "Beastclaw Jozef",
+        [7160] = "Queen Killer",
+        [7300] = "Vitus",
+        [7310] = "Madman Wallar",
+        [899010] = "Vileblood Hunter Alfred",
+        [900020] = "The Vileblood",
+        [900030] = "The Executioners",
+        [900040] = "Hunter of Hunters",
+        [901040] = "Nameless Tomb Prospector",
+        [901060] = "Izzy's Admirer",
+        [901070] = "Nameless Madman",
+        [901110] = "Bone Ash Hunter Carla",
+        [901150] = "Drifting Vileblood Leo",
+        [901160] = "Ardeo Man",
+        [901170] = "Defeated Hunter",
+        [901180] = "Choir Intelligencer Edgar",
+        // In the game's text but unused or never fought (kept so a bar never shows a bare number)
+        [511000] = "Great One Beast",
+        [802000] = "Slug Princess",
+        [803000] = "Heroine Doll",
     };
 
     public static bool IsBoss(int nameId) => nameId > 0 && Names.ContainsKey(nameId);
 
-    public static string Get(int nameId) => Names.TryGetValue(nameId, out var n) ? n : $"Boss (name {nameId})";
+    public static bool HasName(int nameId) => Names.ContainsKey(nameId) || Others.ContainsKey(nameId);
+
+    public static string Get(int nameId) => Names.TryGetValue(nameId, out var n) || Others.TryGetValue(nameId, out n) ? n : $"Boss (name {nameId})";
+}
+
+/// <summary>Regular enemy and NPC names for the target window, keyed by NpcParam row id (Data/enemies.txt).</summary>
+public static class EnemyNames
+{
+    private static readonly Dictionary<int, string> Names = Load();
+
+    private static Dictionary<int, string> Load()
+    {
+        var map = new Dictionary<int, string>();
+        var asm = System.Reflection.Assembly.GetExecutingAssembly();
+        var res = asm.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith(".enemies.txt"));
+        if (res is null) return map;
+        using var s = new StreamReader(asm.GetManifestResourceStream(res)!);
+        while (s.ReadLine() is { } line)
+        {
+            if (line.StartsWith('#')) continue;
+            var tab = line.IndexOf('\t');
+            if (tab > 0 && int.TryParse(line[..tab], out var id)) map[id] = line[(tab + 1)..].Trim();
+        }
+        return map;
+    }
+
+    /// <summary>Name for a character: the game's own text by name id first, then the row id (exact, then rounded
+    /// to 10 / 100 / 1000 after stripping chalice/map prefixes such as 310xxxxxx), then the name id.</summary>
+    public static string? Find(int rowId, int nameId)
+    {
+        if (BossNames.HasName(nameId)) return BossNames.Get(nameId);
+        if (rowId > 0)
+        {
+            var r = rowId >= 1_000_000 ? rowId % 1_000_000 : rowId;
+            foreach (var key in new[] { r, r / 10 * 10, r / 100 * 100, r / 1000 * 1000 })
+                if (key > 0 && Names.TryGetValue(key, out var n)) return n;
+        }
+        return nameId > 0 && Names.TryGetValue(nameId, out var byName) ? byName : null;
+    }
 }

@@ -266,7 +266,9 @@ public sealed partial class GameConnection
         var info = ReadBoss(chr, -1, nameId);
         TargetDiagnostics = $"locked on, handle {handle:X8}, NpcName {nameId}";
         if (info is null) return null;
-        var name = BossNames.IsBoss(nameId) ? BossNames.Get(nameId) : nameId > 0 ? $"Enemy (name {nameId})" : "Enemy";
+        var rowId = NpcParamId(chr);
+        TargetDiagnostics += $", NpcParam {rowId}";
+        var name = EnemyNames.Find(rowId, nameId) ?? (nameId > 0 ? $"Enemy (name {nameId}, param {rowId})" : $"Enemy (param {rowId})");
         return info with { Name = name };
     }
 }
