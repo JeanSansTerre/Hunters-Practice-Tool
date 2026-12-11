@@ -220,6 +220,12 @@ public sealed class BossWindow : Window
         [(504010, 3)] = "Left arm",
         [(504010, 4)] = "Right leg",
         [(504010, 5)] = "Left leg",
+        // Ebrietas in a chalice dungeon (ids checked by Romain)
+        [(251010, 1)] = "Head",
+        [(251010, 2)] = "Right arm",
+        [(251010, 3)] = "Left arm",
+        [(251010, 4)] = "Right leg",
+        [(251010, 5)] = "Left leg",
         // Undead Giant (Lower Pthumeru; ids checked by Romain)
         [(313000, 1)] = "Head",
         [(313000, 2)] = "Right arm",
@@ -236,7 +242,7 @@ public sealed class BossWindow : Window
     };
 
     /// <summary>Chalice versions that share their story counterpart's limbs (Romain): Loran Darkbeast, Amygdala, Ebrietas.</summary>
-    private static readonly Dictionary<int, int> SameLimbsAs = new() { [508010] = 508000, [251010] = 251000 };
+    private static readonly Dictionary<int, int> SameLimbsAs = new() { [508010] = 508000 };
 
     private static bool TryPart(int nameId, int eventId, out string name) =>
         PartNames.TryGetValue((nameId, eventId), out name!)
