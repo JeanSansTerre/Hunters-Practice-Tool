@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace HuntersPracticeTool.Game;
 
 /// <summary>One status buildup gauge of a character (poison, frenzy...).</summary>
