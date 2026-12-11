@@ -209,15 +209,17 @@ public sealed class BossWindow : Window
         [(512010, 10)] = "Middle backward right arm",
         [(512010, 11)] = "Left leg",
         [(512010, 12)] = "Right leg",
-        // Abhorrent Beast (ids checked by Romain; no left leg reported)
+        // Abhorrent Beast (ids checked by Romain)
         [(504000, 1)] = "Head",
         [(504000, 2)] = "Right arm",
         [(504000, 3)] = "Left arm",
         [(504000, 4)] = "Right leg",
+        [(504000, 5)] = "Left leg",
         [(504010, 1)] = "Head",
         [(504010, 2)] = "Right arm",
         [(504010, 3)] = "Left arm",
         [(504010, 4)] = "Right leg",
+        [(504010, 5)] = "Left leg",
         // Undead Giant (Lower Pthumeru; ids checked by Romain)
         [(313000, 1)] = "Head",
         [(313000, 2)] = "Right arm",
