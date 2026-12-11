@@ -214,6 +214,10 @@ public sealed class BossWindow : Window
 
     public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
 
+    /// <summary>Bosses whose changing parts aren't real limbs (Romain: Maneater Boar's guessed limbs are fake): no guessed bars.</summary>
+    private static readonly HashSet<int> NoGuessedLimbs = [127000];
+    public static bool GuessLimbs(int nameId) => !NoGuessedLimbs.Contains(nameId);
+
     // A limb named for another phase of the same boss (Ludwig 451000 vs 451005): hide it in this phase.
     public static bool PartOfOtherPhase(int nameId, int eventId) =>
         !KnownPart(nameId, eventId) && PartNames.Keys.Any(k => k.Item2 == eventId && k.Item1 != nameId && k.Item1 / 100 == nameId / 100);
