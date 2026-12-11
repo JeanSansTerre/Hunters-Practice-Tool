@@ -268,17 +268,18 @@ public static class BossNames
         [306000] = "Yharnam, Pthumerian Queen", // her NpcParam rows carry 306000 (game text: unused "Pthumerian Bride")
         [1000] = "Madman's Escort",
         [1010] = "Forgotten Madman",
-        // Chalice dungeon bosses
-        [101000] = "Degenerate Beast",
-        [106000] = "Brainsucker",
-        [127000] = "Maneater Boar",
-        [218000] = "Loran Silverbeast",
     };
 
     /// <summary>Hunters, NPCs and unused names from the same file: named on a bar or in the target window, but not
     /// treated as bosses (no "boss can't die" on them, target window still allowed), since friendly NPCs share these names.</summary>
     private static readonly Dictionary<int, string> Others = new()
     {
+        // Chalice bosses that are also regular enemies in the main game (Maneater Boar in Central Yharnam...):
+        // not bosses here, so they still get the target window when no bar is up.
+        [101000] = "Degenerate Beast",
+        [106000] = "Brainsucker",
+        [127000] = "Maneater Boar",
+        [218000] = "Loran Silverbeast",
         // Hunters and NPCs with a boss bar
         [6400] = "Old Hunter Henryk",
         [6500] = "Valtr, Master of the League",
