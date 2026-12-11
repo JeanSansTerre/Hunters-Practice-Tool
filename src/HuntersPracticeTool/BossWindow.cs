@@ -185,6 +185,12 @@ public sealed class BossWindow : Window
         [(450000, 3452)] = "Left arm",
         [(450000, 3453)] = "Right leg",
         [(450000, 3454)] = "Left leg",
+        // Moon Presence (ids checked by Romain)
+        [(540000, 5)] = "Head",
+        [(540000, 6)] = "Right arm",
+        [(540000, 7)] = "Left arm",
+        [(540000, 8)] = "Right leg",
+        [(540000, 9)] = "Left leg",
         // Undead Giant (Lower Pthumeru; ids checked by Romain)
         [(313000, 1)] = "Head",
         [(313000, 2)] = "Right arm",
