@@ -191,6 +191,12 @@ public sealed class BossWindow : Window
         [(540000, 7)] = "Left arm",
         [(540000, 8)] = "Right leg",
         [(540000, 9)] = "Left leg",
+        // Watchdog of the Old Lords (ids checked by Romain)
+        [(501000, 1)] = "Head",
+        [(501000, 2)] = "Front right leg",
+        [(501000, 3)] = "Front left leg",
+        [(501000, 4)] = "Back right leg",
+        [(501000, 5)] = "Back left leg",
         // Undead Giant (Lower Pthumeru; ids checked by Romain)
         [(313000, 1)] = "Head",
         [(313000, 2)] = "Right arm",
