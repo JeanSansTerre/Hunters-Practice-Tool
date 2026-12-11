@@ -212,7 +212,14 @@ public sealed class BossWindow : Window
         [(509000, 5)] = "Left leg",
     };
 
-    public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
+    /// <summary>Chalice versions that share their story counterpart's limbs (Romain): Loran Darkbeast, Amygdala, Ebrietas.</summary>
+    private static readonly Dictionary<int, int> SameLimbsAs = new() { [508010] = 508000, [512010] = 512000, [251010] = 251000 };
+
+    private static bool TryPart(int nameId, int eventId, out string name) =>
+        PartNames.TryGetValue((nameId, eventId), out name!)
+        || (SameLimbsAs.TryGetValue(nameId, out var story) && PartNames.TryGetValue((story, eventId), out name!));
+
+    public static bool KnownPart(int nameId, int eventId) => TryPart(nameId, eventId, out _);
 
     /// <summary>Bosses whose changing parts aren't real limbs (Romain: Maneater Boar's guessed limbs are fake): no guessed bars.</summary>
     /// Matched by family (name id / 1000) so chalice variants count too (Romain: Hintertomb Blood-starved Beast).
@@ -224,7 +231,7 @@ public sealed class BossWindow : Window
         !KnownPart(nameId, eventId) && PartNames.Keys.Any(k => k.Item2 == eventId && k.Item1 != nameId && k.Item1 / 100 == nameId / 100);
 
     private static string PartName(int nameId, int eventId, int n) =>
-        PartNames.TryGetValue((nameId, eventId), out var name) ? name : $"Part {n}";
+        TryPart(nameId, eventId, out var name) ? name : $"Part {n}";
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 
