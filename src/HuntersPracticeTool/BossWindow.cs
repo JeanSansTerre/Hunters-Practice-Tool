@@ -223,7 +223,7 @@ public sealed class BossWindow : Window
 
     /// <summary>Bosses whose changing parts aren't real limbs (Romain: Maneater Boar's guessed limbs are fake): no guessed bars.</summary>
     /// Matched by family (name id / 1000) so chalice variants count too (Romain: Hintertomb Blood-starved Beast).
-    private static readonly HashSet<int> NoGuessedLimbs = [1, 106, 127, 209];
+    private static readonly HashSet<int> NoGuessedLimbs = [1, 106, 127, 209, 305];
     public static bool GuessLimbs(int nameId) => !NoGuessedLimbs.Contains(nameId / 1000);
 
     // A limb named for another phase of the same boss (Ludwig 451000 vs 451005): hide it in this phase.
