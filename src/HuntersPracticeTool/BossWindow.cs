@@ -242,7 +242,7 @@ public sealed class BossWindow : Window
     };
 
     /// <summary>Chalice versions that share their story counterpart's limbs (Romain): Loran Darkbeast, Amygdala, Ebrietas.</summary>
-    private static readonly Dictionary<int, int> SameLimbsAs = new() { [508010] = 508000 };
+    private static readonly Dictionary<int, int> SameLimbsAs = new() { [508010] = 508000, [509010] = 509000 };
 
     private static bool TryPart(int nameId, int eventId, out string name) =>
         PartNames.TryGetValue((nameId, eventId), out name!)
