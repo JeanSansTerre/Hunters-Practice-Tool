@@ -341,7 +341,8 @@ public static class EnemyNames
     }
 
     /// <summary>Name for a character: the game's own text by name id first, then the row id (exact, then rounded
-    /// to 10 / 100 / 1000 after stripping chalice/map prefixes such as 310xxxxxx), then the name id.</summary>
+    /// to 10 / 100 / 1000 after stripping chalice/map prefixes such as 310xxxxxx, then the nearest listed row of the
+    /// same thousand), then the name id.</summary>
     public static string? Find(int rowId, int nameId)
     {
         if (BossNames.HasName(nameId)) return BossNames.Get(nameId);
@@ -350,6 +351,14 @@ public static class EnemyNames
             var r = rowId >= 1_000_000 ? rowId % 1_000_000 : rowId;
             foreach (var key in new[] { r, r / 10 * 10, r / 100 * 100, r / 1000 * 1000 })
                 if (key > 0 && Names.TryGetValue(key, out var n)) return n;
+            // Variants of a listed row in the same thousand (100020 -> the page's 100010 Scourge Beast): the nearest
+            // listed row at or below it, else the first one above it.
+            if (r >= 100000)
+            {
+                var family = r / 1000;
+                var near = Names.Keys.Where(k => k / 1000 == family && k >= 100000).OrderBy(k => k <= r ? r - k : 1000 + k - r);
+                foreach (var k in near) return Names[k];
+            }
         }
         return nameId > 0 && Names.TryGetValue(nameId, out var byName) ? byName : null;
     }

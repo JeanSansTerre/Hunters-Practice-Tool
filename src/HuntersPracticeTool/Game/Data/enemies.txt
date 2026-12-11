@@ -183,3 +183,7 @@
 804000	Gehrman, the First Hunter
 807000	Queen Yharnam
 900000	Messenger
+# By name id (NpcParam groups whose rows the page doesn't list one by one; checked against the game's NpcParam)
+100000	Scourge Beast
+514000	Amygdala (environment)
+710000	[Djura's Gatling Gun]
