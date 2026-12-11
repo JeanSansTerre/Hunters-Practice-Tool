@@ -201,7 +201,8 @@ public sealed partial class GameConnection
     }
 }
 
-/// <summary>Boss bar names by NpcName id (from droogie/bbhost's boss rush plugin, GPL-3.0).</summary>
+/// <summary>Boss bar names by NpcName id, exactly as the game's own text names them (dvdroot_ps4/msg/engUS/item.msgbnd.dcx,
+/// NPC名.fmg, game 1.09 with the DLC). Only boss-bar characters are listed; hunters and NPCs with bars are not bosses here.</summary>
 public static class BossNames
 {
     private static readonly Dictionary<int, string> Names = new()
@@ -210,38 +211,57 @@ public static class BossNames
         [271000] = "Father Gascoigne",
         [272000] = "Father Gascoigne", // beast form
         [209000] = "Blood-starved Beast",
+        [209010] = "Blood-starved Beast", // chalice dungeon
         [502000] = "Vicar Amelia",
-        [210000] = "Witch of Hemwick",
+        [210000] = "The Witch of Hemwick",
         [508000] = "Darkbeast Paarl",
+        [508010] = "Loran Darkbeast", // chalice dungeon
         [212010] = "Shadow of Yharnam",
         [212020] = "Shadow of Yharnam",
         [212030] = "Shadow of Yharnam",
         [510000] = "Rom, the Vacuous Spider",
-        [510010] = "Rom, the Vacuous Spider", // chalice dungeon (Romain)
-        [304001] = "Watcher Chieftain", // chalice (Romain)
-        [304002] = "Merciless Watcher",
-        [304003] = "Merciless Watcher",
+        [510010] = "Rom, the Vacuous Spider", // chalice dungeon
         [507000] = "The One Reborn",
         [232000] = "Martyr Logarius",
         [512000] = "Amygdala",
+        [512010] = "Amygdala", // chalice dungeon
         [257000] = "Celestial Emissary",
+        [257010] = "Celestial Emissary",
         [251000] = "Ebrietas, Daughter of the Cosmos",
+        [251010] = "Ebrietas, Daughter of the Cosmos", // chalice dungeon
+        [899000] = "Micolash, Host of the Nightmare",
         [551000] = "Mergo's Wet Nurse",
-        [451000] = "Ludwig, the Holy Blade",
+        [551010] = "Mergo's Wet Nurse", // chalice dungeon
+        [804000] = "Gehrman, the First Hunter",
+        [805000] = "Gehrman, the First Hunter",
+        [540000] = "Moon Presence",
+        // The Old Hunters
+        [451000] = "Ludwig the Accursed",
         [451005] = "Ludwig, the Holy Blade", // phase 2
         [403000] = "Living Failures",
-        [452000] = "Lady Maria",
+        [452000] = "Lady Maria of the Astral Clocktower",
         [450000] = "Laurence, the First Vicar",
         [453000] = "Orphan of Kos",
+        [454000] = "Orphan of Kos",
+        // Chalice dungeons
         [313000] = "Undead Giant",
-        [304000] = "Merciless Watchers",
+        [304000] = "Merciless Watcher",
+        [304001] = "Watcher Chieftain",
+        [304002] = "Merciless Watcher",
+        [304003] = "Merciless Watcher",
         [501000] = "Watchdog of the Old Lords",
-        [75000] = "Beast-possessed Soul",
+        [750000] = "Beast-possessed Soul",
         [216000] = "Keeper of the Old Lords",
         [305000] = "Pthumerian Descendant",
+        [305001] = "Pthumerian Descendant",
+        [305002] = "Pthumerian Elder",
         [509000] = "Bloodletting Beast",
-        [504000] = "Abhorrent Beast",
-        [306000] = "Yharnam, Pthumerian Queen",
+        [509010] = "Bloodletting Beast",
+        [504000] = "Loran Darkbeast",
+        [504010] = "Abhorrent Beast",
+        [306001] = "Yharnam, Pthumerian Queen",
+        [1000] = "Madman's Escort",
+        [1010] = "Forgotten Madman",
     };
 
     public static bool IsBoss(int nameId) => nameId > 0 && Names.ContainsKey(nameId);
