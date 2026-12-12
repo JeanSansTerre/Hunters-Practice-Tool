@@ -311,7 +311,7 @@ public sealed class Chalices
         }
     }
 
-    /// <summary>Entity ids of the loaded dungeon's boss block doors (o291110 with ObjAct 2900100).</summary>
+    /// <summary>Entity ids of the loaded dungeon's boss block doors (o29111x, e.g. o291110 Pthumeru / o291112 Loran, with ObjAct 2900100).</summary>
     public static HashSet<int> BossDoorEntities(GameConnection game)
     {
         var set = new HashSet<int>();
@@ -326,7 +326,7 @@ public sealed class Chalices
             {
                 var r = recs + (ulong)i * 0x140;
                 if (!m.TryRead(r + 0x80, out int prm) || prm != BossDoorOpenObjAct) continue;
-                if (!m.TryRead(r + 0x58, out int h) || !(ObjectName(game, h)?.StartsWith("o291110_") ?? false)) continue;
+                if (!m.TryRead(r + 0x58, out int h) || !(ObjectName(game, h)?.StartsWith("o29111") ?? false)) continue;
                 if (PartOf(game, h) is { } part && m.TryRead(part + 0x10C, out int ent) && ent is >= 2900000 and < 3000000) set.Add(ent);
             }
         }
@@ -413,7 +413,7 @@ public sealed class Chalices
                 var r = recs + (ulong)i * 0x140;
                 if (!m.TryRead(r + 0x80, out int prm) || prm is not (BossLeverObjAct or 2901920 or 2901910 or BossDoorOpenObjAct)) continue;
                 if (!m.TryRead(r + 0x58, out int h) || PartOf(game, h) is not { } part || !m.TryRead(part + 0x10C, out int ent)) continue;
-                if (prm == BossDoorOpenObjAct && !(ObjectName(game, h)?.StartsWith("o291110_") ?? false)) continue;
+                if (prm == BossDoorOpenObjAct && !(ObjectName(game, h)?.StartsWith("o29111") ?? false)) continue;
                 set.Add(ent);
             }
         }
