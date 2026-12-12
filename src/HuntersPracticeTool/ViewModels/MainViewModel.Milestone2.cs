@@ -46,8 +46,8 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses no death", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Toggle: Breakable limbs in the boss and target windows", () => BossWindowLimbs = !BossWindowLimbs));
@@ -127,7 +127,7 @@ public sealed partial class MainViewModel
             if (value == _bossesCantDie) return;
             _bossesCantDie = value;
             if (!value && !_bossesRefillHp) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses can't die: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no death: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }
