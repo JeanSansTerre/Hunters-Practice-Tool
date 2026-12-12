@@ -704,32 +704,6 @@
                                 </Expander>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Research (for Claude)">
-                            <Expander Header="Helpers that copy game data for Claude (show)" Foreground="{StaticResource Muted}">
-                                <StackPanel Margin="0,6,0,0">
-                                    <WrapPanel>
-                                        <Button Content="Copy weapon data" Command="{Binding CopyWeaponDataCommand}" Margin="0,2,8,2" ToolTip="Copies the game's data for your right-hand weapon, to help Claude find the gem slots"/>
-                                        <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your active special effects, to help Claude find what drains your HP"/>
-                                        <Button Content="Flag watcher: start" Command="{Binding FlagWatchStartCommand}" Margin="0,2,8,2" ToolTip="Remembers every event flag now"/>
-                                        <Button Content="Flag watcher: show changes" Command="{Binding FlagWatchShowCommand}" Margin="0,2,8,2" ToolTip="Lists the event flags that changed since Start and copies them"/>
-                                    </WrapPanel>
-                                    <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
-                                    <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                                    <TextBlock Text="Find the roll input (for No roll/dash)" Foreground="{StaticResource Accent}" FontFamily="{StaticResource TitleFont}" FontSize="15" Margin="0,10,0,2"/>
-                                    <StackPanel>
-                                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
-                                                   Text="In game, with a character loaded: click a button, switch to the game, wait for the 3 s countdown, then do only that action for 10 s. Do all three, then Copy and paste the result in the test page."/>
-                                        <WrapPanel Margin="0,6,0,0">
-                                            <Button Content="Record: rolls / dashes / backsteps" Command="{Binding RecordInputCommand}" CommandParameter="rolls"/>
-                                            <Button Content="Record: running" Command="{Binding RecordInputCommand}" CommandParameter="running"/>
-                                            <Button Content="Record: jumps" Command="{Binding RecordInputCommand}" CommandParameter="jumps"/>
-                                            <Button Content="Copy" Command="{Binding CopyInputReportCommand}"/>
-                                        </WrapPanel>
-                                        <TextBlock Text="{Binding InputReport}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Expander>
-                        </GroupBox>
                         <GroupBox Header="Files" Tag="Settings are saved in HuntersPracticeTool.settings.json next to the tool.">
                             <StackPanel>
                                 <Button Content="Show settings file" Command="{Binding OpenSettingsFolderCommand}"

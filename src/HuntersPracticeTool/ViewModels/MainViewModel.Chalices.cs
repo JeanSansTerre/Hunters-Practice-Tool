@@ -132,8 +132,6 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action", () => { if (IsAttached) RepeatAction = !RepeatAction; }));
         HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
         HotkeyActions.Add(new HotkeyActionViewModel("Chalice.OpenGates", "Open boss gates (current dungeon)", () => OpenGatesCommand.Execute(null)));
-        HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Start", "Flag watcher: start", StartFlagWatch));
-        HotkeyActions.Add(new HotkeyActionViewModel("FlagWatch.Show", "Flag watcher: show changes", ShowFlagChanges));
     }
 
     private DateTime _chaliceLast;
