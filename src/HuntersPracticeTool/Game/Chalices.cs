@@ -267,16 +267,36 @@ public sealed class Chalices
         return n;
     }
 
-    /// <summary>Test (Romain 0.2.320 captures): lever and door "device" flags sit in 12900500..12900599 (lever 533, door 534
-    /// in one dungeon) and change from dungeon to dungeon, so this turns the whole range on. Returns flags written, -1 if
-    /// no dungeon is current.</summary>
-    public static int SetAllDeviceFlags(GameConnection game)
+    // WorldObjActMan (debug menu [GAME] > [WorldObjActMan]): [img 0x553B0F0] -> areas array +0x28 (count +0x20), stride 0xD8;
+    // each area's ObjAct records at +0x90 (count +0x98), stride 0x140. Record: +0 WldIdx, +8 MyIdx, +0x58 map object handle,
+    // +0x5C state (0 Ob, 1 Req, 2 Chr, 3 Run, 4 End), +0x80 ObjActParam id. The menu's "Force Change Tri State to Run"
+    // (handler BN 0x17A5EB0) only writes 3 to +0x5C. Romain's capture (altar 2, layer 1): the boss lever is ObjActParam
+    // 2902000 (o290020_000x, four per dungeon) and goes Ob -> End when pulled.
+    private const ulong WorldObjActMan = 0x553B0F0;
+    public const int BossLeverObjAct = 2902000;
+
+    /// <summary>Runs every boss lever (ObjActParam 2902000) that is still waiting, as the debug menu's "Force Change Tri
+    /// State to Run" does. Returns how many it started, or -1 if the ObjAct manager can't be read.</summary>
+    public static int RunBossLevers(GameConnection game)
     {
-        if (CurrentDungeonIndex(game) is not { } altar) return -1;
+        var m = game.Memory;
+        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return -1;
+        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0) return -1;
+        if (areas < 0 || areas > 64) return -1;
         var n = 0;
-        foreach (var bank in new uint[] { 12900000, 14000000 + (uint)altar * 100000 })
-            for (uint f = 500; f < 600; f++)
-                if (game.WriteEventFlag(bank + f, true)) n++;
+        for (var a = 0; a < areas; a++)
+        {
+            var area = areaArr + (ulong)a * 0xD8;
+            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0) continue;
+            if (count <= 0 || count > 4096) continue;
+            for (var i = 0; i < count; i++)
+            {
+                var r = recs + (ulong)i * 0x140;
+                if (!m.TryRead(r + 0x80, out int prm) || prm != BossLeverObjAct) continue;
+                if (!m.TryRead(r + 0x5C, out int state) || state != 0) continue;
+                if (m.TryWrite(r + 0x5C, 3)) n++;
+            }
+        }
         return n;
     }
 

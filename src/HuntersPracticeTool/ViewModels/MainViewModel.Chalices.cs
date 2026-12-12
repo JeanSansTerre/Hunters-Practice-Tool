@@ -81,12 +81,13 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
-    private RelayCommand? _allDevices;
-    public RelayCommand AllDevicesCommand => _allDevices ??= new RelayCommand(() =>
+    private RelayCommand? _runLevers;
+    public RelayCommand RunLeversCommand => _runLevers ??= new RelayCommand(() =>
     {
-        var n = Chalices.SetAllDeviceFlags(_game);
-        ChaliceStatus = n < 0 ? "All devices (test): no current dungeon (enter one first)."
-            : $"All devices (test): turned on {n} lever/door flags of {CurrentAltarText}'s dungeon. Warp to a layer, then tell Claude what changed (doors, chests, levers).";
+        var n = Chalices.RunBossLevers(_game);
+        ChaliceStatus = n < 0 ? "Run boss levers (test): could not read the game's device list."
+            : n == 0 ? "Run boss levers (test): no waiting boss lever found (already pulled, or not in a dungeon)."
+            : $"Run boss levers (test): started {n} boss lever(s). Go to a boss door and open it with one press.";
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
