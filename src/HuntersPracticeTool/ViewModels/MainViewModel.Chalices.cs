@@ -21,6 +21,8 @@ public sealed partial class MainViewModel
     // Boss gates always open: pull the levers again once the warp's load is over (the map may reset them while loading).
     private DateTime? _gatesAfterLoad;
     private bool _gatesSawLoad;
+    private DateTime? _gatesRepeatUntil;
+    private int _gatesTick;
     public bool FreeRituals
     {
         get => _freeRituals;
@@ -74,11 +76,13 @@ public sealed partial class MainViewModel
     private RelayCommand? _openGates;
     public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() =>
     {
-        var devices = Chalices.BossDeviceFlags(_game).Count;
+        var diag = new Dictionary<string, List<int>>();
+        var devices = Chalices.BossDeviceFlags(_game, diag).Count;
+        var diagText = string.Join(" | ", diag.Select(kv => $"{kv.Key}: {string.Join(",", kv.Value)}"));
         var n = Chalices.PullAllLevers(_game);
         ChaliceStatus = n < 0 ? "Open boss gates: no current dungeon (enter one first)."
             : n == 0 ? "Open boss gates: could not write the flags."
-            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags, {devices} lever/door devices). Warp to a layer with the buttons above to see the gates open.";
+            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags, {devices} lever/door devices). Warp to a layer with the buttons above to see the gates open. [{diagText}]";
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
@@ -130,11 +134,20 @@ public sealed partial class MainViewModel
         {
             var loading = _game.IsLoading();
             if (loading) _gatesSawLoad = true;
-            else if (_gatesSawLoad) { Chalices.PullAllLevers(_game); _gatesAfterLoad = null; }
+            // The dungeon's levers and doors (and their device flags) show up a moment after the load screen, so keep
+            // pulling once a second for 15 s after it.
+            else if (_gatesSawLoad) { _gatesAfterLoad = null; _gatesRepeatUntil = DateTime.UtcNow.AddSeconds(15); }
             else if ((DateTime.UtcNow - since).TotalSeconds > 20) _gatesAfterLoad = null;
         }
         if ((DateTime.UtcNow - _chaliceLast).TotalMilliseconds < 1000) return;
         _chaliceLast = DateTime.UtcNow;
+        if (_gatesRepeatUntil is { } until)
+        {
+            if (DateTime.UtcNow > until || !GatesAlwaysOpen) _gatesRepeatUntil = null;
+            else if (!_game.IsLoading()) Chalices.PullAllLevers(_game);
+        }
+        // Also covers dungeons entered without the tool (altar, lamp): with the box ticked, re-pull every 3 s.
+        else if (GatesAlwaysOpen && ++_gatesTick % 3 == 0 && !_game.IsLoading()) Chalices.PullAllLevers(_game);
         var index = Chalices.CurrentDungeonIndex(_game);
         CurrentAltarText = index is { } i ? $"altar {i + 1}" : "none";
         // Costs left cheap by an earlier run of the tool (closed or restarted while on): put them back once.

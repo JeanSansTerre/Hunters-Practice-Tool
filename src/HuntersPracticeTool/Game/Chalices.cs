@@ -292,7 +292,10 @@ public sealed class Chalices
     /// entity id at part +0x10C (lever 2901033, its door 2901034), and the flags his captures showed are
     /// 12900500 + (entity - 2901000) (lever 533, door 534). Records +0xC hold the per-layer event (12900011...).
     /// </summary>
-    public static List<uint> BossDeviceFlags(GameConnection game)
+    public static List<uint> BossDeviceFlags(GameConnection game) => BossDeviceFlags(game, null);
+
+    /// <param name="diag">For Claude: every m29 door/lever-like ObjAct seen (param id @ object name: entity ids).</param>
+    public static List<uint> BossDeviceFlags(GameConnection game, Dictionary<string, List<int>>? diag)
     {
         var flags = new List<uint>();
         var m = game.Memory;
@@ -306,6 +309,15 @@ public sealed class Chalices
             {
                 var r = recs + (ulong)i * 0x140;
                 if (!m.TryRead(r + 0x80, out int prm)) continue;
+                if (diag is not null && prm is >= 2900000 and < 2930000 and not (>= 2923000 and < 2925000)
+                    && m.TryRead(r + 0x58, out int dh))
+                {
+                    var nm = ObjectName(game, dh) ?? "?";
+                    var key = $"{prm}@{(nm.Length > 7 ? nm[..7] : nm)}";
+                    var ent = PartOf(game, dh) is { } dp && m.TryRead(dp + 0x10C, out int de) ? de : 0;
+                    if (!diag.TryGetValue(key, out var list)) diag[key] = list = [];
+                    if (list.Count < 6) list.Add(ent);
+                }
                 var lever = prm == BossLeverObjAct;
                 if (!lever && prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1) continue;
                 if (!m.TryRead(r + 0x58, out int handle)) continue;
