@@ -317,22 +317,48 @@ public sealed class Chalices
                 }
                 m.TryRead(r + 8, out int myIdx);
                 m.TryRead(r + 0x5C, out int state);
-                // Record +0x90 = state object made at load (BN 0x17A0861) from the map's ObjAct event; for doors and levers
-                // (vtable img 0x53205A0, "SprjObjActDoorState") +0x18 = the event flag it follows (slot 0x80 reads it).
-                // That is the dungeon-specific "device" flag (lever 533, door 534 in Romain's captures).
-                uint flag = 0;
-                ulong vt = 0;
-                if (m.TryRead(r + 0x90, out ulong st) && st != 0 && m.TryRead(st + 0x18, out uint f)) { flag = f; m.TryRead(st, out vt); }
-                var vtText = vt >= game.ImageBase && vt < game.ImageBase + 0x6000000 ? (vt - game.ImageBase).ToString("X") : (st == 0 ? "none" : "?");
-                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state} f{(int)flag} v{vtText}, ");
-                if (flag < 1000000 || flag > 2000000000) continue;
-                var ok = game.WriteEventFlag(flag, true);
-                if (flag / 100000 == 129 && altar is { } al) game.WriteEventFlag(14000000 + (uint)al * 100000 + flag % 100000, true);
-                if (ok && !lever && prm == BossDoorOpenObjAct) n++;
+                // Record +0x90 = state object (BN 0x17A0861). These doors and levers use the plain class (vtable img
+                // 0x53204C0, no event flag), so nothing is written here any more: this only reports, for Claude.
+                m.TryRead(r + 0x58, out int h2);
+                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state}{Probe(game, r, h2)}, ");
+                if (!lever && prm == BossDoorOpenObjAct) n++;
             }
         }
         seen = log.ToString().TrimEnd(' ', ',');
         return n;
+    }
+
+    /// <summary>For Claude: looks for entity-id / flag-like numbers (2900000-2999999, 12900000-12999999, 14000000-14999999)
+    /// in an ObjAct record, its map object and the object's MSB part, to learn where the dungeon's device numbers live.</summary>
+    private static string Probe(GameConnection game, ulong rec, int handle)
+    {
+        var m = game.Memory!;
+        var sb = new System.Text.StringBuilder();
+        void Scan(string tag, ulong addr, int len)
+        {
+            if (addr == 0) return;
+            var buf = new byte[len];
+            if (!m.Read(addr, buf)) return;
+            for (var o = 0; o + 4 <= len; o += 4)
+            {
+                var v = BitConverter.ToInt32(buf, o);
+                if (v is >= 2900000 and <= 2999999 or >= 12900000 and <= 12999999 or >= 14000000 and <= 14999999)
+                    sb.Append($" {tag}+{o:X}={v}");
+            }
+        }
+        Scan("r", rec, 0x140);
+        if (handle != -1 && m.TryRead(game.Abs(WorldObjMan), out ulong om) && om != 0)
+        {
+            var area = (handle >> 20) & 0xFF;
+            var idx = handle & 0xFFFFF;
+            if (m.TryRead(om + 0x28, out ulong arr) && arr != 0 && m.TryRead(arr + (ulong)area * 0x1F8 + 0xD0, out ulong objs) && objs != 0)
+            {
+                var obj = objs + (ulong)idx * 0x2E0;
+                Scan("o", obj, 0x2E0);
+                if (m.TryRead(obj + 0x28, out ulong part)) Scan("p", part, 0x200);
+            }
+        }
+        return sb.ToString();
     }
 
     /// <summary>Name of a map object (e.g. "o291110_0000") from an ObjAct record's handle (area index in bits 20+, object
