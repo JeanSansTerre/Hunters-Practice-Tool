@@ -279,6 +279,7 @@ public sealed class Chalices
     // lever puts 2900100 back to Ob; pressing the door then runs it and the door opens (both go End). Forcing the lever's own
     // ObjAct (2902000) to Run from the debug menu did nothing for the doors.
     public const int BossDoorOpenObjAct = 2900100;
+    public const int BossLeverObjAct = 2902000;
     private const ulong WorldObjMan = 0x553B168; // map objects: areas +0x28 (count +0x20) stride 0x1F8; objs +0xD0 (count +0xC8) stride 0x2E0
 
     /// <summary>Switches the boss doors' "open" ObjAct (2900100 on o291110_* objects) back on in the loaded dungeon, as
@@ -296,6 +297,7 @@ public sealed class Chalices
         if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0) return -1;
         if (areas < 0 || areas > 64) return -1;
         var n = 0;
+        var altar = CurrentDungeonIndex(game);
         for (var a = 0; a < areas; a++)
         {
             var area = areaArr + (ulong)a * 0xD8;
@@ -304,19 +306,27 @@ public sealed class Chalices
             for (var i = 0; i < count; i++)
             {
                 var r = recs + (ulong)i * 0x140;
-                if (!m.TryRead(r + 0x80, out int prm) || (prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1)) continue;
-                if (!m.TryRead(r + 0x5C, out int state)) continue;
-                var name = m.TryRead(r + 0x58, out int handle) ? ObjectName(game, handle) : null;
-                if (name is null) { unnamed++; continue; }
-                if (!name.StartsWith("o291110_")) continue;
-                m.TryRead(r + 0x10, out byte permit);
+                if (!m.TryRead(r + 0x80, out int prm)) continue;
+                var lever = prm == BossLeverObjAct;
+                if (!lever && prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1) continue;
+                if (!lever)
+                {
+                    var name = m.TryRead(r + 0x58, out int handle) ? ObjectName(game, handle) : null;
+                    if (name is null) { unnamed++; continue; }
+                    if (!name.StartsWith("o291110_")) continue;
+                }
                 m.TryRead(r + 8, out int myIdx);
-                log.Append($"{myIdx}:{prm % 10} {state}/{permit} ");
-                // +0x10 "トリガーを許可するか？" (allow trigger?, debug page BN 0x17A5CF7): off -> the press shows the
-                // param's actionFailedMsgId (10010163 for both door sides) = "Locked by a device", is the guess.
-                var ok = m.TryWrite(r + 0x10, (byte)1);
-                if (state == 4) ok &= m.TryWrite(r + 0x5C, 0);
-                if (ok && prm == BossDoorOpenObjAct) n++;
+                m.TryRead(r + 0x5C, out int state);
+                // Record +0x90 = state object made at load (BN 0x17A0861) from the map's ObjAct event; for doors and levers
+                // (vtable img 0x53205A0, "SprjObjActDoorState") +0x18 = the event flag it follows (slot 0x80 reads it).
+                // That is the dungeon-specific "device" flag (lever 533, door 534 in Romain's captures).
+                uint flag = 0;
+                if (m.TryRead(r + 0x90, out ulong st) && st != 0 && m.TryRead(st + 0x18, out uint f)) flag = f;
+                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state} f{(int)flag} ");
+                if (flag < 1000000 || flag > 2000000000) continue;
+                var ok = game.WriteEventFlag(flag, true);
+                if (flag / 100000 == 129 && altar is { } al) game.WriteEventFlag(14000000 + (uint)al * 100000 + flag % 100000, true);
+                if (ok && !lever && prm == BossDoorOpenObjAct) n++;
             }
         }
         seen = log.ToString().Trim();
