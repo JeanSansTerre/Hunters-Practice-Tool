@@ -105,12 +105,16 @@ public sealed partial class MainViewModel
             sb.AppendLine($"Devices, {CurrentAltarText}");
             var hits = 0;
             ulong scanned = 0;
-            foreach (var r in m.EnumerateRegions())
+            // The game's own memory sits at and above its image (0x8_0000_0000 on Lantern); 0.2.322 spent its budget
+            // below it (Romain's file: only noise). Scan from the image up first.
+            var img = _game.ImageBase;
+            var regions = m.EnumerateRegions().Where(r => (r.Protect & 0xCC) != 0 && r.Size <= 0x4000_0000)
+                .OrderBy(r => r.Start >= img ? 0 : 1).ThenBy(r => r.Start).ToList();
+            foreach (var r in regions)
             {
-                if ((r.Protect & 0xCC) == 0 || r.Size > 0x2000_0000) continue; // writable data only
-                if (scanned > 6UL << 30) break;
+                if (scanned > 16UL << 30) break;
                 var buf = new byte[0x100000];
-                for (ulong off = 0; off < r.Size && hits < 250; off += (ulong)buf.Length)
+                for (ulong off = 0; off < r.Size && hits < 600; off += (ulong)buf.Length)
                 {
                     var len = (int)Math.Min((ulong)buf.Length, r.Size - off);
                     var chunk = len == buf.Length ? buf : new byte[len];
@@ -125,10 +129,10 @@ public sealed partial class MainViewModel
                         sb.Append($"{at:X} {v} {(_game.ReadEventFlag(v) == true ? "on" : "off")} |");
                         for (var k = -0x40; k < 0x20; k += 4) sb.Append(' ').Append(BitConverter.ToInt32(chunk, i + k).ToString("X"));
                         sb.AppendLine();
-                        if (hits >= 250) break;
+                        if (hits >= 600) break;
                     }
                 }
-                if (hits >= 250) break;
+                if (hits >= 600) break;
             }
             sb.AppendLine($"{hits} hits, {scanned >> 20} MB scanned");
             return sb.ToString();
