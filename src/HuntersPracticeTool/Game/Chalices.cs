@@ -288,9 +288,8 @@ public sealed class Chalices
 
     /// <summary>
     /// The dungeon-specific "device" flags of the loaded dungeon's boss levers and boss doors. Romain's scan (0.2.329,
-    /// altar 2): each lever/door record's MSB part (ObjAct record +0x58 handle -> map object +0x28 -> part) holds its
-    /// entity id at part +0x10C (lever 2901033, its door 2901034), and the flags his captures showed are
-    /// 12900500 + (entity - 2901000) (lever 533, door 534). Records +0xC hold the per-layer event (12900011...).
+    /// altar 2): each lever/door ObjAct record holds an event id at +0xC (12900011...), and the flag his captures showed
+    /// is that id + 522 (lever 533, door 534). The MSB part's entity id (+0x10C) + 500 matched one dungeon only.
     /// </summary>
     public static List<uint> BossDeviceFlags(GameConnection game) => BossDeviceFlags(game, null);
 
@@ -314,17 +313,19 @@ public sealed class Chalices
                 {
                     var nm = ObjectName(game, dh) ?? "?";
                     var key = $"{prm}@{(nm.Length > 7 ? nm[..7] : nm)}";
-                    var ent = PartOf(game, dh) is { } dp && m.TryRead(dp + 0x10C, out int de) ? de : 0;
+                    var evd = m.TryRead(r + 0xC, out int dev) ? dev - 12900000 : -1;
                     if (!diag.TryGetValue(key, out var list)) diag[key] = list = [];
-                    if (list.Count < 6) list.Add(ent);
+                    if (list.Count < 6) list.Add(evd);
                 }
                 var lever = prm == BossLeverObjAct;
                 if (!lever && prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1) continue;
                 if (!m.TryRead(r + 0x58, out int handle)) continue;
                 if (!lever && !(ObjectName(game, handle)?.StartsWith("o291110_") ?? false)) continue;
-                if (PartOf(game, handle) is not { } part || !m.TryRead(part + 0x10C, out int entity)) continue;
-                if (entity is < 2901000 or > 2901099) continue;
-                var flag = 12900500u + (uint)(entity - 2901000);
+                // Device flag = the record's event id (+0xC) + 522. Romain's altar-2 captures: lever events 12900011/13/18
+                // -> flags 533/535/540 (layers 1-3), door event 12900012 -> 534. (The entity id + 500 rule matched the
+                // first dungeon only.)
+                if (!m.TryRead(r + 0xC, out int ev) || ev is < 12900000 or > 12900400) continue;
+                var flag = (uint)(ev + 522);
                 if (!flags.Contains(flag)) flags.Add(flag);
             }
         }
