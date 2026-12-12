@@ -24,6 +24,7 @@
     <EmbeddedResource Include="Game\Data\*.txt" />
     <Resource Include="Fonts\*.ttf" />
     <Resource Include="app.ico" />
+    <Resource Include="app64.png" />
   </ItemGroup>
 
 </Project>

@@ -41,7 +41,12 @@
                         <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <DockPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/app64.png" Width="22" Height="22" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="18" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
                     <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
@@ -56,7 +61,6 @@
                     </Ellipse>
                     <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" VerticalAlignment="Center"/>
                     </DockPanel>
-                </DockPanel>
                 <WrapPanel Margin="0,8,0,0">
                     <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>
                     <Button Content="Start launcher" Command="{Binding StartLauncherCommand}" Margin="0,0,6,4"/>
