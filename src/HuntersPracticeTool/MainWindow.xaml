@@ -81,6 +81,14 @@
                         <StackPanel Grid.Column="0">
                             <GroupBox Header="You">
                                 <StackPanel>
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsNoDeath}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <CheckBox Content="No damage" IsChecked="{Binding NoDamage}" ToolTip="Hits still land, but nothing lowers your HP."/>
                                 <ItemsControl ItemsSource="{Binding PlayerFlagsTop}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -90,7 +98,6 @@
                                 </ItemsControl>
                                 <CheckBox Content="Infinite poise" IsChecked="{Binding InfinitePoise}" ToolTip="Hits don't stagger you."/>
                                 <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}" ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
-                                <CheckBox Content="No damage" IsChecked="{Binding NoDamage}" ToolTip="Hits still land, but nothing lowers your HP."/>
                                 <ItemsControl ItemsSource="{Binding PlayerFlagsStealth}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
