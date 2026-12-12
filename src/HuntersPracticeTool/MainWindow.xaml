@@ -7,14 +7,15 @@
     <Window.Resources>
         <!-- Speed spin box (ViewModels.SpeedSpin): ▲▼ or wheel step through presets, or type a value and press Enter. -->
         <DataTemplate x:Key="SpeedSpinTemplate">
-            <Grid Width="112" Height="26">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Speed_Wheel"
+            <Grid Width="80" Height="26">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Speed_Wheel"
                          GotKeyboardFocus="Speed_GotFocus" LostKeyboardFocus="Speed_LostFocus" KeyDown="Speed_KeyDown"
                          Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,0" VerticalContentAlignment="Center"
-                         ToolTip="− and + or the mouse wheel pick a preset; or type a value and press Enter."/>
-                <RepeatButton Grid.Column="2" Content="+" Command="{Binding UpCommand}" Style="{StaticResource SpinButton}"/>
-                <RepeatButton Grid.Column="0" Content="−" Command="{Binding DownCommand}" Style="{StaticResource SpinButton}"/>
+                         ToolTip="Arrows pick a preset; or click the box and use the mouse wheel; or type a value and press Enter."/>
+                <RepeatButton Grid.Column="1" Content="▲" Command="{Binding UpCommand}" Style="{StaticResource SpinButton}"/>
+                <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Command="{Binding DownCommand}" Style="{StaticResource SpinButton}"/>
             </Grid>
         </DataTemplate>
     </Window.Resources>
@@ -133,7 +134,7 @@
             <TabItem Header="Player">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12,10">
-                        <GroupBox Header="Status" Tag="The − and + buttons or the mouse wheel change the value right away (echoes by 1,000; hold Shift for x10). Or type a value and press Enter.">
+                        <GroupBox Header="Status" Tag="Click a box, then the mouse wheel changes it right away (or use the arrows) (echoes by 1,000; hold Shift for x10). Or type a value and press Enter.">
                             <StackPanel>
                                 <Grid Margin="0,2">
                                     <ProgressBar Height="18" Minimum="0" Maximum="1" Value="{Binding HpFraction, Mode=OneWay}"
@@ -161,34 +162,37 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="0" Grid.Column="1" Margin="0,2">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                        <TextBox x:Name="HpBox" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Spin_Wheel" Tag="HpBox"
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBox x:Name="HpBox" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="HpBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="HpBox_GotFocus" LostKeyboardFocus="HpBox_LostFocus" KeyDown="HpBox_KeyDown"
                                              ToolTip="Your HP right now. Type a new value and press Enter."/>
-                                        <RepeatButton Grid.Column="2" Content="+" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
-                                        <RepeatButton Grid.Column="0" Content="−" Tag="HpBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Content="▲" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="HpBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
                                     <Button Grid.Column="2" Content="Full HP" Command="{Binding RefillHpCommand}" HorizontalAlignment="Left" Margin="8,2,0,2"/>
                                     <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="1" Grid.Column="1" Margin="0,2">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                        <TextBox x:Name="EchoesBox" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Spin_Wheel" Tag="EchoesBox"
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBox x:Name="EchoesBox" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="EchoesBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="EchoesBox_GotFocus" LostKeyboardFocus="EchoesBox_LostFocus" KeyDown="EchoesBox_KeyDown"
                                              ToolTip="Your Blood Echoes right now. Type a new value and press Enter."/>
-                                        <RepeatButton Grid.Column="2" Content="+" Tag="EchoesBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
-                                        <RepeatButton Grid.Column="0" Content="−" Tag="EchoesBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Content="▲" Tag="EchoesBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="EchoesBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
                                     <TextBlock Grid.Row="2" Text="Insight" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="2" Grid.Column="1" Margin="0,2" DataContext="{Binding Insight}">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                        <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Stat_Wheel"
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                  GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
                                                  Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                                  ToolTip="Your Insight right now (0 to 99)."/>
-                                        <RepeatButton Grid.Column="2" Content="+" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
-                                        <RepeatButton Grid.Column="0" Content="−" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Content="▲" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
+                                        <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -199,7 +203,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Stats" Tag="Changes go through the game's level-up, so level, max HP and stamina follow. The − and + buttons or the mouse wheel change a stat right away; or type a value and press Enter.">
+                        <GroupBox Header="Stats" Tag="Changes go through the game's level-up, so level, max HP and stamina follow. Click a box, then the mouse wheel changes the stat right away (or use the arrows); or type a value and press Enter.">
                             <StackPanel>
                                 <TextBlock Margin="0,0,0,4">
                                     <Run Text="Level" Foreground="{StaticResource Muted}"/> <Run Text="{Binding LevelText, Mode=OneWay}" FontWeight="SemiBold"/>
@@ -213,16 +217,17 @@
                                             <Grid Margin="0,2,12,2">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="86"/>
-                                                    <ColumnDefinition Width="104"/>
+                                                    <ColumnDefinition Width="76"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
                                                 <Grid Grid.Column="1">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                                    <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Stat_Wheel"
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                                    <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                              GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
                                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
-                                                    <RepeatButton Grid.Column="2" Content="+" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
-                                                    <RepeatButton Grid.Column="0" Content="−" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
+                                                    <RepeatButton Grid.Column="1" Content="▲" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
+                                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
                                                 </Grid>
                                             </Grid>
                                         </DataTemplate>
@@ -468,12 +473,13 @@
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
-                            <Grid Width="112" Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                    <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
+                            <Grid Width="90" Margin="0,2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="How many to give (arrows or mouse wheel; Shift for x10)"/>
-                                    <RepeatButton Grid.Column="2" Content="+" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
-                                    <RepeatButton Grid.Column="0" Content="−" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
                             <ListBox ItemsSource="{Binding WeaponVariants}" SelectedIndex="{Binding WeaponVariant}" Margin="16,0,0,0" VerticalAlignment="Center"
                                      Visibility="{Binding ShowVariants, Converter={StaticResource BoolToVis}}" ToolTip="Normal, Lost or Uncanny version of the weapon">
@@ -485,12 +491,13 @@
                             </ListBox>
                             <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{StaticResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
                             <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
-                                <Grid Width="112" Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="26"/></Grid.ColumnDefinitions>
-                                    <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.Column="1" HorizontalContentAlignment="Center" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
+                                <Grid Width="90" Margin="0,2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="Weapon upgrade level, +0 to +10"/>
-                                    <RepeatButton Grid.Column="2" Content="+" Tag="ItemLevelBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
-                                    <RepeatButton Grid.Column="0" Content="−" Tag="ItemLevelBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Content="▲" Tag="ItemLevelBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
+                                    <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemLevelBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
@@ -612,6 +619,7 @@
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
                         <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
                         <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
+                        <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
                         <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -634,7 +642,10 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
                                         <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
                                                    Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
                                         <Button Grid.Column="2" Content="Set" Focusable="False"

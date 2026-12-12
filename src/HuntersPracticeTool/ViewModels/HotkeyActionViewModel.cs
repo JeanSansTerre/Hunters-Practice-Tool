@@ -18,25 +18,34 @@ public sealed class HotkeyActionViewModel : ViewModelBase
 
     private static int _next;
     public int Index { get; }
-    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Utility" => 2, "Chalices" => 3, "Warps" => 4, _ => 5 };
+    /// <summary>Same order as the side tabs.</summary>
+    public int CategoryOrder => Array.IndexOf(Order, Category) is var i and >= 0 ? i : Order.Length;
+    private static readonly string[] Order = { "Cheats", "Player", "Bosses", "World", "Warps", "Items", "Dream", "Chalices", "Game" };
 
     public string Id { get; }
     public string Name { get; }
 
-    /// <summary>The tab the action belongs to, for grouping the Hotkeys tab.</summary>
+    /// <summary>The side tab the action's control sits on, for grouping the Hotkeys tab.</summary>
     public string Category => Id switch
     {
-        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" or "Toggle.NoDamage" or "Toggle.ImmuneSlowPoison" or "Toggle.ImmuneFrenzy" or "Toggle.ImmuneRapidPoison" or "RepairLeftWeapon" or "BreakLeftWeapon" => "Player",
-        _ when Id.StartsWith("Toggle.Player") => "Player",
-        _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" || Id == "Toggle.Limbs" || Id == "Toggle.HitboxView" => "Enemies and bosses",
+        "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" or "Toggle.NoDamage"
+            or "Toggle.ImmuneSlowPoison" or "Toggle.ImmuneFrenzy" or "Toggle.ImmuneRapidPoison" => "Cheats",
+        _ when Id.StartsWith("Toggle.Player") || Id.StartsWith("Toggle.All") => "Cheats",
+        "RefillHp" or "SetHp" or "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" or "RepairLeftWeapon" or "BreakLeftWeapon" => "Player",
+        _ when Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id is "Toggle.TargetWindow" or "Toggle.Limbs" => "Bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
-        "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
-        "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" or "Menu.Storage" or "Menu.UpgradeWeapon" => "Utility",
-        _ when Id.StartsWith("Menu.") || Id.StartsWith("NoClip.") || Id == "Toggle.NoClip" || Id == "Toggle.GameSpeed" || Id == "Toggle.CharSpeed" || Id.StartsWith("CharSpeed.") || Id == "Toggle.EnemySpeed" || Id.StartsWith("EnemySpeed.") => "Utility",
-        "Toggle.FreeRituals" or "Chalice.OpenGates" or "FlagWatch.Start" or "FlagWatch.Show" => "Chalices",
+        _ when Id.StartsWith("Menu.") => "Dream",
+        _ when Id.StartsWith("NoClip.") || Id.StartsWith("GameSpeed.") || Id.StartsWith("CharSpeed.") || Id.StartsWith("EnemySpeed.")
+            || Id is "Toggle.NoClip" or "Toggle.GameSpeed" or "Toggle.CharSpeed" or "Toggle.EnemySpeed" or "Toggle.HitboxView" => "World",
+        "Toggle.FreeRituals" or "Chalice.OpenGates" => "Chalices",
         _ => "Game",
     };
+
+    private string _conflict = "";
+    /// <summary>Names of other actions on the same key ("" when none), shown in red on the Hotkeys tab.</summary>
+    public string Conflict { get => _conflict; set { if (Set(ref _conflict, value)) OnPropertyChanged(nameof(HasConflict)); } }
+    public bool HasConflict => _conflict.Length > 0;
     public Action Run { get; }
 
     public HotkeyBinding? Binding

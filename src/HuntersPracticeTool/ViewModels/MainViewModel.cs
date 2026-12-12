@@ -576,6 +576,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         action.Binding = null;
         Settings.Hotkeys.Remove(action.Id);
         Settings.Save();
+        UpdateHotkeyConflicts();
     }
 
     /// <summary>Old action id -> new id, for actions renamed between versions, so saved keys follow them.</summary>
@@ -593,6 +594,34 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             if (Settings.Hotkeys.Remove(oldId, out var moved)) Settings.Hotkeys.TryAdd(newId, moved);
         foreach (var a in HotkeyActions)
             if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
+        UpdateHotkeyConflicts();
+    }
+
+    /// <summary>
+    /// Marks actions that share a key. Recording a key already clears the old owner, but keys saved while some
+    /// actions weren't loaded (the bug above) can still sit on two actions: both run, so show it.
+    /// </summary>
+    private bool _onlyBoundHotkeys;
+    /// <summary>Hotkeys tab filter: hide actions that have no key.</summary>
+    public bool OnlyBoundHotkeys
+    {
+        get => _onlyBoundHotkeys;
+        set
+        {
+            if (!Set(ref _onlyBoundHotkeys, value)) return;
+            HotkeyView.Filter = value ? o => o is HotkeyActionViewModel { Binding.Key: > 0 } : null;
+        }
+    }
+
+    private void UpdateHotkeyConflicts()
+    {
+        foreach (var a in HotkeyActions)
+        {
+            var others = a.Binding is { Key: > 0 } b
+                ? HotkeyActions.Where(o => o != a && o.Binding is { Key: > 0 } ob && ob.Key == b.Key && ob.Ctrl == b.Ctrl && ob.Alt == b.Alt && ob.Shift == b.Shift).Select(o => o.Name).ToList()
+                : new List<string>();
+            a.Conflict = others.Count > 0 ? "Same key as: " + string.Join(", ", others) : "";
+        }
     }
 
     private void OnKeyPressed(KeyChord chord)
@@ -614,6 +643,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             rec.Binding = binding;
             Settings.Hotkeys[rec.Id] = binding;
             Settings.Save();
+            UpdateHotkeyConflicts();
             return;
         }
 
