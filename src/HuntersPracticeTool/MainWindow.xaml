@@ -457,8 +457,6 @@
                             <WrapPanel>
                                 <Button Content="Start" Command="{Binding FlagWatchStartCommand}" Margin="0,2,8,2" ToolTip="Remembers every event flag now"/>
                                 <Button Content="Show changes" Command="{Binding FlagWatchShowCommand}" Margin="0,2,8,2" ToolTip="Lists the event flags that changed since Start and copies them"/>
-                                <Button Content="Find device links" Command="{Binding FindLinksCommand}" Margin="0,2,8,2" ToolTip="Data for Claude: scans memory for the boss levers and doors, saves device-links.txt"/>
-                                <Button Content="Copy dungeon objects" Command="{Binding DumpObjectsCommand}" Margin="0,2,8,2" ToolTip="Data for Claude: lists the loaded dungeon's objects and switches, copies it and saves dungeon-objects.txt"/>
                             </WrapPanel>
                         </GroupBox>
                         <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
