@@ -150,12 +150,6 @@
                                         <Run Text="HP"/> <Run Text="{Binding HpText, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
-                                <TextBlock Margin="0,4,0,0">
-                                    <Run Text="Stamina:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding StaminaText, Mode=OneWay}"/>
-                                </TextBlock>
-                                <TextBlock Margin="0,2,0,0">
-                                    <Run Text="Position:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding PositionText, Mode=OneWay}"/>
-                                </TextBlock>
                                 <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -178,7 +172,12 @@
                                         <RepeatButton Grid.Column="1" Content="▲" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="HpBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
-                                    <Button Grid.Column="2" Content="Full HP" Command="{Binding RefillHpCommand}" HorizontalAlignment="Left" Margin="8,2,0,2"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,2,0,2">
+                                        <Button Content="Full HP" Command="{Binding RefillHpCommand}"/>
+                                        <Button Content="Set HP to" Command="{Binding SetHpCommand}" Margin="6,0,6,0" ToolTip="Sets your HP to the value on the right (the Set HP hotkey uses it too)"/>
+                                        <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" 
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="1" Grid.Column="1" Margin="0,2">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
@@ -202,12 +201,6 @@
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
                                 </Grid>
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <TextBlock Text="Set HP hotkey sets HP to" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
-                                    <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" Margin="0,0,6,0"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
-                                    <Button Content="Set HP" Command="{Binding SetHpCommand}"/>
-                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Stats" Tag="Changes go through the game's level-up, so level, max HP and stamina follow. Click a box, then the mouse wheel changes the stat right away (or use the arrows); or type a value and press Enter.">
@@ -624,43 +617,44 @@
                         <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
                         <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding HotkeyView}">
-                            <ItemsControl.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
+                    <TabControl ItemsSource="{Binding HotkeyTabs}" SelectedIndex="0">
+                        <TabControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate>
+                        </TabControl.ItemTemplate>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding View}" Margin="0,6,0,0">
+                                    
+                                    <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="130"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                <Button Grid.Column="2" Content="Set" Focusable="False"
+                                                        Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Grid.Column="3" Content="Clear" Margin="0" Focusable="False"
+                                                        Command="{Binding DataContext.ClearHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
                                         </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
-                            </ItemsControl.GroupStyle>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="130"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
-                                        </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
-                                                   Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
-                                        <Button Grid.Column="2" Content="Set" Focusable="False"
-                                                Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"/>
-                                        <Button Grid.Column="3" Content="Clear" Margin="0" Focusable="False"
-                                                Command="{Binding DataContext.ClearHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
                 </DockPanel>
             </TabItem>
             <TabItem Header="Settings">

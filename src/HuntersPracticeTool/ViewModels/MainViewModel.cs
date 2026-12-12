@@ -66,10 +66,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
 
-        HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
-        HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
-        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.CategoryOrder), System.ComponentModel.ListSortDirection.Ascending));
-        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+        // Hotkeys tab: one sub-tab per main tab (Romain, M5). Views stay live as later Init* methods add actions.
+        foreach (var cat in HotkeyActionViewModel.Categories)
+        {
+            var view = new System.Windows.Data.ListCollectionView(HotkeyActions);
+            view.Filter = o => o is HotkeyActionViewModel a && a.Category == cat && (!_onlyBoundHotkeys || a.Binding is { Key: > 0 });
+            view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+            HotkeyTabs.Add(new HotkeyTab(cat, view));
+        }
 
         MigrateStartPaths();
         StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
@@ -133,7 +137,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
     public List<FlagViewModel> AllFlags { get; } = new();
     public ObservableCollection<HotkeyActionViewModel> HotkeyActions { get; } = new();
-    public System.Windows.Data.ListCollectionView HotkeyView { get; }
+    public List<HotkeyTab> HotkeyTabs { get; } = new();
+    public sealed record HotkeyTab(string Name, System.Windows.Data.ListCollectionView View);
 
     public RelayCommand StartGameCommand { get; }
     public RelayCommand BrowseGameCommand { get; }
@@ -612,7 +617,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         set
         {
             if (!Set(ref _onlyBoundHotkeys, value)) return;
-            HotkeyView.Filter = value ? o => o is HotkeyActionViewModel { Binding.Key: > 0 } : null;
+            foreach (var t in HotkeyTabs) t.View.Refresh();
         }
     }
 

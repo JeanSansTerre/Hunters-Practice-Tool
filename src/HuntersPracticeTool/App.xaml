@@ -161,7 +161,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="b" Padding="12,7" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent">
+                        <Border x:Name="b" Padding="9,6" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent">
                             <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"
                                               TextElement.FontWeight="SemiBold"/>
                         </Border>

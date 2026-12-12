@@ -20,6 +20,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     public int Index { get; }
     /// <summary>Same order as the side tabs.</summary>
     public int CategoryOrder => Array.IndexOf(Order, Category) is var i and >= 0 ? i : Order.Length;
+    public static IReadOnlyList<string> Categories => Order;
     private static readonly string[] Order = { "Cheats", "Player", "Bosses", "World", "Warps", "Items", "Dream", "Chalices", "Game" };
 
     public string Id { get; }
