@@ -148,7 +148,7 @@ public sealed partial class MainViewModel
             _bossesRefillHp = value;
             _hpHold.Clear(); _linkedHold.Clear();
             if (!value && !_bossesCantDie) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses take no damage: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }
