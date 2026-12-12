@@ -26,6 +26,8 @@ public sealed class BossWindow : Window
 
     public bool ShowDetails { get; set; } = true;
     public bool ShowLimbs { get; set; } = true;
+    /// <summary>"Bosses no damage" is on: protected bosses are labelled No Damage instead of No Death.</summary>
+    public bool NoDamage { get; set; }
 
     public BossWindow(string title = "Boss HP", string empty = "No boss bar")
     {
@@ -284,7 +286,7 @@ public sealed class BossWindow : Window
         {
             barNo++;
             var panel = new StackPanel { Margin = new Thickness(0, 2, 0, 8) };
-            var name = (bosses.Count > 1 ? $"Bar {barNo}: " : "") + b.Name + (b.CantDie ? "  (can't die)" : "");
+            var name = (bosses.Count > 1 ? $"Bar {barNo}: " : "") + b.Name + (b.CantDie ? (NoDamage ? "  (No Damage)" : "  (No Death)") : "");
             panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Fg"), FontSize = 14, FontWeight = FontWeights.SemiBold });
 
             var frac = b.MaxHp > 0 ? Math.Clamp((double)b.Hp / b.MaxHp, 0, 1) : 0;

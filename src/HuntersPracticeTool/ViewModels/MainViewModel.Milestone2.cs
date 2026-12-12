@@ -276,7 +276,7 @@ public sealed partial class MainViewModel
             if (want && _bossWindow is null) OpenBossWindow();
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
-        _bossWindow?.Update(bosses);
+        if (_bossWindow is not null) { _bossWindow.NoDamage = _bossesRefillHp; _bossWindow.Update(bosses); }
         TickTargetWindow(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
@@ -417,7 +417,8 @@ public sealed partial class MainViewModel
         {
             _targetSeen = DateTime.UtcNow;
             if (_targetWindow is null) OpenTargetWindow();
-            _targetWindow!.Update([target]);
+            _targetWindow!.NoDamage = _bossesRefillHp;
+            _targetWindow.Update([target]);
         }
         // Lock-on can drop for a frame (target switch): close only after a short while.
         else if (_targetWindow is not null && (DateTime.UtcNow - _targetSeen).TotalMilliseconds > 1500) CloseTargetWindow();
