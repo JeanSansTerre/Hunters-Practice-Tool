@@ -90,6 +90,55 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
+    private RelayCommand? _findDevices;
+    public RelayCommand FindDevicesCommand => _findDevices ??= new RelayCommand(() => _ = FindDevicesAsync(), () => IsAttached);
+
+    /// <summary>Data for Claude: where the game keeps the dungeon's lever / door switch numbers (12900500..599), to tell the
+    /// boss lever apart from ladders and lifts (0.2.321 "All devices on" also dropped ladders and lifts).</summary>
+    private async Task FindDevicesAsync()
+    {
+        ChaliceStatus = "Find devices: scanning the game's memory (can take a minute)...";
+        var m = _game.Memory!;
+        var text = await Task.Run(() =>
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Devices, {CurrentAltarText}");
+            var hits = 0;
+            ulong scanned = 0;
+            foreach (var r in m.EnumerateRegions())
+            {
+                if ((r.Protect & 0xCC) == 0 || r.Size > 0x2000_0000) continue; // writable data only
+                if (scanned > 6UL << 30) break;
+                var buf = new byte[0x100000];
+                for (ulong off = 0; off < r.Size && hits < 250; off += (ulong)buf.Length)
+                {
+                    var len = (int)Math.Min((ulong)buf.Length, r.Size - off);
+                    var chunk = len == buf.Length ? buf : new byte[len];
+                    if (!m.Read(r.Start + off, chunk)) continue;
+                    scanned += (ulong)len;
+                    for (var i = 0x40; i + 0x20 <= len; i += 4)
+                    {
+                        var v = BitConverter.ToUInt32(chunk, i);
+                        if (v < 12900500 || v > 12900599) continue;
+                        hits++;
+                        var at = r.Start + off + (ulong)i;
+                        sb.Append($"{at:X} {v} {(_game.ReadEventFlag(v) == true ? "on" : "off")} |");
+                        for (var k = -0x40; k < 0x20; k += 4) sb.Append(' ').Append(BitConverter.ToInt32(chunk, i + k).ToString("X"));
+                        sb.AppendLine();
+                        if (hits >= 250) break;
+                    }
+                }
+                if (hits >= 250) break;
+            }
+            sb.AppendLine($"{hits} hits, {scanned >> 20} MB scanned");
+            return sb.ToString();
+        });
+        var file = System.IO.Path.Combine(AppContext.BaseDirectory, "devices.txt");
+        try { System.IO.File.WriteAllText(file, text); } catch { file = "(could not save)"; }
+        try { System.Windows.Clipboard.SetText(text); } catch { }
+        ChaliceStatus = $"Find devices done: saved to {file} (also copied). Send that file to Claude.";
+    }
+
     private RelayCommand? _giveMaterials;
     public RelayCommand GiveMaterialsCommand => _giveMaterials ??= new RelayCommand(() => _ = GiveMaterialsAsync(), () => IsAttached);
 
