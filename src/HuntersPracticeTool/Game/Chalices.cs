@@ -321,15 +321,17 @@ public sealed class Chalices
                 // (vtable img 0x53205A0, "SprjObjActDoorState") +0x18 = the event flag it follows (slot 0x80 reads it).
                 // That is the dungeon-specific "device" flag (lever 533, door 534 in Romain's captures).
                 uint flag = 0;
-                if (m.TryRead(r + 0x90, out ulong st) && st != 0 && m.TryRead(st + 0x18, out uint f)) flag = f;
-                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state} f{(int)flag} ");
+                ulong vt = 0;
+                if (m.TryRead(r + 0x90, out ulong st) && st != 0 && m.TryRead(st + 0x18, out uint f)) { flag = f; m.TryRead(st, out vt); }
+                var vtText = vt >= game.ImageBase && vt < game.ImageBase + 0x6000000 ? (vt - game.ImageBase).ToString("X") : (st == 0 ? "none" : "?");
+                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state} f{(int)flag} v{vtText}, ");
                 if (flag < 1000000 || flag > 2000000000) continue;
                 var ok = game.WriteEventFlag(flag, true);
                 if (flag / 100000 == 129 && altar is { } al) game.WriteEventFlag(14000000 + (uint)al * 100000 + flag % 100000, true);
                 if (ok && !lever && prm == BossDoorOpenObjAct) n++;
             }
         }
-        seen = log.ToString().Trim();
+        seen = log.ToString().TrimEnd(' ', ',');
         return n;
     }
 

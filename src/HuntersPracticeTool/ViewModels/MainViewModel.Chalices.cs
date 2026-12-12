@@ -86,7 +86,7 @@ public sealed partial class MainViewModel
     {
         var n = Chalices.UnlockBossDoors(_game, out var unnamed, out var seen);
         ChaliceStatus = n < 0 ? "Unlock boss doors (test): could not read the game's device list."
-            : n == 0 ? $"Unlock boss doors (test): no locked boss door found (already unlocked, or not in a dungeon; {unnamed} locked door entries had no readable name)."
+            : n == 0 ? $"Unlock boss doors (test): no locked boss door found (already unlocked, or not in a dungeon; {unnamed} locked door entries had no readable name). [{seen}]"
             : $"Unlock boss doors (test): unlocked {n} boss door(s). Open one with a single press. [{seen}]";
         LastAction = ChaliceStatus;
     }, () => IsAttached);
