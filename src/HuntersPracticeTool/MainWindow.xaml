@@ -81,16 +81,23 @@
                         <StackPanel Grid.Column="0">
                             <GroupBox Header="You">
                                 <StackPanel>
-                                <ItemsControl ItemsSource="{Binding PlayerFlags}">
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsTop}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <CheckBox Content="No damage" IsChecked="{Binding NoDamage}" ToolTip="Hits still land, but nothing lowers your HP."/>
                                 <CheckBox Content="Infinite poise" IsChecked="{Binding InfinitePoise}" ToolTip="Hits don't stagger you."/>
                                 <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}" ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
+                                <CheckBox Content="No damage" IsChecked="{Binding NoDamage}" ToolTip="Hits still land, but nothing lowers your HP."/>
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsStealth}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Status effects">
@@ -303,11 +310,11 @@
                         <GroupBox Header="HP windows">
                             <StackPanel>
                                 <CheckBox Content="Show the boss HP window (during boss fights)" IsChecked="{Binding ShowBossWindow}"/>
-                                <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
-                                <CheckBox Content="Boss and target windows: show breakable limbs" IsChecked="{Binding BossWindowLimbs}"/>
-                                <CheckBox Content="Show the target window (the enemy you&apos;re locked on to)" IsChecked="{Binding ShowTargetWindow}" Margin="0,6,0,0"
+                                <CheckBox Content="Show the target window (the enemy you&apos;re locked on to)" IsChecked="{Binding ShowTargetWindow}"
                                           ToolTip="Opens while you're locked on to an enemy (not a boss whose bar is up: that one is in the boss window): HP, poise, status buildups and breakable parts."/>
                                 <TextBlock Text="{Binding TargetSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                                <CheckBox Content="Show poise and resistances" IsChecked="{Binding BossWindowDetails}" Margin="0,6,0,3" ToolTip="In both windows: poise and status buildups (poison, frenzy...)."/>
+                                <CheckBox Content="Show breakable limbs" IsChecked="{Binding BossWindowLimbs}" ToolTip="In both windows."/>
                                 <DockPanel Margin="0,4,0,0">
                                     <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"
@@ -356,6 +363,7 @@
                         <GroupBox Header="Debug views" Tag="The developers' own debug drawing, left in the game. Map collision may need an area reload.">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding DebugViews}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>

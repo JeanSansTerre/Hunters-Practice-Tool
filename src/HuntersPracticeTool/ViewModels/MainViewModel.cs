@@ -126,6 +126,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     public ObservableCollection<FlagViewModel> PlayerFlags { get; } = new();
+    /// <summary>Cheats tab, You: these four, then poise/items/no damage, then stealth (Romain, M5).</summary>
+    public IEnumerable<FlagViewModel> PlayerFlagsTop => PlayerFlags.Where(f => f.Info.Id is not ("PlayerHide" or "PlayerSilence"));
+    public IEnumerable<FlagViewModel> PlayerFlagsStealth => PlayerFlags.Where(f => f.Info.Id is "PlayerHide" or "PlayerSilence");
     public ObservableCollection<FlagViewModel> EnemyFlags { get; } = new();
     public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
     public List<FlagViewModel> AllFlags { get; } = new();
