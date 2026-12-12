@@ -281,10 +281,10 @@
                                 <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Repeat last action (test)">
+                        <GroupBox Header="Repeat last action (lock-on target)">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <CheckBox Content="Repeat last action (bosses and your lock-on target)" IsChecked="{Binding RepeatAction}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"
+                                    <CheckBox Content="Repeat last action" IsChecked="{Binding RepeatAction}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"
                                               ToolTip="Each boss (and the enemy you lock on to) keeps doing the next attack it does, over and over"/>
                                     <Button Content="Pick next attack" Command="{Binding RepeatPickAgainCommand}" Margin="12,0,0,0" ToolTip="Lets them choose again: the next attack each one does becomes the repeated one"/>
                                 </StackPanel>
