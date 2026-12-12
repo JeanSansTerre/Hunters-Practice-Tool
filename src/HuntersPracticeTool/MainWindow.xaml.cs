@@ -119,6 +119,14 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    // Own title bar buttons (WindowChrome).
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    // A maximized chrome-less window hangs a few pixels past the screen edges; pad it back in.
+    private void Window_StateChanged(object? sender, EventArgs e) =>
+        BorderThickness = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(1);
+
     protected override void OnClosing(CancelEventArgs e)
     {
         _vm.Settings.WindowLeft = Left;

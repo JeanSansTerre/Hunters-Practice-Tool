@@ -3,7 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Hunter's Practice Tool" Width="760" Height="820" MinWidth="560" MinHeight="420"
         Background="{StaticResource Bg}" Icon="pack://application:,,,/app.ico"
-        Topmost="{Binding AlwaysOnTop}">
+        Topmost="{Binding AlwaysOnTop}" BorderBrush="{StaticResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
+    <!-- Own title bar, merged into the header like Demon's Tools Classic (Romain, M5): the header's title row drags the window. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="50" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
         <!-- Speed spin box (ViewModels.SpeedSpin): ▲▼ or wheel step through presets, or type a value and press Enter. -->
         <DataTemplate x:Key="SpeedSpinTemplate">
@@ -25,7 +29,12 @@
         <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="4" Padding="10" Margin="0,0,0,8">
             <StackPanel>
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,-4,-4,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="Minimize_Click" ToolTip="Minimize"/>
+                        <Button Content="&#xE922;" Style="{StaticResource CaptionButton}" Click="Maximize_Click" ToolTip="Maximize / restore"/>
+                        <Button Content="&#xE8BB;" Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                         <TextBlock Text="{Binding Version}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding NoUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
