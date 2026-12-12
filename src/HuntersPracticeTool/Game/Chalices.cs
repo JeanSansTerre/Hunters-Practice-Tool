@@ -283,11 +283,14 @@ public sealed class Chalices
 
     /// <summary>Switches the boss doors' "open" ObjAct (2900100 on o291110_* objects) back on in the loaded dungeon, as
     /// pulling the lever does. Returns how many doors it switched on, or -1 if the ObjAct manager can't be read.</summary>
-    public static int UnlockBossDoors(GameConnection game) => UnlockBossDoors(game, out _);
+    public static int UnlockBossDoors(GameConnection game) => UnlockBossDoors(game, out _, out _);
 
-    public static int UnlockBossDoors(GameConnection game, out int unnamed)
+    /// <param name="seen">For Claude: per door entry "MyIdx:prm state/permit" before the write.</param>
+    public static int UnlockBossDoors(GameConnection game, out int unnamed, out string seen)
     {
         unnamed = 0;
+        var log = new System.Text.StringBuilder();
+        seen = "";
         var m = game.Memory;
         if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return -1;
         if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0) return -1;
@@ -301,14 +304,22 @@ public sealed class Chalices
             for (var i = 0; i < count; i++)
             {
                 var r = recs + (ulong)i * 0x140;
-                if (!m.TryRead(r + 0x80, out int prm) || prm != BossDoorOpenObjAct) continue;
-                if (!m.TryRead(r + 0x5C, out int state) || state != 4) continue;
+                if (!m.TryRead(r + 0x80, out int prm) || (prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1)) continue;
+                if (!m.TryRead(r + 0x5C, out int state)) continue;
                 var name = m.TryRead(r + 0x58, out int handle) ? ObjectName(game, handle) : null;
                 if (name is null) { unnamed++; continue; }
                 if (!name.StartsWith("o291110_")) continue;
-                if (m.TryWrite(r + 0x5C, 0)) n++;
+                m.TryRead(r + 0x10, out byte permit);
+                m.TryRead(r + 8, out int myIdx);
+                log.Append($"{myIdx}:{prm % 10} {state}/{permit} ");
+                // +0x10 "トリガーを許可するか？" (allow trigger?, debug page BN 0x17A5CF7): off -> the press shows the
+                // param's actionFailedMsgId (10010163 for both door sides) = "Locked by a device", is the guess.
+                var ok = m.TryWrite(r + 0x10, (byte)1);
+                if (state == 4) ok &= m.TryWrite(r + 0x5C, 0);
+                if (ok && prm == BossDoorOpenObjAct) n++;
             }
         }
+        seen = log.ToString().Trim();
         return n;
     }
 
