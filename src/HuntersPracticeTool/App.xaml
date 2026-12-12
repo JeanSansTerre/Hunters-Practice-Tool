@@ -128,7 +128,7 @@
                             </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource HasText}}" Value="True">
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}" Value="True">
                                 <Setter TargetName="info" Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
