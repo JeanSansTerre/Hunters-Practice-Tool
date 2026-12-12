@@ -354,6 +354,7 @@ public sealed class Chalices
         var sb = new System.Text.StringBuilder();
         if (m is null) return "not attached";
         var acts = new Dictionary<int, List<string>>();
+        var rawHandles = new List<string>();
         if (m.TryRead(game.Abs(WorldObjActMan), out ulong man) && man != 0 && m.TryRead(man + 0x20, out int areas)
             && m.TryRead(man + 0x28, out ulong areaArr) && areaArr != 0 && areas is > 0 and <= 64)
             for (var a = 0; a < areas; a++)
@@ -365,8 +366,9 @@ public sealed class Chalices
                     var r = recs + (ulong)i * 0x140;
                     if (!m.TryRead(r + 0x58, out int h) || !m.TryRead(r + 0x80, out int prm) || !m.TryRead(r + 0xC, out int ev)) continue;
                     m.TryRead(r + 0x5C, out int st);
-                    if (!acts.TryGetValue(h, out var l)) acts[h] = l = [];
+                    if (!acts.TryGetValue(h & 0x0FFFFFFF, out var l)) acts[h & 0x0FFFFFFF] = l = [];
                     l.Add($"{prm}/ev{ev - 12900000}/s{st}");
+                    if (rawHandles.Count < 3) rawHandles.Add(h.ToString("X"));
                 }
             }
         var rows = new List<(int Ent, string Line)>();
@@ -389,9 +391,20 @@ public sealed class Chalices
             }
         sb.AppendLine($"Dungeon objects ({rows.Count}), altar index {CurrentDungeonIndex(game)?.ToString() ?? "?"}:");
         foreach (var row in rows.OrderBy(r => r.Ent)) sb.AppendLine(row.Line);
-        var on = new List<uint>();
-        for (uint f = 12900500; f < 12900700; f++) if (game.ReadEventFlag(f) == true) on.Add(f - 12900000);
-        sb.AppendLine("Flags 129005xx-6xx on: " + string.Join(",", on));
+        sb.AppendLine("ObjAct handles (sample): " + string.Join(",", rawHandles) + $"; matched objects: {rows.Count(r => r.Line.Contains('/'))}");
+        var altar = CurrentDungeonIndex(game);
+        foreach (var bank in new uint[] { 12900000, altar is { } al ? 14000000 + (uint)al * 100000 : 0 })
+        {
+            if (bank == 0) continue;
+            var on = new List<uint>();
+            int unread = 0;
+            for (uint f = bank + 1; f < bank + 2000; f++)
+            {
+                var v = game.ReadEventFlag(f);
+                if (v == true) on.Add(f - bank); else if (v is null) unread++;
+            }
+            sb.AppendLine($"Flags {bank}+ on (1..1999): " + string.Join(",", on) + (unread > 0 ? $" ({unread} unreadable)" : ""));
+        }
         return sb.ToString();
     }
 
