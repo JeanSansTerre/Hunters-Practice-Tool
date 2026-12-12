@@ -268,6 +268,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         TickMilestone2();
         TickChalices();
+        TickNewGameCycle();
     }
 
     private void BeginAttach()
@@ -292,6 +293,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsAttached = true;
         ImageBaseText = $"0x{_game.ImageBase:X}";
         foreach (var f in AllFlags) f.IsAvailable = true;
+        if (StartInNgPlus7 && ApplyNewGameCycle(true) is { } cycleStatus) UtilityStatus = cycleStatus;
         CommandManagerInvalidate();
     }
 
@@ -619,6 +621,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _popup?.Close();
         DisposeItems();
         DisposeMilestone2();
+        DisposeNewGameCycle();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
         if (_freeRituals) _chalices.DisableFreeRituals(_game);

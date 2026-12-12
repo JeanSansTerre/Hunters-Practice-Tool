@@ -36,6 +36,8 @@ public sealed class AppSettings
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;
     public bool GatesAlwaysOpen { get; set; }
+    /// <summary>New characters start in NG+7 (the game's character reset is patched while the tool runs).</summary>
+    public bool StartInNgPlus7 { get; set; }
     public double? TargetWindowLeft { get; set; }
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }

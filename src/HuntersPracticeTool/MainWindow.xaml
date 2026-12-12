@@ -405,6 +405,13 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="New game">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="New characters start in NG+7" IsChecked="{Binding StartInNgPlus7}" VerticalAlignment="Center" ToolTip="Tick before you create a character: it starts in NG+7 from the first area. Saves you load keep their own cycle"/>
+                                <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="{Binding CurrentCycleText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </GroupBox>
                         <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
