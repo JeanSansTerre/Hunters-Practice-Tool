@@ -65,8 +65,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         AddMilestone2Hotkeys();
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
-        foreach (var a in HotkeyActions)
-            if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
 
         HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
         HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
@@ -95,6 +93,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         InitMilestone2();
         InitItems();
+        ApplySavedHotkeys();
 
         _keyboard = new KeyboardHook();
         _keyboard.KeyPressed += OnKeyPressed;
@@ -577,6 +576,23 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         action.Binding = null;
         Settings.Hotkeys.Remove(action.Id);
         Settings.Save();
+    }
+
+    /// <summary>Old action id -> new id, for actions renamed between versions, so saved keys follow them.</summary>
+    private static readonly Dictionary<string, string> RenamedHotkeys = new();
+
+    /// <summary>
+    /// Gives every action its saved key. Must run after ALL actions are registered: it used to run before the
+    /// Items/Player/Chalices actions existed, so keys bound to those (everything added since milestone 2)
+    /// were saved but never loaded back (Romain: "my hotkeys kept getting removed").
+    /// Saved keys whose action no longer exists stay in the file untouched.
+    /// </summary>
+    private void ApplySavedHotkeys()
+    {
+        foreach (var (oldId, newId) in RenamedHotkeys)
+            if (Settings.Hotkeys.Remove(oldId, out var moved)) Settings.Hotkeys.TryAdd(newId, moved);
+        foreach (var a in HotkeyActions)
+            if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
     }
 
     private void OnKeyPressed(KeyChord chord)
