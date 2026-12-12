@@ -258,9 +258,8 @@
                             <StackPanel>
                                 <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Buttons change:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ListBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}"
-                                             ToolTip="Which boss bar the buttons change (bar 1 is the top one)">
+                                             ToolTip="Which boss bar the HP buttons below change (bar 1 is the top one)">
                                         <ListBox.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <StackPanel Orientation="Horizontal"/>
