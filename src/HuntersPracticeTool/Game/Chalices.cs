@@ -273,12 +273,21 @@ public sealed class Chalices
     // (handler BN 0x17A5EB0) only writes 3 to +0x5C. Romain's capture (altar 2, layer 1): the boss lever is ObjActParam
     // 2902000 (o290020_000x, four per dungeon) and goes Ob -> End when pulled.
     private const ulong WorldObjActMan = 0x553B0F0;
-    public const int BossLeverObjAct = 2902000;
 
-    /// <summary>Runs every boss lever (ObjActParam 2902000) that is still waiting, as the debug menu's "Force Change Tri
-    /// State to Run" does. Returns how many it started, or -1 if the ObjAct manager can't be read.</summary>
-    public static int RunBossLevers(GameConnection game)
+    // Romain's captures (altar 2, layer 1): each layer's boss door o291110_000x has two ObjActs, 2900100 and 2900101.
+    // Before the lever 2900100 is End (switched off) and pressing the door runs 2900101 = "Locked by a device". Pulling the
+    // lever puts 2900100 back to Ob; pressing the door then runs it and the door opens (both go End). Forcing the lever's own
+    // ObjAct (2902000) to Run from the debug menu did nothing for the doors.
+    public const int BossDoorOpenObjAct = 2900100;
+    private const ulong WorldObjMan = 0x553B168; // map objects: areas +0x28 (count +0x20) stride 0x1F8; objs +0xD0 (count +0xC8) stride 0x2E0
+
+    /// <summary>Switches the boss doors' "open" ObjAct (2900100 on o291110_* objects) back on in the loaded dungeon, as
+    /// pulling the lever does. Returns how many doors it switched on, or -1 if the ObjAct manager can't be read.</summary>
+    public static int UnlockBossDoors(GameConnection game) => UnlockBossDoors(game, out _);
+
+    public static int UnlockBossDoors(GameConnection game, out int unnamed)
     {
+        unnamed = 0;
         var m = game.Memory;
         if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return -1;
         if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0) return -1;
@@ -292,12 +301,37 @@ public sealed class Chalices
             for (var i = 0; i < count; i++)
             {
                 var r = recs + (ulong)i * 0x140;
-                if (!m.TryRead(r + 0x80, out int prm) || prm != BossLeverObjAct) continue;
-                if (!m.TryRead(r + 0x5C, out int state) || state != 0) continue;
-                if (m.TryWrite(r + 0x5C, 3)) n++;
+                if (!m.TryRead(r + 0x80, out int prm) || prm != BossDoorOpenObjAct) continue;
+                if (!m.TryRead(r + 0x5C, out int state) || state != 4) continue;
+                var name = m.TryRead(r + 0x58, out int handle) ? ObjectName(game, handle) : null;
+                if (name is null) { unnamed++; continue; }
+                if (!name.StartsWith("o291110_")) continue;
+                if (m.TryWrite(r + 0x5C, 0)) n++;
             }
         }
         return n;
+    }
+
+    /// <summary>Name of a map object (e.g. "o291110_0000") from an ObjAct record's handle (area index in bits 20+, object
+    /// index in the low 20 bits), read the way the debug menu's ObjAct list does (BN 0x17A6AC4).</summary>
+    private static string? ObjectName(GameConnection game, int handle)
+    {
+        var m = game.Memory!;
+        if (handle == -1 || !m.TryRead(game.Abs(WorldObjMan), out ulong om) || om == 0) return null;
+        var area = (handle >> 20) & 0xFF;
+        var idx = handle & 0xFFFFF;
+        if (!m.TryRead(om + 0x20, out int areas) || area >= areas || !m.TryRead(om + 0x28, out ulong arr) || arr == 0) return null;
+        var ar = arr + (ulong)area * 0x1F8;
+        if (!m.TryRead(ar + 0xC8, out int cnt) || idx >= cnt || !m.TryRead(ar + 0xD0, out ulong objs) || objs == 0) return null;
+        var obj = objs + (ulong)idx * 0x2E0;
+        if (!m.TryRead(obj + 0x20, out ulong res) || !m.TryRead(obj + 0x28, out ulong nameBox) || res == 0 || nameBox == 0) return null;
+        if (!m.TryRead(res + 0x88, out ulong ver) || ver == 0 || !m.TryRead(ver, out uint kind)) return null;
+        if (!m.TryRead(nameBox + (kind >= 3 ? 8UL : 0UL), out ulong str) || str == 0) return null;
+        Span<byte> buf = stackalloc byte[64];
+        if (!m.Read(str, buf)) return null;
+        var text = System.Text.Encoding.Unicode.GetString(buf);
+        var end = text.IndexOf('\0');
+        return end >= 0 ? text[..end] : text;
     }
 
     public static bool SetCurrentDungeonIndex(GameConnection game, int index)

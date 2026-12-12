@@ -81,13 +81,13 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
-    private RelayCommand? _runLevers;
-    public RelayCommand RunLeversCommand => _runLevers ??= new RelayCommand(() =>
+    private RelayCommand? _unlockDoors;
+    public RelayCommand UnlockDoorsCommand => _unlockDoors ??= new RelayCommand(() =>
     {
-        var n = Chalices.RunBossLevers(_game);
-        ChaliceStatus = n < 0 ? "Run boss levers (test): could not read the game's device list."
-            : n == 0 ? "Run boss levers (test): no waiting boss lever found (already pulled, or not in a dungeon)."
-            : $"Run boss levers (test): started {n} boss lever(s). Go to a boss door and open it with one press.";
+        var n = Chalices.UnlockBossDoors(_game, out var unnamed);
+        ChaliceStatus = n < 0 ? "Unlock boss doors (test): could not read the game's device list."
+            : n == 0 ? $"Unlock boss doors (test): no locked boss door found (already unlocked, or not in a dungeon; {unnamed} locked door entries had no readable name)."
+            : $"Unlock boss doors (test): unlocked {n} boss door(s). Open one with a single press.";
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
