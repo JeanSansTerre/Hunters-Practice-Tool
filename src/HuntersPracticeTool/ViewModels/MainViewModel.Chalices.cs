@@ -149,17 +149,26 @@ public sealed partial class MainViewModel
     }
 
     private RelayCommand? _openGates;
-    public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() =>
+    public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() => _ = OpenGatesAsync(), () => IsAttached);
+
+    private async Task OpenGatesAsync()
     {
-        var diag = new Dictionary<string, List<int>>();
-        var devices = Chalices.BossDeviceFlags(_game, diag).Count;
-        var diagText = string.Join(" | ", diag.Select(kv => $"{kv.Key}: {string.Join(",", kv.Value)}"));
         var n = Chalices.PullAllLevers(_game);
-        ChaliceStatus = n < 0 ? "Open boss gates: no current dungeon (enter one first)."
-            : n == 0 ? "Open boss gates: could not write the flags."
-            : $"Pulled every layer's lever in {CurrentAltarText}'s dungeon ({n} flags, {devices} lever/door devices). Warp to a layer with the buttons above to see the gates open. [{diagText}]";
+        if (n < 0) { ChaliceStatus = "Open boss gates: no current dungeon (enter one first)."; LastAction = ChaliceStatus; return; }
+        var doors = Chalices.BossDoorEntities(_game).Count;
+        if (Chalices.DeviceScan is { IsCompleted: false } scan)
+        {
+            ChaliceStatus = $"Open boss gates: finding this dungeon's door switches ({doors} boss doors; can take up to a minute)...";
+            await scan;
+            n = Chalices.PullAllLevers(_game);
+        }
+        var altar = Chalices.CurrentDungeonIndex(_game);
+        var devices = altar is { } al ? Chalices.KnownDeviceFlags(_game, al) : null;
+        ChaliceStatus = devices is { Count: > 0 }
+            ? $"Opened every boss gate in {CurrentAltarText}'s dungeon ({devices.Count / 2} of {doors} doors unlocked: {string.Join(",", devices.Select(f => f % 1000))})."
+            : $"Open boss gates: pulled the levers in {CurrentAltarText}'s dungeon, but could not find its door switches ({doors} boss doors seen), so doors may say \"Locked by a device\" once.";
         LastAction = ChaliceStatus;
-    }, () => IsAttached);
+    }
 
     private RelayCommand? _giveMaterials;
     public RelayCommand GiveMaterialsCommand => _giveMaterials ??= new RelayCommand(() => _ = GiveMaterialsAsync(), () => IsAttached);

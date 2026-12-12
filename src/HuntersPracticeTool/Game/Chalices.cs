@@ -265,14 +265,111 @@ public sealed class Chalices
                 // door opened after "Locked by a device"; assumed to step by layer like the lever flags).
                 foreach (var b in new uint[] { 88, 196, 201, 1446 }) game.WriteEventFlag(bank + b + layer, true);
             }
-        // The lever/door "device" flags (12900500 + entity - 2901000) of the loaded dungeon: without them the door says
-        // "Locked by a device" once before opening.
-        foreach (var f in BossDeviceFlags(game))
-        {
-            if (game.WriteEventFlag(f, true)) n++;
-            game.WriteEventFlag(14000000 + (uint)altar * 100000 + f % 100000, true);
-        }
+        // The lever/door "device" flags of the loaded dungeon: without them the door says "Locked by a device" once
+        // before opening. They are only known from the dungeon's event data (see FindDeviceFlags), found by a memory
+        // scan in the background the first time; until it ends only the flags above are set.
+        if (KnownDeviceFlags(game, altar) is { } devices)
+            foreach (var f in devices)
+            {
+                if (game.WriteEventFlag(f, true)) n++;
+                game.WriteEventFlag(14000000 + (uint)altar * 100000 + f % 100000, true);
+            }
         return n;
+    }
+
+    private static readonly object DeviceLock = new();
+    private static readonly Dictionary<string, List<uint>> DeviceCache = [];
+    private static readonly Dictionary<string, int> DeviceTries = [];
+    private static ulong _lastDeviceRegion;
+    /// <summary>The running background scan, if any (Open boss gates waits for it).</summary>
+    public static Task<List<uint>?>? DeviceScan { get; private set; }
+
+    /// <summary>
+    /// The device flags (lever + boss door) of the loaded dungeon if already found, else null; starts the background
+    /// scan when needed. Romain's device-links.txt (0.2.336): the dungeon's generated event data holds, per boss block
+    /// door D, the init args "12900229 D leverFlag doorFlag layer" (e.g. 12900229 2901027 12900529 12900528 1).
+    /// </summary>
+    public static List<uint>? KnownDeviceFlags(GameConnection game, int altar)
+    {
+        var doors = BossDoorEntities(game);
+        if (doors.Count == 0) return null;
+        var key = altar + ":" + string.Join(",", doors.OrderBy(x => x));
+        lock (DeviceLock)
+        {
+            if (DeviceCache.TryGetValue(key, out var known)) return known;
+            if (DeviceScan is { IsCompleted: false }) return null;
+            DeviceTries.TryGetValue(key, out var tries);
+            if (tries >= 3) return null;
+            DeviceTries[key] = tries + 1;
+            DeviceScan = Task.Run(() =>
+            {
+                var found = FindDeviceFlags(game, doors);
+                if (found is { Count: > 0 }) lock (DeviceLock) DeviceCache[key] = found;
+                return found;
+            });
+            return null;
+        }
+    }
+
+    /// <summary>Entity ids of the loaded dungeon's boss block doors (o291110 with ObjAct 2900100).</summary>
+    public static HashSet<int> BossDoorEntities(GameConnection game)
+    {
+        var set = new HashSet<int>();
+        var m = game.Memory;
+        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return set;
+        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0 || areas is < 0 or > 64) return set;
+        for (var a = 0; a < areas; a++)
+        {
+            var area = areaArr + (ulong)a * 0xD8;
+            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0 || count is <= 0 or > 4096) continue;
+            for (var i = 0; i < count; i++)
+            {
+                var r = recs + (ulong)i * 0x140;
+                if (!m.TryRead(r + 0x80, out int prm) || prm != BossDoorOpenObjAct) continue;
+                if (!m.TryRead(r + 0x58, out int h) || !(ObjectName(game, h)?.StartsWith("o291110_") ?? false)) continue;
+                if (PartOf(game, h) is { } part && m.TryRead(part + 0x10C, out int ent) && ent is >= 2900000 and < 3000000) set.Add(ent);
+            }
+        }
+        return set;
+    }
+
+    /// <summary>Scans the game's writable memory for "12900229 door leverFlag doorFlag" (the boss door events' init args)
+    /// for the given doors. Returns the lever and door flags found, or null if none.</summary>
+    private static List<uint>? FindDeviceFlags(GameConnection game, HashSet<int> doors)
+    {
+        var m = game.Memory;
+        if (m is null) return null;
+        var img = game.ImageBase;
+        var last = _lastDeviceRegion;
+        var regions = m.EnumerateRegions().Where(r => (r.Protect & 0xCC) != 0 && r.Size <= 0x4000_0000)
+            .OrderBy(r => last != 0 && last >= r.Start && last < r.Start + r.Size ? 0 : r.Start >= img ? 1 : 2).ThenBy(r => r.Start).ToList();
+        var flags = new List<uint>();
+        var seen = new HashSet<int>();
+        ulong scanned = 0;
+        var buf = new byte[0x100000];
+        foreach (var r in regions)
+        {
+            if (scanned > 24UL << 30 || seen.Count == doors.Count) break;
+            for (ulong off = 0; off < r.Size; off += (ulong)buf.Length - 16)
+            {
+                var len = (int)Math.Min((ulong)buf.Length, r.Size - off);
+                var chunk = len == buf.Length ? buf : new byte[len];
+                if (!m.Read(r.Start + off, chunk)) continue;
+                scanned += (ulong)len;
+                for (var i = 0; i + 16 <= len; i += 4)
+                {
+                    if (BitConverter.ToInt32(chunk, i) != 12900229) continue;
+                    var door = BitConverter.ToInt32(chunk, i + 4);
+                    if (!doors.Contains(door)) continue;
+                    var lever = BitConverter.ToUInt32(chunk, i + 8);
+                    var doorFlag = BitConverter.ToUInt32(chunk, i + 12);
+                    if (lever / 100000 != 129 || doorFlag / 100000 != 129) continue;
+                    if (seen.Add(door)) { flags.Add(lever); flags.Add(doorFlag); _lastDeviceRegion = r.Start + off; }
+                }
+                if (seen.Count == doors.Count || len < buf.Length) break;
+            }
+        }
+        return flags.Count > 0 ? flags : null;
     }
 
     // WorldObjActMan (debug menu [GAME] > [WorldObjActMan]): [img 0x553B0F0] -> areas array +0x28 (count +0x20), stride 0xD8;
@@ -286,52 +383,6 @@ public sealed class Chalices
     public const int BossDoorOpenObjAct = 2900100;
     public const int BossLeverObjAct = 2902000;
     private const ulong WorldObjMan = 0x553B168; // map objects: areas +0x28 (count +0x20) stride 0x1F8; objs +0xD0 (count +0xC8) stride 0x2E0
-
-    /// <summary>
-    /// The dungeon-specific "device" flags of the loaded dungeon's boss levers and boss doors. Romain's scan (0.2.329,
-    /// altar 2): each lever/door ObjAct record holds an event id at +0xC (12900011...), and the flag his captures showed
-    /// is that id + 522 (lever 533, door 534). The MSB part's entity id (+0x10C) + 500 matched one dungeon only.
-    /// </summary>
-    public static List<uint> BossDeviceFlags(GameConnection game) => BossDeviceFlags(game, null);
-
-    /// <param name="diag">For Claude: every m29 door/lever-like ObjAct seen (param id @ object name: entity ids).</param>
-    public static List<uint> BossDeviceFlags(GameConnection game, Dictionary<string, List<int>>? diag)
-    {
-        var flags = new List<uint>();
-        var m = game.Memory;
-        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return flags;
-        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0 || areas is < 0 or > 64) return flags;
-        for (var a = 0; a < areas; a++)
-        {
-            var area = areaArr + (ulong)a * 0xD8;
-            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0 || count is <= 0 or > 4096) continue;
-            for (var i = 0; i < count; i++)
-            {
-                var r = recs + (ulong)i * 0x140;
-                if (!m.TryRead(r + 0x80, out int prm)) continue;
-                if (diag is not null && prm is >= 2900000 and < 2930000 and not (>= 2923000 and < 2925000)
-                    && m.TryRead(r + 0x58, out int dh))
-                {
-                    var nm = ObjectName(game, dh) ?? "?";
-                    var key = $"{prm}@{(nm.Length > 7 ? nm[..7] : nm)}";
-                    var evd = m.TryRead(r + 0xC, out int dev) ? dev - 12900000 : -1;
-                    if (!diag.TryGetValue(key, out var list)) diag[key] = list = [];
-                    if (list.Count < 6) list.Add(evd);
-                }
-                var lever = prm == BossLeverObjAct;
-                if (!lever && prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1) continue;
-                if (!m.TryRead(r + 0x58, out int handle)) continue;
-                if (!lever && !(ObjectName(game, handle)?.StartsWith("o291110_") ?? false)) continue;
-                // Device flag = the record's event id (+0xC) + 522. Romain's altar-2 captures: lever events 12900011/13/18
-                // -> flags 533/535/540 (layers 1-3), door event 12900012 -> 534. (The entity id + 500 rule matched the
-                // first dungeon only.)
-                if (!m.TryRead(r + 0xC, out int ev) || ev is < 12900000 or > 12900400) continue;
-                var flag = (uint)(ev + 522);
-                if (!flags.Contains(flag)) flags.Add(flag);
-            }
-        }
-        return flags;
-    }
 
     private static ulong? PartOf(GameConnection game, int handle)
     {
