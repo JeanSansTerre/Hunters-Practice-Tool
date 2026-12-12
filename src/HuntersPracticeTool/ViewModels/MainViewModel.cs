@@ -401,9 +401,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var other = launcher ? Settings.GameExePath : Settings.LauncherExePath;
         var dlg = new OpenFileDialog
         {
-            Title = launcher ? "Pick the launcher (LanternEngine: Lantern Engine.exe)"
-                             : "Pick the exe that starts the game directly (LanternEngine: Bloodborne.exe)",
-            Filter = "Programs (*.exe)|*.exe",
+            Title = launcher ? "Pick the launcher (LanternEngine: Lantern Engine.exe, Mrsuss60: BloodborneLauncher.exe)"
+                             : "Pick what starts the game directly (LanternEngine: Bloodborne.exe, Mrsuss60: run.bat)",
+            Filter = "Programs and scripts (*.exe;*.bat;*.cmd)|*.exe;*.bat;*.cmd",
             FileName = launcher ? "Lantern Engine.exe" : "Bloodborne.exe",
         };
         var dir = Path.GetDirectoryName(current ?? other ?? "");
