@@ -1,7 +1,11 @@
 namespace HuntersPracticeTool.Game;
 
 /// <summary>A boss fog gate: the return point (lamp) of its block, and where its fog wall stands.</summary>
-public sealed record BossWarp(string Name, int ReturnPoint, float X, float Y, float Z, float FogYawDegrees, bool Dlc)
+/// <summary>The two fights of the Hunter's Dream's last night: no fog gate, they start from story flags (DreamFights.cs).</summary>
+public enum DreamFight { None, Gehrman, MoonPresence }
+
+public sealed record BossWarp(string Name, int ReturnPoint, float X, float Y, float Z, float FogYawDegrees, bool Dlc,
+    DreamFight Dream = DreamFight.None)
 {
     /// <summary>Just outside the fog, facing into the arena (as bbhost's boss rush places the player).</summary>
     public (float X, float Y, float Z, float Yaw) StandSpot()
@@ -109,6 +113,10 @@ public static class WarpTable
         new("Celestial Emissary", 2422950, -5.47f, 55.336f, 293.41f, -60f, false),
         new("Ebrietas, Daughter of the Cosmos", 2422950, 94f, 4.2f, 387f, -150.741f, false),
         new("Mergo's Wet Nurse", 2602950, 122.14f, 1125.184f, -37.839f, -90f, false),
+        // The Dream's flower field (warp point 2102808, the spot Gehrman's fight starts from): NightwatchCoop
+        // docs/party/split_travel.md (GPL-3.0). These two set story flags first: see DreamFights.cs.
+        new("Gehrman, the First Hunter", WarpTable.HuntersDream, 28.4f, -9.2f, 5.6f, 0f, false, DreamFight.Gehrman),
+        new("Moon Presence", WarpTable.HuntersDream, 28.4f, -9.2f, 5.6f, 0f, false, DreamFight.MoonPresence),
         new("Ludwig, the Holy Blade", 3402950, -407.93f, 1503.8f, -716.45f, 0f, true),
         new("Living Failures", 3502950, -378.54f, 1592.9f, -824.55f, 90f, true),
         new("Lady Maria of the Astral Clocktower", 3502950, -452f, 1595.51f, -824.41f, 90f, true),

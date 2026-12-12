@@ -67,6 +67,7 @@ public sealed partial class MainViewModel
         UnlockLampsCommand = new RelayCommand(UnlockLamps, () => IsAttached);
         WarpLampCommand = new RelayCommand(p => WarpToLamp(p as LampWarpInfo ?? SelectedLamp), _ => IsAttached);
         WarpBossCommand = new RelayCommand(p => WarpToBoss(p as BossWarp ?? SelectedBoss), _ => IsAttached);
+        RestoreDreamCommand = new RelayCommand(() => RestoreDreamFlags("put back by hand"), () => IsAttached && Settings.DreamFlagsSnapshot is not null);
         WarpCustomCommand = new RelayCommand(p => WarpToCustom(p as CustomWarp ?? SelectedCustom), _ => IsAttached && SelectedCustom is not null);
         AddCustomCommand = new RelayCommand(AddCustomWarp, () => IsAttached);
         DeleteCustomCommand = new RelayCommand(DeleteCustomWarp, () => SelectedCustom is not null);
@@ -287,6 +288,7 @@ public sealed partial class MainViewModel
         EchoesText = echoes?.ToString("N0") ?? "-";
 
         TickPendingTeleport();
+        TickDreamFights();
         TickLiveBoxes();
         TickStats();
         TickMoves();
@@ -674,6 +676,7 @@ public sealed partial class MainViewModel
     private void WarpToBoss(BossWarp? boss)
     {
         if (boss is null || !IsAttached) return;
+        if (boss.Dream != DreamFight.None) { WarpToDreamFight(boss); return; }
         var (x, y, z, yaw) = boss.StandSpot();
         WarpAndMove(boss.ReturnPoint, x, y, z, yaw, boss.Name + "'s fog gate");
     }
