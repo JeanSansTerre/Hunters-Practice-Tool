@@ -116,12 +116,10 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }
 
-    private RelayCommand? _giveChalices, _dungeonLamp, _enterAltar, _flagWatchStart, _flagWatchShow;
+    private RelayCommand? _giveChalices, _dungeonLamp, _enterAltar;
     public RelayCommand GiveAllChalicesCommand => _giveChalices ??= new RelayCommand(() => _ = GiveAllChalicesAsync(), () => IsAttached);
     public RelayCommand DungeonLampCommand => _dungeonLamp ??= new RelayCommand(p => WarpToDungeonLamp(p is int i ? i : 1), _ => IsAttached);
     public RelayCommand EnterAltarCommand => _enterAltar ??= new RelayCommand(EnterAltarDungeon, () => IsAttached);
-    public RelayCommand FlagWatchStartCommand => _flagWatchStart ??= new RelayCommand(StartFlagWatch, () => IsAttached);
-    public RelayCommand FlagWatchShowCommand => _flagWatchShow ??= new RelayCommand(ShowFlagChanges, () => IsAttached && _flagBaseline is not null);
 
     private bool _chalicesInit;
     private void InitChalices()
@@ -179,7 +177,6 @@ public sealed partial class MainViewModel
         _freeRituals = false;
         _ritualsChecked = false;
         OnPropertyChanged(nameof(FreeRituals));
-        _flagBaseline = null;
         CurrentAltarText = "-";
     }
 
@@ -217,57 +214,7 @@ public sealed partial class MainViewModel
         _pending = null;
         if (GatesAlwaysOpen) { Chalices.PullAllLevers(_game); _gatesAfterLoad = DateTime.UtcNow; _gatesSawLoad = false; }
         var target = _game.LampWarp(Chalices.DungeonLampFirst, out var error);
-        ChaliceStatus = target is null ? $"Enter altar {SelectedAltar}: {error}" : $"Entering the dungeon of altar {SelectedAltar} (test)...";
+        ChaliceStatus = target is null ? $"Enter altar {SelectedAltar}: {error}" : $"Entering the dungeon of altar {SelectedAltar}...";
         LastAction = ChaliceStatus;
-    }
-
-    // ---------- Flag watcher (finds which event flags a lever, gate or lamp changes) ----------
-
-    private Dictionary<uint, byte[]>? _flagBaseline;
-    private DateTime _flagBaselineAt;
-
-    private void StartFlagWatch()
-    {
-        if (!IsAttached) return;
-        _flagBaseline = _game.SnapshotEventFlags();
-        _flagBaselineAt = DateTime.Now;
-        ChaliceStatus = _flagBaseline is null
-            ? "Flag watcher: could not read the event flags (no save loaded?)."
-            : $"Flag watcher started ({_flagBaseline.Count} flag blocks). Now do the thing (pull the lever...), then press Show changes.";
-        CommandManagerInvalidate();
-    }
-
-    private void ShowFlagChanges()
-    {
-        if (!IsAttached || _flagBaseline is null) return;
-        var now = _game.SnapshotEventFlags();
-        var size = _game.EventFlagBlockSize();
-        if (now is null || size == 0) { ChaliceStatus = "Flag watcher: could not read the event flags."; return; }
-        var changes = new List<(uint Id, bool On)>();
-        foreach (var (block, bytes) in now)
-        {
-            _flagBaseline.TryGetValue(block, out var before);
-            for (var i = 0; i < bytes.Length; i++)
-            {
-                var was = before is not null && i < before.Length ? before[i] : (byte)0;
-                if (was == bytes[i]) continue;
-                for (var bit = 0; bit < 8; bit++)
-                {
-                    var mask = 0x80 >> bit;
-                    if ((was & mask) == (bytes[i] & mask)) continue;
-                    changes.Add((block * size + (uint)(i * 8 + bit), (bytes[i] & mask) != 0));
-                }
-            }
-        }
-        var sb = new StringBuilder();
-        var block0 = _game.PlayerBlock();
-        sb.Append($"Flag changes since {_flagBaselineAt:HH:mm:ss}, map {(block0 is { } b ? $"m{b >> 24}_{(b >> 16) & 0xFF:00}" : "?")}, altar {CurrentAltarText}: {changes.Count}");
-        foreach (var (id, on) in changes.Take(300)) sb.Append($"\n{id} {(on ? "on" : "off")}");
-        if (changes.Count > 300) sb.Append($"\n... {changes.Count - 300} more");
-        var text = sb.ToString();
-        try { System.Windows.Clipboard.SetText(text); ChaliceStatus = text + "\n(copied: paste it in the thread)"; }
-        catch { ChaliceStatus = text; }
-        _flagBaseline = now;
-        _flagBaselineAt = DateTime.Now;
     }
 }

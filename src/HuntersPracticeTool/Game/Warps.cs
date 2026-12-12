@@ -25,7 +25,7 @@ public sealed class CustomWarp
     public float Z { get; set; }
     public float Yaw { get; set; }
 
-    public string MapText => $"m{Block >> 24}_{(Block >> 16) & 0xFF:00}";
+    public string MapText => WarpTable.AreaName(Block);
     public override string ToString() => Name;
 }
 
@@ -44,6 +44,14 @@ public static class WarpTable
     public const int HuntersDream = 2102950;
 
     /// <summary>A lamp in the map of a block, to load that map before moving inside it. Null if none is known.</summary>
+    /// <summary>Name of the warp area a map block belongs to, for display.</summary>
+    public static string AreaName(uint block)
+    {
+        if ((block >> 24) == 29) return "Chalice Dungeon";
+        var lamp = LampInMap(block);
+        return lamp is null ? "other area" : Areas.First(a => a.Lamps.Contains(lamp)).Name;
+    }
+
     public static LampWarpInfo? LampInMap(uint block)
     {
         var area = (int)(block >> 24);

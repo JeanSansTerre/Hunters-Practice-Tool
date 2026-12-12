@@ -677,10 +677,10 @@
                     <StackPanel Margin="12,10">
                         <GroupBox Header="Game">
                             <StackPanel>
-                                <TextBlock Text="Start game runs (LanternEngine: Bloodborne.exe, Mrsuss60: run.bat):" Foreground="{StaticResource Muted}"/>
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/></StackPanel>
                                 <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                                 <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
-                                <TextBlock Text="Start launcher runs (LanternEngine: Lantern Engine.exe, Mrsuss60: BloodborneLauncher.exe):" Foreground="{StaticResource Muted}" Margin="0,10,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/></StackPanel>
                                 <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                                 <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
                                 <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
@@ -701,16 +701,10 @@
                                 </WrapPanel>
                                 <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"/>
                                 <CheckBox Content="Check for updates when the tool starts" IsChecked="{Binding CheckUpdatesAtStartup}"/>
-                                <Expander Header="How to get a token (2 minutes)" Foreground="{StaticResource Fg}" Margin="0,6,0,0">
-                                    <StackPanel Margin="4,4,0,0">
-                                        <TextBlock TextWrapping="Wrap" Text="1. Click the button below (opens GitHub's new token page; sign in if asked)."/>
-                                        <Button Content="Open GitHub token page" Command="{Binding OpenTokenPageCommand}" HorizontalAlignment="Left" Margin="0,4"/>
-                                        <TextBlock TextWrapping="Wrap" Text="2. Token name: Hunter's Practice Tool. Expiration: 1 year (or No expiration)."/>
-                                        <TextBlock TextWrapping="Wrap" Text="3. Repository access: Only select repositories, then pick Hunters-Practice-Tool."/>
-                                        <TextBlock TextWrapping="Wrap" Text="4. Permissions: Repository permissions, Contents, set to Read-only. Leave everything else as is."/>
-                                        <TextBlock TextWrapping="Wrap" Text="5. Click Generate token, copy it, paste it in the box above and click Save token."/>
-                                    </StackPanel>
-                                </Expander>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <ContentControl Style="{StaticResource Info}" Content="How to get a token (2 minutes)" Tag="1. Click Open GitHub token page (sign in if asked).&#10;2. Token name: Hunter&apos;s Practice Tool. Expiration: 1 year (or No expiration).&#10;3. Repository access: Only select repositories, then pick Hunters-Practice-Tool.&#10;4. Permissions: Repository permissions, Contents, set to Read-only. Leave everything else as is.&#10;5. Click Generate token, copy it, paste it in the box above and click Save token." Margin="0,0,12,0"/>
+                                    <Button Content="Open GitHub token page" Command="{Binding OpenTokenPageCommand}"/>
+                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Files" Tag="Settings are saved in HuntersPracticeTool.settings.json next to the tool.">
