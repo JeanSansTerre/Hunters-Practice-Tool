@@ -59,7 +59,7 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusDetail}" VerticalAlignment="Center"/>
                     </DockPanel>
                 <WrapPanel Margin="0,8,0,0">
                     <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>

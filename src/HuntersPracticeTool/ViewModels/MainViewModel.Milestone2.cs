@@ -593,11 +593,11 @@ public sealed partial class MainViewModel
     {
         var wasFound = _moves.Found;
         var found = _moves.EnsureFound();
-        // Romain (0.2.374): keep the action script search result, in the status line at the top rather than under the checkbox.
+        // Romain (0.2.374): keep the action script search result, in the status line hover text rather than under the checkbox.
         if (_moves.Diagnostics is { Length: > 0 } diag && diag != _shownScan)
         {
             _shownScan = diag;
-            StatusText = _game.StatusText + " | Action script: " + diag;
+            StatusDetail = _game.StatusText + "\nAction script: " + diag;
         }
         if (!found)
         {

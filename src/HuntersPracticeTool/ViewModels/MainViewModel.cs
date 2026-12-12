@@ -164,6 +164,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand OpenSettingsFolderCommand { get; }
 
     public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
+    private string _statusDetail = "";
+    /// <summary>Hover text of the status line: the full connection and action script details.</summary>
+    public string StatusDetail { get => _statusDetail; private set => Set(ref _statusDetail, value); }
     public string LastAction { get => _lastAction; private set => Set(ref _lastAction, value); }
     public bool IsAttached { get => _isAttached; private set => Set(ref _isAttached, value); }
     public string ImageBaseText { get => _imageBaseText; private set => Set(ref _imageBaseText, value); }
@@ -284,7 +287,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             _attachRunning = false;
             _nextAttach = DateTime.UtcNow.AddSeconds(2);
-            StatusText = _game.StatusText;
+            StatusText = _game.IsAttached ? "Attached to the game" : _game.StatusText;
+            StatusDetail = _game.StatusText;
             if (_game.IsAttached) OnAttached();
         }, TaskScheduler.FromCurrentSynchronizationContext());
     }
@@ -306,6 +310,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(InfiniteItemsOn));
         IsAttached = false;
         StatusText = "Game closed. Waiting for it to start...";
+        StatusDetail = StatusText;
         ImageBaseText = "-";
         HpText = StaminaText = PositionText = "-";
         HpFraction = 0;
