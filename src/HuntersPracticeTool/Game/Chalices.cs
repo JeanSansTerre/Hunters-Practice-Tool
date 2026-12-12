@@ -355,6 +355,8 @@ public sealed class Chalices
         if (m is null) return "not attached";
         var acts = new Dictionary<int, List<string>>();
         var rawHandles = new List<string>();
+        var dumps = new List<string>();
+        var partDumps = new List<string>();
         if (m.TryRead(game.Abs(WorldObjActMan), out ulong man) && man != 0 && m.TryRead(man + 0x20, out int areas)
             && m.TryRead(man + 0x28, out ulong areaArr) && areaArr != 0 && areas is > 0 and <= 64)
             for (var a = 0; a < areas; a++)
@@ -369,6 +371,16 @@ public sealed class Chalices
                     if (!acts.TryGetValue(h & 0x0FFFFFFF, out var l)) acts[h & 0x0FFFFFFF] = l = [];
                     l.Add($"{prm}/ev{ev - 12900000}/s{st}");
                     if (rawHandles.Count < 3) rawHandles.Add(h.ToString("X"));
+                    if ((prm is BossLeverObjAct or 2901920 or 2901910 || prm == BossDoorOpenObjAct) && dumps.Count < 12)
+                    {
+                        var raw = new byte[0x140];
+                        if (m.Read(r, raw))
+                        {
+                            var ints = Enumerable.Range(0, 0x50).Select(k => BitConverter.ToInt32(raw, k * 4))
+                                .Select((v, k) => v is > 0 and < 5000 ? $"{k * 4:X}={v}" : null).Where(x => x is not null);
+                            dumps.Add($"ev{ev - 12900000} {prm}: " + string.Join(" ", ints));
+                        }
+                    }
                 }
             }
         var rows = new List<(int Ent, string Line)>();
@@ -386,11 +398,23 @@ public sealed class Chalices
                     if (ent is < 2900000 or > 2999999) continue;
                     var name = ObjectName(game, h) ?? "?";
                     var act = acts.TryGetValue(h, out var l) ? " " + string.Join(" ", l) : "";
+                    if (l is not null && l.Any(x => x.StartsWith("2902000") || x.StartsWith("29019") || x.StartsWith("2900100")) && partDumps.Count < 12)
+                    {
+                        var raw = new byte[0x200];
+                        if (m.Read(part, raw))
+                        {
+                            var ints = Enumerable.Range(0, 0x80).Select(k => BitConverter.ToInt32(raw, k * 4))
+                                .Select((v, k) => v is > 0 and < 5000 ? $"{k * 4:X}={v}" : null).Where(x => x is not null);
+                            partDumps.Add($"{ent} {name}: " + string.Join(" ", ints));
+                        }
+                    }
                     rows.Add((ent, $"{ent} {name}{act}"));
                 }
             }
         sb.AppendLine($"Dungeon objects ({rows.Count}), altar index {CurrentDungeonIndex(game)?.ToString() ?? "?"}:");
         foreach (var row in rows.OrderBy(r => r.Ent)) sb.AppendLine(row.Line);
+        foreach (var d in dumps) sb.AppendLine("rec " + d);
+        foreach (var d in partDumps) sb.AppendLine("part " + d);
         sb.AppendLine("ObjAct handles (sample): " + string.Join(",", rawHandles) + $"; matched objects: {rows.Count(r => r.Line.Contains('/'))}");
         var altar = CurrentDungeonIndex(game);
         foreach (var bank in new uint[] { 12900000, altar is { } al ? 14000000 + (uint)al * 100000 : 0 })
