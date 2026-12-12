@@ -280,7 +280,6 @@ public sealed partial class MainViewModel
         TickTargetWindow(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
-              + "\n" + _game.PartsDiagnostics(bosses)
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
         var echoes = _game.ReadBloodEchoes();
@@ -404,7 +403,7 @@ public sealed partial class MainViewModel
         // Regular enemies: only limbs Romain named (a Church Servant showed fake ones, 0.2.318).
         if (target is not null && target.Parts.Length > 0 && !BossNames.IsBoss(target.NameId))
             target = target with { Parts = target.Parts.Where(p => BossWindow.KnownPart(target.NameId, p.EventId)).ToArray() };
-        TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
+        TargetSummary = target is null ? "Not locked on"
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
         // A boss with its bar up is already in the boss window: no second window for it.
@@ -585,7 +584,7 @@ public sealed partial class MainViewModel
     };
 
     private string MovesLine(bool ok) =>
-        (ok ? MovesOnText() : "Couldn't write to the action script.") + "\nScript: " + _moves.Diagnostics;
+        (ok ? MovesOnText() : "Couldn't write to the action script.");
 
     private void TickMoves()
     {
@@ -593,7 +592,7 @@ public sealed partial class MainViewModel
         if (!_moves.EnsureFound())
         {
             if (_moves.Searching) MovesStatus = "Looking for the action script in the game's memory...";
-            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet: " + r + ". Retrying every 10 s.";
+            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet (the game's action script wasn't found). Retrying every 10 s.";
             return;
         }
         if (!wasFound || _moves.NoEvade != _noEvade || _moves.L3Jump != _l3Jump)
