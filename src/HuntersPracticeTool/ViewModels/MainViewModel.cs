@@ -80,11 +80,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         StartLauncherCommand = new RelayCommand(() => Start(launcher: true)); // usable while the game runs
         BrowseGameCommand = new RelayCommand(() => Browse(launcher: false));
         BrowseLauncherCommand = new RelayCommand(() => Browse(launcher: true));
-        SaveTokenCommand = new RelayCommand(p => SaveToken(p as System.Windows.Controls.PasswordBox));
         CheckUpdatesCommand = new RelayCommand(() => _ = CheckUpdatesAsync(userAsked: true), () => !_updating);
         InstallUpdateCommand = new RelayCommand(() => _ = InstallUpdateAsync(), () => _update is not null && !_updating);
-        OpenTokenPageCommand = new RelayCommand(() =>
-            Process.Start(new ProcessStartInfo("https://github.com/settings/personal-access-tokens/new") { UseShellExecute = true }));
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
         AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
@@ -107,7 +104,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _tick.Tick += (_, _) => Tick();
         _tick.Start();
 
-        if (HasToken && Settings.CheckUpdatesAtStartup) _ = CheckUpdatesAsync(userAsked: false);
+        if (Settings.CheckUpdatesAtStartup) _ = CheckUpdatesAsync(userAsked: false);
     }
 
     // ---------- Bindable state ----------
@@ -145,10 +142,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand BrowseGameCommand { get; }
     public RelayCommand StartLauncherCommand { get; }
     public RelayCommand BrowseLauncherCommand { get; }
-    public RelayCommand SaveTokenCommand { get; }
     public RelayCommand CheckUpdatesCommand { get; }
     public RelayCommand InstallUpdateCommand { get; }
-    public RelayCommand OpenTokenPageCommand { get; }
     public RelayCommand RefillHpCommand { get; }
     public RelayCommand SetHpCommand { get; }
 
@@ -198,8 +193,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public bool HasToken => Updater.UnprotectToken(Settings.GitHubTokenProtected) is not null;
-    public string TokenStatus => HasToken ? "Token saved." : "No token yet.";
     public string UpdateStatus
     {
         get => _updateStatus;
@@ -427,23 +420,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // ---------- Updates ----------
 
-    private void SaveToken(System.Windows.Controls.PasswordBox? box)
-    {
-        if (box is null) return;
-        var token = box.Password.Trim();
-        box.Clear();
-        Settings.GitHubTokenProtected = token.Length == 0 ? null : Updater.ProtectToken(token);
-        Settings.Save();
-        OnPropertyChanged(nameof(HasToken));
-        OnPropertyChanged(nameof(TokenStatus));
-        UpdateStatus = token.Length == 0 ? "Token removed." : "Token saved.";
-        if (token.Length > 0) _ = CheckUpdatesAsync(userAsked: true);
-    }
-
     private async Task CheckUpdatesAsync(bool userAsked)
     {
         var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
-        if (token is null) { if (userAsked) UpdateStatus = "Save a GitHub token first (steps below)."; return; }
         _updating = true;
         CommandManagerInvalidate();
         if (userAsked) UpdateStatus = "Checking...";
@@ -475,7 +454,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private async Task InstallUpdateAsync()
     {
         var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
-        if (token is null || _update is null) return;
+        if (_update is null) return;
         _updating = true;
         CommandManagerInvalidate();
         try

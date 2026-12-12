@@ -13,7 +13,7 @@ public sealed record UpdateInfo(Version Version, string Title, long AssetId, lon
 
 /// <summary>
 /// Downloads the newest build from the repo's "latest-test" pre-release and replaces the running exe.
-/// The repo is private, so it needs a read-only GitHub token, stored encrypted for this Windows user (DPAPI).
+/// No sign-in once the repo is public. A token saved by an earlier build (private repo, DPAPI) is still sent if present.
 /// </summary>
 public static partial class Updater
 {
@@ -38,11 +38,11 @@ public static partial class Updater
 
     // ----- GitHub -----
 
-    private static HttpClient Client(string token)
+    private static HttpClient Client(string? token)
     {
         var c = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         c.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("HuntersPracticeTool", CurrentVersion.ToString(3)));
-        c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (!string.IsNullOrWhiteSpace(token)) c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         c.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         return c;
     }
@@ -51,14 +51,14 @@ public static partial class Updater
     private static partial Regex VersionInTitle();
 
     /// <summary>Asks GitHub for the latest test build. Throws with a readable message on failure.</summary>
-    public static async Task<UpdateInfo> CheckAsync(string token, CancellationToken ct = default)
+    public static async Task<UpdateInfo> CheckAsync(string? token, CancellationToken ct = default)
     {
         using var c = Client(token);
         using var resp = await c.GetAsync($"https://api.github.com/repos/{Repo}/releases/tags/{Tag}", ct);
         if (resp.StatusCode is System.Net.HttpStatusCode.Unauthorized)
-            throw new InvalidOperationException("GitHub refused the token (expired or mistyped?).");
+            throw new InvalidOperationException("GitHub refused the request. Try again later.");
         if (resp.StatusCode is System.Net.HttpStatusCode.NotFound)
-            throw new InvalidOperationException("Build not found: check the token has access to Hunters-Practice-Tool with Contents: Read.");
+            throw new InvalidOperationException("No build found on GitHub.");
         resp.EnsureSuccessStatusCode();
 
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
@@ -74,7 +74,7 @@ public static partial class Updater
     }
 
     /// <summary>Downloads the update next to the running exe, swaps the files and restarts the tool.</summary>
-    public static async Task DownloadAndRestartAsync(string token, UpdateInfo info, IProgress<double>? progress, CancellationToken ct = default)
+    public static async Task DownloadAndRestartAsync(string? token, UpdateInfo info, IProgress<double>? progress, CancellationToken ct = default)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Can't find the tool's own exe.");
         var newPath = exe + ".new";
