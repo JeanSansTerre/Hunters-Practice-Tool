@@ -342,7 +342,7 @@
                         <GroupBox Header="No clip">
                             <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="No clip (through walls, no gravity, L2 up / R2 down)" IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
                                 <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
