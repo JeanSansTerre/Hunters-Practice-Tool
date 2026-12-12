@@ -58,7 +58,9 @@ public static class WarpTable
         new("Old Yharnam", [new("Old Yharnam", 2301950), new("Church of the Good Chalice", 2301951), new("Graveyard of the Darkbeast", 2301952)]),
         new("Hemwick Charnel Lane", [new("Hemwick Charnel Lane", 2201950), new("Witch's Abode", 2201951)]),
         new("Forbidden Woods", [new("Forbidden Woods", 2701950), new("Forbidden Grave", 2701951)]),
-        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Lecture Building", 3201951), new("Moonside Lake", 3201952), new("Lecture Building 2nd Floor", 3201953)]),
+        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Moonside Lake", 3201952)]),
+        // Same map as Byrgenwerth, but its own headstone in the Dream: its own entry (Romain, M5).
+        new("Lecture Building", [new("Lecture Building", 3201951), new("Lecture Building 2nd Floor", 3201953)]),
         new("Yahar'gul, Unseen Village", [new("Yahar'gul, Unseen Village", 2801950), new("Advent Plaza", 2801951), new("Hypogean Gaol", 2801952), new("Yahar'gul Chapel", 2801953)]),
         new("Forsaken Castle Cainhurst", [new("Forsaken Castle Cainhurst", 2501950), new("Vileblood Queen's Chamber", 2501951), new("Logarius' Seat", 2501952)]),
         new("Abandoned Old Workshop", [new("Abandoned Old Workshop", 2111950)]),
