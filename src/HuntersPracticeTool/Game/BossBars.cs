@@ -182,7 +182,10 @@ public sealed partial class GameConnection
     }
 
     /// <summary>Turns per-character "can't die" on or off for the bosses whose bars are up.</summary>
-    public int SetBossesCantDie(bool on)
+    public int SetBossesCantDie(bool on) => SetBossesCantDie(on, null);
+
+    /// <summary>Same, for the bars of one boss only (by bar NpcName id), or every bar when null.</summary>
+    public int SetBossesCantDie(bool on, int? onlyNameId)
     {
         if (!IsAttached) return 0;
         var m = Memory!;
@@ -192,6 +195,7 @@ public sealed partial class GameConnection
         {
             var at = man + Offsets.BossBar_First + (ulong)(slot * Offsets.BossBar_Stride);
             if (!m.TryRead(at, out int nameId) || !m.TryRead(at + 4, out int handle) || nameId <= 0 || handle is -1 or 0) continue;
+            if (onlyNameId is { } only && nameId != only) continue;
             var chr = FindChrByHandle(handle);
             if (chr == 0) continue;
             var data = m.ResolvePointerChain(chr + Offsets.ChrIns_Modules, Offsets.Modules_Data);

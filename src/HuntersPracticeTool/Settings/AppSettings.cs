@@ -40,6 +40,8 @@ public sealed class AppSettings
     public bool GatesAlwaysOpen { get; set; }
     /// <summary>New characters start in NG+7 (the game's character reset is patched while the tool runs).</summary>
     public bool StartInNgPlus7 { get; set; }
+    /// <summary>The save's own values of the Dream story flags, while a Gehrman / Moon Presence warp has changed them.</summary>
+    public Dictionary<uint, bool>? DreamFlagsSnapshot { get; set; }
     public double? TargetWindowLeft { get; set; }
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }
