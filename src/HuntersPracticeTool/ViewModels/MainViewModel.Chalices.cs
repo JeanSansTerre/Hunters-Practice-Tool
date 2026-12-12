@@ -81,6 +81,15 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
+    private RelayCommand? _allDevices;
+    public RelayCommand AllDevicesCommand => _allDevices ??= new RelayCommand(() =>
+    {
+        var n = Chalices.SetAllDeviceFlags(_game);
+        ChaliceStatus = n < 0 ? "All devices (test): no current dungeon (enter one first)."
+            : $"All devices (test): turned on {n} lever/door flags of {CurrentAltarText}'s dungeon. Warp to a layer, then tell Claude what changed (doors, chests, levers).";
+        LastAction = ChaliceStatus;
+    }, () => IsAttached);
+
     private RelayCommand? _giveMaterials;
     public RelayCommand GiveMaterialsCommand => _giveMaterials ??= new RelayCommand(() => _ = GiveMaterialsAsync(), () => IsAttached);
 

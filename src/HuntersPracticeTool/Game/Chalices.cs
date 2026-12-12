@@ -267,6 +267,19 @@ public sealed class Chalices
         return n;
     }
 
+    /// <summary>Test (Romain 0.2.320 captures): lever and door "device" flags sit in 12900500..12900599 (lever 533, door 534
+    /// in one dungeon) and change from dungeon to dungeon, so this turns the whole range on. Returns flags written, -1 if
+    /// no dungeon is current.</summary>
+    public static int SetAllDeviceFlags(GameConnection game)
+    {
+        if (CurrentDungeonIndex(game) is not { } altar) return -1;
+        var n = 0;
+        foreach (var bank in new uint[] { 12900000, 14000000 + (uint)altar * 100000 })
+            for (uint f = 500; f < 600; f++)
+                if (game.WriteEventFlag(bank + f, true)) n++;
+        return n;
+    }
+
     public static bool SetCurrentDungeonIndex(GameConnection game, int index)
     {
         var ok = true;
