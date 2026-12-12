@@ -458,14 +458,9 @@
             </TabItem>
             <TabItem Header="Items">
                 <DockPanel Margin="12,10">
-                    <StackPanel DockPanel.Dock="Top">
-                        <ListBox ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Margin="0,0,0,6" HorizontalAlignment="Left">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                        </ListBox>
+                    <!-- Categories as a list on the left (Romain, M5: the wrapping row of categories looked bad) -->
+                    <ListBox DockPanel.Dock="Left" ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Width="118" Margin="0,0,10,0" VerticalAlignment="Stretch"/>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="0,0,4,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
@@ -478,7 +473,7 @@
                         </StackPanel>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
+                        <WrapPanel Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
                             <Grid Width="90" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
@@ -508,7 +503,7 @@
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
-                        </StackPanel>
+                        </WrapPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                     </StackPanel>
                     <Grid>
