@@ -93,6 +93,61 @@ public sealed partial class MainViewModel
         LastAction = ChaliceStatus;
     }, () => IsAttached);
 
+    private RelayCommand? _findLinks;
+    public RelayCommand FindLinksCommand => _findLinks ??= new RelayCommand(() => _ = FindLinksAsync(), () => IsAttached);
+
+    /// <summary>Data for Claude: every place in the game's memory holding a boss lever / door entity id (2901xxx), with the
+    /// numbers around it, to find the table that gives each its "device" flag (12900528 etc., stored in a short form).</summary>
+    private async Task FindLinksAsync()
+    {
+        ChaliceStatus = "Find device links: scanning the game's memory (can take a minute)...";
+        var m = _game.Memory!;
+        var targets = Chalices.BossEntities(_game);
+        if (targets.Count == 0) { ChaliceStatus = "Find device links: no boss lever or door found here (enter a dungeon first)."; return; }
+        var text = await Task.Run(() =>
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Device links, {CurrentAltarText}, entities {string.Join(",", targets.OrderBy(x => x))}");
+            var hits = 0;
+            ulong scanned = 0;
+            var img = _game.ImageBase;
+            var regions = m.EnumerateRegions().Where(r => (r.Protect & 0xCC) != 0 && r.Size <= 0x4000_0000)
+                .OrderBy(r => r.Start >= img ? 0 : 1).ThenBy(r => r.Start).ToList();
+            var buf = new byte[0x100000];
+            foreach (var r in regions)
+            {
+                if (scanned > 16UL << 30 || hits >= 400) break;
+                for (ulong off = 0; off < r.Size && hits < 400; off += (ulong)buf.Length)
+                {
+                    var len = (int)Math.Min((ulong)buf.Length, r.Size - off);
+                    var chunk = len == buf.Length ? buf : new byte[len];
+                    if (!m.Read(r.Start + off, chunk)) continue;
+                    scanned += (ulong)len;
+                    for (var i = 0x40; i + 0x40 <= len; i += 4)
+                    {
+                        var v = BitConverter.ToInt32(chunk, i);
+                        if (v < 2901000 || v > 2901999 || !targets.Contains(v)) continue;
+                        hits++;
+                        sb.Append($"{r.Start + off + (ulong)i:X} {v} |");
+                        for (var k = -0x40; k < 0x40; k += 4)
+                        {
+                            var x = BitConverter.ToInt32(chunk, i + k);
+                            sb.Append(' ').Append(x is > -100000 and < 100000000 ? x.ToString() : "~");
+                        }
+                        sb.AppendLine();
+                        if (hits >= 400) break;
+                    }
+                }
+            }
+            sb.AppendLine($"{hits} hits, {scanned >> 20} MB scanned");
+            return sb.ToString();
+        });
+        var file = System.IO.Path.Combine(AppContext.BaseDirectory, "device-links.txt");
+        try { System.IO.File.WriteAllText(file, text); } catch { file = "(could not save)"; }
+        ChaliceStatus = $"Find device links done: saved to {file}. Attach that file in the thread.";
+        LastAction = ChaliceStatus;
+    }
+
     private RelayCommand? _openGates;
     public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() =>
     {

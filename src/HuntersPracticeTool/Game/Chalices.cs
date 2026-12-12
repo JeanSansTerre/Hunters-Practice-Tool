@@ -345,6 +345,30 @@ public sealed class Chalices
         return m.TryRead(objs + (ulong)idx * 0x2E0 + 0x28, out ulong part) && part != 0 ? part : null;
     }
 
+    /// <summary>Entity ids of the loaded dungeon's boss levers (2902000) and their door objects (2901920 small boss doors,
+    /// o291110 block doors), for the Find device links scan.</summary>
+    public static HashSet<int> BossEntities(GameConnection game)
+    {
+        var set = new HashSet<int>();
+        var m = game.Memory;
+        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return set;
+        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0 || areas is < 0 or > 64) return set;
+        for (var a = 0; a < areas; a++)
+        {
+            var area = areaArr + (ulong)a * 0xD8;
+            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0 || count is <= 0 or > 4096) continue;
+            for (var i = 0; i < count; i++)
+            {
+                var r = recs + (ulong)i * 0x140;
+                if (!m.TryRead(r + 0x80, out int prm) || prm is not (BossLeverObjAct or 2901920 or 2901910 or BossDoorOpenObjAct)) continue;
+                if (!m.TryRead(r + 0x58, out int h) || PartOf(game, h) is not { } part || !m.TryRead(part + 0x10C, out int ent)) continue;
+                if (prm == BossDoorOpenObjAct && !(ObjectName(game, h)?.StartsWith("o291110_") ?? false)) continue;
+                set.Add(ent);
+            }
+        }
+        return set;
+    }
+
     /// <summary>For Claude: every map object of the loaded areas with an entity id 2900000-2999999 (sorted), with the ObjAct
     /// params and event ids attached to it, plus the 12900500-12900699 flags that are on. Used to learn how the dungeon
     /// generator gives levers and doors their "device" flags.</summary>
