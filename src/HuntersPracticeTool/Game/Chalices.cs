@@ -1,3 +1,4 @@
+using System.Linq;
 namespace HuntersPracticeTool.Game;
 
 /// <summary>
@@ -342,6 +343,56 @@ public sealed class Chalices
         var ar = arr + (ulong)area * 0x1F8;
         if (!m.TryRead(ar + 0xC8, out int cnt) || idx >= cnt || !m.TryRead(ar + 0xD0, out ulong objs) || objs == 0) return null;
         return m.TryRead(objs + (ulong)idx * 0x2E0 + 0x28, out ulong part) && part != 0 ? part : null;
+    }
+
+    /// <summary>For Claude: every map object of the loaded areas with an entity id 2900000-2999999 (sorted), with the ObjAct
+    /// params and event ids attached to it, plus the 12900500-12900699 flags that are on. Used to learn how the dungeon
+    /// generator gives levers and doors their "device" flags.</summary>
+    public static string DumpDungeonObjects(GameConnection game)
+    {
+        var m = game.Memory;
+        var sb = new System.Text.StringBuilder();
+        if (m is null) return "not attached";
+        var acts = new Dictionary<int, List<string>>();
+        if (m.TryRead(game.Abs(WorldObjActMan), out ulong man) && man != 0 && m.TryRead(man + 0x20, out int areas)
+            && m.TryRead(man + 0x28, out ulong areaArr) && areaArr != 0 && areas is > 0 and <= 64)
+            for (var a = 0; a < areas; a++)
+            {
+                var area = areaArr + (ulong)a * 0xD8;
+                if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0 || count is <= 0 or > 4096) continue;
+                for (var i = 0; i < count; i++)
+                {
+                    var r = recs + (ulong)i * 0x140;
+                    if (!m.TryRead(r + 0x58, out int h) || !m.TryRead(r + 0x80, out int prm) || !m.TryRead(r + 0xC, out int ev)) continue;
+                    m.TryRead(r + 0x5C, out int st);
+                    if (!acts.TryGetValue(h, out var l)) acts[h] = l = [];
+                    l.Add($"{prm}/ev{ev - 12900000}/s{st}");
+                }
+            }
+        var rows = new List<(int Ent, string Line)>();
+        if (m.TryRead(game.Abs(WorldObjMan), out ulong om) && om != 0 && m.TryRead(om + 0x20, out int oareas)
+            && m.TryRead(om + 0x28, out ulong arr) && arr != 0 && oareas is > 0 and <= 256)
+            for (var a = 0; a < oareas; a++)
+            {
+                var ar = arr + (ulong)a * 0x1F8;
+                if (!m.TryRead(ar + 0xC8, out int cnt) || !m.TryRead(ar + 0xD0, out ulong objs) || objs == 0 || cnt is <= 0 or > 20000) continue;
+                for (var i = 0; i < cnt; i++)
+                {
+                    var h = (a << 20) | i;
+                    var obj = objs + (ulong)i * 0x2E0;
+                    if (!m.TryRead(obj + 0x28, out ulong part) || part == 0 || !m.TryRead(part + 0x10C, out int ent)) continue;
+                    if (ent is < 2900000 or > 2999999) continue;
+                    var name = ObjectName(game, h) ?? "?";
+                    var act = acts.TryGetValue(h, out var l) ? " " + string.Join(" ", l) : "";
+                    rows.Add((ent, $"{ent} {name}{act}"));
+                }
+            }
+        sb.AppendLine($"Dungeon objects ({rows.Count}), altar index {CurrentDungeonIndex(game)?.ToString() ?? "?"}:");
+        foreach (var row in rows.OrderBy(r => r.Ent)) sb.AppendLine(row.Line);
+        var on = new List<uint>();
+        for (uint f = 12900500; f < 12900700; f++) if (game.ReadEventFlag(f) == true) on.Add(f - 12900000);
+        sb.AppendLine("Flags 129005xx-6xx on: " + string.Join(",", on));
+        return sb.ToString();
     }
 
     /// <summary>Name of a map object (e.g. "o291110_0000") from an ObjAct record's handle (area index in bits 20+, object

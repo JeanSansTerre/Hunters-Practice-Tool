@@ -73,6 +73,20 @@ public sealed partial class MainViewModel
     private int _selectedAltar = 1;
     public int SelectedAltar { get => _selectedAltar; set => Set(ref _selectedAltar, value); }
 
+    private RelayCommand? _dumpObjects;
+    public RelayCommand DumpObjectsCommand => _dumpObjects ??= new RelayCommand(() =>
+    {
+        var text = Chalices.DumpDungeonObjects(_game);
+        try
+        {
+            System.IO.File.WriteAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "dungeon-objects.txt"), text);
+            System.Windows.Clipboard.SetText(text);
+            ChaliceStatus = "Dungeon objects copied and saved to dungeon-objects.txt next to the tool: paste it in the thread.";
+        }
+        catch (Exception e) { ChaliceStatus = "Dungeon objects: " + e.Message; }
+        LastAction = ChaliceStatus;
+    }, () => IsAttached);
+
     private RelayCommand? _openGates;
     public RelayCommand OpenGatesCommand => _openGates ??= new RelayCommand(() =>
     {
