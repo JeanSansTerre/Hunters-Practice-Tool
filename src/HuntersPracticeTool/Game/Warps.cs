@@ -118,9 +118,9 @@ public static class WarpTable
         new("Ebrietas, Daughter of the Cosmos", 2422950, 94f, 4.2f, 387f, -150.741f, false),
         new("Mergo's Wet Nurse", 2602950, 122.14f, 1125.184f, -37.839f, -90f, false),
         // Hunter's Dream, plain warp (Romain: no story flags): in front of the garden gate, Romain's saved spot
-        // (12.7, -10.2, -36.4), facing the flower field (yaw guessed from the field's position, 2102808).
-        new("Gehrman, the First Hunter", WarpTable.HuntersDream, 12.35f, -10.25f, -37.34f, 20.5f, false),
-        new("Moon Presence", WarpTable.HuntersDream, 12.35f, -10.25f, -37.34f, 20.5f, false),
+        // (12.7, -10.2, -36.4). Yaw 20.5 faced 90 degrees right of the gate (Romain, 0.2.381): turned 90 left.
+        new("Gehrman, the First Hunter", WarpTable.HuntersDream, 13.64f, -10.25f, -36.75f, -69.5f, false),
+        new("Moon Presence", WarpTable.HuntersDream, 13.64f, -10.25f, -36.75f, -69.5f, false),
         new("Ludwig, the Holy Blade", 3402950, -407.93f, 1503.8f, -716.45f, 0f, true),
         new("Living Failures", 3502950, -378.54f, 1592.9f, -824.55f, 90f, true),
         new("Lady Maria of the Astral Clocktower", 3502950, -452f, 1595.51f, -824.41f, 90f, true),
