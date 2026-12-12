@@ -302,8 +302,7 @@
                         </GroupBox>
                         <GroupBox Header="HP windows">
                             <StackPanel>
-                                <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>
-                                <CheckBox Content="Boss HP window: only during boss fights" IsChecked="{Binding BossWindowOnlyInFights}" Margin="20,0,0,0"/>
+                                <CheckBox Content="Show the boss HP window (during boss fights)" IsChecked="{Binding ShowBossWindow}"/>
                                 <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
                                 <CheckBox Content="Boss and target windows: show breakable limbs" IsChecked="{Binding BossWindowLimbs}"/>
                                 <CheckBox Content="Show the target window (the enemy you&apos;re locked on to)" IsChecked="{Binding ShowTargetWindow}" Margin="0,6,0,0"

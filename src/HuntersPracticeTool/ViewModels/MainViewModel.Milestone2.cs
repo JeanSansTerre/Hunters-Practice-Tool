@@ -77,7 +77,7 @@ public sealed partial class MainViewModel
         CopyInputReportCommand = new RelayCommand(() => { if (InputReport.Length > 0) Clipboard.SetText(InputReport); });
         SelectedArea = WarpAreas[0];
         SelectedBoss = BossWarps[0];
-        if (Settings.ShowBossWindow && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+        // The boss window only shows during boss fights (Romain, M5: no separate option); Tick opens it.
         InitMoves();
     }
 
@@ -202,7 +202,7 @@ public sealed partial class MainViewModel
         {
             Settings.ShowBossWindow = value;
             Settings.Save();
-            if (value && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+            // Opens by itself once a boss bar is up.
             if (!value) CloseBossWindow();
             OnPropertyChanged();
         }
@@ -220,16 +220,6 @@ public sealed partial class MainViewModel
         }
     }
 
-    public bool BossWindowOnlyInFights
-    {
-        get => Settings.BossWindowOnlyInFights;
-        set
-        {
-            Settings.BossWindowOnlyInFights = value;
-            Settings.Save();
-            if (!value && Settings.ShowBossWindow) OpenBossWindow();
-            OnPropertyChanged();
-        }
     }
 
     public bool BossWindowLimbs
@@ -284,7 +274,7 @@ public sealed partial class MainViewModel
             ? b with { Parts = b.Parts.Where(p => !BossWindow.PartOfOtherPhase(b.NameId, p.EventId)).ToArray() } : b).ToList();
         if (Settings.ShowBossWindow)
         {
-            var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
+            var want = bosses.Count > 0;
             if (want && _bossWindow is null) OpenBossWindow();
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
@@ -312,7 +302,7 @@ public sealed partial class MainViewModel
         MovesStatus = "Waiting for the game.";
         _pending = null;
         _bossWindow?.Update([]);
-        if (Settings.BossWindowOnlyInFights) CloseBossWindow();
+        CloseBossWindow();
         CloseTargetWindow();
         TargetSummary = "Not locked on";
         BossSummary = "No boss bar";

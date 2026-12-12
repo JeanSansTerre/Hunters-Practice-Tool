@@ -60,8 +60,6 @@ public sealed class AppSettings
     public bool? L3Jump { get; set; }
     /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
     public double BossWindowOpacity { get; set; } = 0.6;
-    /// <summary>Only show the boss HP window while a boss bar is up.</summary>
-    public bool BossWindowOnlyInFights { get; set; } = true;
     public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();
     public double? BossWindowWidth { get; set; }
     public double? BossWindowHeight { get; set; }
