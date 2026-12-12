@@ -10,7 +10,7 @@ namespace HuntersPracticeTool.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private bool _allowDreamEnding;
+    private bool _keepMoonAt1Hp;
     private string _dreamStatus = "";
     private DateTime? _dreamArrivingSince;
     private bool _dreamSawLoad;
@@ -19,19 +19,22 @@ public sealed partial class MainViewModel
 
     public RelayCommand RestoreDreamCommand { get; private set; } = null!;
 
-    /// <summary>Off (default): the Moon Presence can't die, because her death plays the ending and starts the next NG cycle.</summary>
-    public bool AllowDreamEnding
+    /// <summary>Off (default): she can die, and the tool takes you out of the Dream the moment she does, the way runners
+    /// use a Hunter's Mark, so the ending never plays. On: she stops at 1 HP (the safest choice).</summary>
+    public bool KeepMoonAt1Hp
     {
-        get => _allowDreamEnding;
+        get => _keepMoonAt1Hp;
         set
         {
-            if (!Set(ref _allowDreamEnding, value)) return;
+            if (!Set(ref _keepMoonAt1Hp, value)) return;
             LastAction = value
-                ? "Moon Presence can die: killing her plays the ending and starts the next NG cycle on this save."
-                : "Moon Presence can't die (ending blocked).";
-            if (value && IsAttached && !_bossesCantDie) _game.SetBossesCantDie(false, DreamFights.MoonPresenceBar);
+                ? "Moon Presence kept at 1 HP."
+                : "Moon Presence can die: you'll be warped out right away, before the ending.";
+            if (!value && IsAttached && !_bossesCantDie) _game.SetBossesCantDie(false, DreamFights.MoonPresenceBar);
         }
     }
+
+    private bool _moonEscapeDone;
 
     public string DreamStatus { get => _dreamStatus; private set => Set(ref _dreamStatus, value); }
 
@@ -61,6 +64,7 @@ public sealed partial class MainViewModel
         }
         _dreamArrivingSince = DateTime.UtcNow;
         _dreamSawLoad = false;
+        _moonEscapeDone = false;
         if (fight == DreamFight.Gehrman)
         {
             // His intro moves you to the flower field itself: just load the Dream.
@@ -109,11 +113,24 @@ public sealed partial class MainViewModel
         else
         {
             DreamStatus = "Dream story flags changed for the fight: they go back when you leave the Dream.";
-            // Ending guard: the Moon Presence's death plays the ending and starts the next NG cycle.
-            if (inDream && !_allowDreamEnding) _game.SetBossesCantDie(true, DreamFights.MoonPresenceBar);
+            // Ending guard: the Moon Presence's death plays the ending (5 s after, while you stand in the flower field) and
+            // starts the next NG cycle. Runners leave with a Hunter's Mark at once; the tool does the same: back to the
+            // Dream lamp, flags put back as the load starts (so the ending event never sees her death on the way in).
+            if (inDream && _keepMoonAt1Hp) _game.SetBossesCantDie(true, DreamFights.MoonPresenceBar);
+            else if (inDream && !_moonEscapeDone && _game.ReadEventFlag(DreamFights.MoonDead) == true) EscapeAfterMoonPresence();
         }
         _wasLoading = loading;
         if (block is not null) _wasInDream = inDream;
+    }
+
+    private void EscapeAfterMoonPresence()
+    {
+        _moonEscapeDone = true;
+        _pending = null;
+        var target = _game.LampWarp(WarpTable.HuntersDream, out var error);
+        // Put her death back to the save's value right away too, in case the ending's wait hasn't started yet.
+        RestoreDreamFlags("the Moon Presence died: warped you out before the ending");
+        if (target is null) LastAction = $"The Moon Presence died but the warp out failed ({error}): use a Hunter's Mark NOW, and don't walk back into the flower field.";
     }
 
     private void RestoreDreamFlags(string why)

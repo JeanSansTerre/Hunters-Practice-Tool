@@ -437,9 +437,9 @@
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                                     <DockPanel>
                                         <ContentControl DockPanel.Dock="Left" Style="{StaticResource Info}" Content="Gehrman and Moon Presence" VerticalAlignment="Center"
-                                                        Tag="Their fights only exist in the burning Dream of the last night. The warp switches the Dream to that night (story flags), keeps your save's own values, and puts them back as soon as you leave the Dream or die there. Gehrman: his intro starts on arrival (else talk to him and refuse). His death leads into the Moon Presence, not an ending. Moon Presence: she comes down 3 s after you arrive. She can't die unless you tick the box: her death plays the ending and starts the next NG cycle, which can't be undone."/>
+                                                        Tag="Their fights only exist in the burning Dream of the last night. The warp switches the Dream to that night (story flags), keeps your save's own values, and puts them back as soon as you leave the Dream or die there. Gehrman: his intro starts on arrival (else talk to him and refuse). His death leads into the Moon Presence, not an ending. Moon Presence: she comes down 3 s after you arrive. When she dies, the tool warps you back to the Dream lamp at once (like a Hunter's Mark) and puts the flags back, so the ending doesn't play. Tick 'Keep the Moon Presence at 1 HP' if you'd rather she can't die at all (safest)."/>
                                         <Button DockPanel.Dock="Right" Content="Put the Dream back" Command="{Binding RestoreDreamCommand}" Margin="6,0,0,0"/>
-                                        <CheckBox Content="Let the Moon Presence die (ending, next NG cycle)" IsChecked="{Binding AllowDreamEnding}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        <CheckBox Content="Keep the Moon Presence at 1 HP" IsChecked="{Binding KeepMoonAt1Hp}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                                     </DockPanel>
                                     <TextBlock Text="{Binding DreamStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
