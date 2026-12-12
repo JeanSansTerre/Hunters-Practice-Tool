@@ -55,7 +55,7 @@ public sealed class BossWindow : Window
         var body = new StackPanel { Width = 316, Children = { header, _list } };
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
-        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0F, 0x14, 0x11));
+        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0A, 0x15, 0x18));
         var frame = new Border
         {
             Background = _bg,
@@ -93,7 +93,7 @@ public sealed class BossWindow : Window
     public double BackgroundOpacity
     {
         get => _bg.Color.A / 255.0;
-        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0F, 0x14, 0x11);
+        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0A, 0x15, 0x18);
     }
 
     /// <summary>Sets the width and scales the text with it; the height follows the content by itself.</summary>

@@ -713,7 +713,7 @@ public sealed partial class MainViewModel
     /// <summary>Arrows and mouse wheel.</summary>
     public void StepStat(StatRow row, int delta)
     {
-        if (ReadPlayerInt(row.Offset) is not { } v) return;
+        if (ReadPlayerInt(row.Offset) is not { } v) { PlayerToolStatus = LastAction = "No character loaded (load a save first)."; return; }
         _ = SetStatAsync(row, v + delta);
     }
 

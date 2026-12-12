@@ -32,6 +32,8 @@ public sealed class AppSettings
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
+    /// <summary>Layout generation the saved window size belongs to (5 = side tabs, milestone 5).</summary>
+    public int LayoutVersion { get; set; }
     /// <summary>Always-on-top boss HP window.</summary>
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;
