@@ -413,6 +413,9 @@ public sealed partial class MainViewModel
         if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
             target = target with { Parts = GameConnection.Dedupe(_game.ReadAllParts().Select(x => x.Part)
                 .Where(p => BossWindow.KnownPart(target.NameId, p.EventId))) };
+        // Regular enemies: only limbs Romain named (a Church Servant showed fake ones, 0.2.318).
+        if (target is not null && target.Parts.Length > 0 && !BossNames.IsBoss(target.NameId))
+            target = target with { Parts = target.Parts.Where(p => BossWindow.KnownPart(target.NameId, p.EventId)).ToArray() };
         TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
