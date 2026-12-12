@@ -20,7 +20,11 @@ public sealed partial class GameConnection
         if (chr == 0 || !IsAttached) { why = "no character"; return 0; }
         var m = Memory!;
         if (chr == PlayerChr()) { why = "that's you"; return 0; }
-        if (!m.TryRead(chr + 0x3B8, out ulong ctrl) || ctrl < 0x10000) { why = $"chr {chr:X} +3B8 = {ctrl:X}"; return 0; }
+        // The controller offset differs by class: enemy ChrIns +0x3B8, player-class characters (NPC hunters such as the
+        // Forgotten Madman, Romain 0.2.319) +0x3C8. Read it from the class's own getter (vtable slot 0x160:
+        // mov rax, [rdi + disp32]; ret).
+        var ctrlOff = CtrlOffset(chr);
+        if (!m.TryRead(chr + ctrlOff, out ulong ctrl) || ctrl < 0x10000) { why = $"chr {chr:X} +{ctrlOff:X} = {ctrl:X}"; return 0; }
         if (!m.TryRead(ctrl + 0xB0, out ulong ai) || ai < 0x10000)
         {
             // Hunter-type bosses (Forgotten Madman, Romain 0.2.313: +B0 = 0) keep their AI elsewhere: look for an object
@@ -45,6 +49,24 @@ public sealed partial class GameConnection
     private readonly Dictionary<ulong, ulong> _aiNear = new();
 
     private int _aiOwnerKind;
+    private readonly Dictionary<ulong, uint> _ctrlOffsets = new();
+
+    private uint CtrlOffset(ulong chr)
+    {
+        var m = Memory!;
+        if (!m.TryRead(chr, out ulong vt) || vt < 0x10000) return 0x3B8;
+        if (_ctrlOffsets.TryGetValue(vt, out var off)) return off;
+        off = 0x3B8;
+        var code = new byte[8];
+        if (m.TryRead(vt + 0x160, out ulong fn) && m.Read(fn, code)
+            && code[0] == 0x48 && code[1] == 0x8B && code[2] == 0x87 && code[7] == 0xC3)
+        {
+            var d = BitConverter.ToUInt32(code, 3);
+            if (d is >= 0x100 and < 0x2000) off = d;
+        }
+        _ctrlOffsets[vt] = off;
+        return off;
+    }
 
     private ulong FindAiNear(ulong ctrl, ulong chr)
     {

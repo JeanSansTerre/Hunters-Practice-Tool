@@ -260,6 +260,9 @@ public sealed class Chalices
             {
                 if (game.WriteEventFlag(bank + 191 + layer, true)) n++;
                 if (game.WriteEventFlag(bank + 228 + layer, true)) n++;
+                // Boss door already opened (test, from one capture on layer 1: 89, 197, 202, 1447 turned on when the
+                // door opened after "Locked by a device"; assumed to step by layer like the lever flags).
+                foreach (var b in new uint[] { 88, 196, 201, 1446 }) game.WriteEventFlag(bank + b + layer, true);
             }
         return n;
     }
