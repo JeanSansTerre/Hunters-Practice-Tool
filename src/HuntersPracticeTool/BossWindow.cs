@@ -134,6 +134,9 @@ public sealed class BossWindow : Window
         [(510000, 3200)] = "Head",
         [(510000, 3201)] = "Right side",
         [(510000, 3202)] = "Left side",
+        // Rom in a chalice dungeon (Romain: no head limb, ids 2/3 are the flanks)
+        [(510010, 2)] = "Right side",
+        [(510010, 3)] = "Left side",
         // The One Reborn
         [(507000, 2800)] = "Control corpse",
         [(507000, 2801)] = "Right arm",
@@ -182,16 +185,88 @@ public sealed class BossWindow : Window
         [(450000, 3452)] = "Left arm",
         [(450000, 3453)] = "Right leg",
         [(450000, 3454)] = "Left leg",
+        // Moon Presence (ids checked by Romain)
+        [(540000, 5)] = "Head",
+        [(540000, 6)] = "Right arm",
+        [(540000, 7)] = "Left arm",
+        [(540000, 8)] = "Right leg",
+        [(540000, 9)] = "Left leg",
+        // Watchdog of the Old Lords (ids checked by Romain)
+        [(501000, 1)] = "Head",
+        [(501000, 2)] = "Front right leg",
+        [(501000, 3)] = "Front left leg",
+        [(501000, 4)] = "Back right leg",
+        [(501000, 5)] = "Back left leg",
+        // Amygdala in a chalice dungeon (ids checked by Romain)
+        [(512010, 1)] = "Head",
+        [(512010, 3)] = "Tail",
+        [(512010, 4)] = "Front left arm",
+        [(512010, 5)] = "Front right arm",
+        [(512010, 6)] = "Middle left arm",
+        [(512010, 7)] = "Middle forward right arm",
+        [(512010, 8)] = "Back left arm",
+        [(512010, 9)] = "Back right arm",
+        [(512010, 10)] = "Middle backward right arm",
+        [(512010, 11)] = "Left leg",
+        [(512010, 12)] = "Right leg",
+        // Abhorrent Beast (ids checked by Romain)
+        [(504000, 1)] = "Head",
+        [(504000, 2)] = "Right arm",
+        [(504000, 3)] = "Left arm",
+        [(504000, 4)] = "Right leg",
+        [(504000, 5)] = "Left leg",
+        [(504010, 1)] = "Head",
+        [(504010, 2)] = "Right arm",
+        [(504010, 3)] = "Left arm",
+        [(504010, 4)] = "Right leg",
+        [(504010, 5)] = "Left leg",
+        // Ebrietas in a chalice dungeon (ids checked by Romain)
+        [(251010, 1)] = "Head",
+        [(251010, 2)] = "Right arm",
+        [(251010, 3)] = "Left arm",
+        [(251010, 4)] = "Right leg",
+        [(251010, 5)] = "Left leg",
+        // Loran Darkbeast, chalice Paarl (ids checked by Romain)
+        [(508010, 1)] = "Head",
+        [(508010, 2)] = "Right arm",
+        [(508010, 3)] = "Left arm",
+        [(508010, 4)] = "Right leg",
+        [(508010, 5)] = "Left leg",
+        // Undead Giant (Lower Pthumeru; ids checked by Romain)
+        [(313000, 1)] = "Head",
+        [(313000, 2)] = "Right arm",
+        [(313000, 3)] = "Left arm",
+        [(313000, 4)] = "Right leg",
+        [(313000, 5)] = "Left leg",
+        [(313000, 7)] = "Tumor",
+        // Bloodletting Beast (ids checked by Romain)
+        [(509000, 1)] = "Head",
+        [(509000, 2)] = "Right arm",
+        [(509000, 3)] = "Left arm",
+        [(509000, 4)] = "Right leg",
+        [(509000, 5)] = "Left leg",
     };
 
-    public static bool KnownPart(int nameId, int eventId) => PartNames.ContainsKey((nameId, eventId));
+    /// <summary>Chalice versions that share their story counterpart's limbs (Romain): Loran Darkbeast, Amygdala, Ebrietas.</summary>
+    private static readonly Dictionary<int, int> SameLimbsAs = new() { [509010] = 509000 };
+
+    private static bool TryPart(int nameId, int eventId, out string name) =>
+        PartNames.TryGetValue((nameId, eventId), out name!)
+        || (SameLimbsAs.TryGetValue(nameId, out var story) && PartNames.TryGetValue((story, eventId), out name!));
+
+    public static bool KnownPart(int nameId, int eventId) => TryPart(nameId, eventId, out _);
+
+    /// <summary>Bosses whose changing parts aren't real limbs (Romain: Maneater Boar's guessed limbs are fake): no guessed bars.</summary>
+    /// Matched by family (name id / 1000) so chalice variants count too (Romain: Hintertomb Blood-starved Beast).
+    private static readonly HashSet<int> NoGuessedLimbs = [1, 106, 127, 209, 305];
+    public static bool GuessLimbs(int nameId) => !NoGuessedLimbs.Contains(nameId / 1000);
 
     // A limb named for another phase of the same boss (Ludwig 451000 vs 451005): hide it in this phase.
     public static bool PartOfOtherPhase(int nameId, int eventId) =>
         !KnownPart(nameId, eventId) && PartNames.Keys.Any(k => k.Item2 == eventId && k.Item1 != nameId && k.Item1 / 100 == nameId / 100);
 
     private static string PartName(int nameId, int eventId, int n) =>
-        PartNames.TryGetValue((nameId, eventId), out var name) ? name : $"Part {n}";
+        TryPart(nameId, eventId, out var name) ? name : $"Part {n}";
 
     private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
 

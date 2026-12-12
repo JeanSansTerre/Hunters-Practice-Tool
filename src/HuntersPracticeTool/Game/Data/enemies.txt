@@ -1,0 +1,189 @@
+# Enemy and NPC names for the lock-on target window, keyed by NpcParam ROW id (the id the game's NpcParam gives each
+# placed character). Source: bloodborne-wiki.com "Datamined internal names" (official English names; names in [brackets]
+# are translations of the internal name where no official name exists), spellings aligned with the game's own text.
+# Lookup (GameConnection.EnemyName): the game's own NPC name text first, then this table by row id, row id rounded to
+# 10 / 100 / 1000, chalice prefixes stripped (310105960 -> 105960), then by the row's name id.
+6040	Annalise, Queen of Castle Cainhurst
+6060	Iosefka
+6070	Impostor Iosefka
+6080	Bigoted Old Man
+6090	Lonely Old Woman
+6100	Afflicted Beggar
+6110	Arianna, Woman of Pleasure
+6120	Gilbert, Critically Ill Man
+6130	Younger Sister
+6140	Adella, Nun of the Healing Church
+6150	Alfred, Hunter of Vilebloods
+6160	Eileen the Crow
+6180	Gatekeeper
+6210	Older Sister
+6300	Retired Hunter Djura
+6310	Djura's Ally
+6340	Yahar'gul Hunter (Beast Claw & Hunter Pistol)
+6350	Yahar'gul Hunter (Rifle Spear & Cannon)
+6360	Yahar'gul Hunter (Threaded Cane & Flamesprayer)
+6370	[Blood Relative]
+6380	Micolash, Host of the Nightmare
+6390	Hunter of Despair (Hunter Axe)
+6395	Hunter of Despair (Threaded Cane)
+6400	Old Hunter Henryk
+6410	Bloody Crow of Cainhurst
+6420	Yahar'gul Hunter (Tonitrus & Wooden Shield)
+6430	Yahar'gul Hunter (Rifle Spear & Ludwig's Rifle)
+6440	Choir Intelligencer Edgar
+6450	Yurie, the Last Scholar
+6500	Valtr, Master of the League
+6510	Simon, Seeker of Secrets
+6520	Brador, Church Assassin (invader)
+6521	Brador, Church Assassin
+6530	Yamamura the Wanderer
+6540	Younger Madaras Twin
+6550	Mensis Scholar Damian
+6570	Bestial Hunter
+6580	Church Doctor (Ludwig's Holy Blade & Repeating Pistol)
+6585	Church Doctor (Threaded Cane)
+6600	Henriett
+6610	Yahar'gul Hunter (Church Pick & Repeating Pistol)
+6620	Church Doctor (Threaded Cane & Repeating Pistol)
+6630	Djura's Disciple
+6640	[Pilgrim]
+6650	Defector Antal
+7040	Tomb Prospector Olek
+7045	Tomb Prospector Gremia
+7060	Beastclaw Jozef
+7070	Forgotten Madman
+7075	Madman's Escort
+7120	Nameless Bone Ash Hunter (Saw Spear & Hunter Pistol)
+7150	Nameless Cainhurst Hunter (Chikage & Evelyn)
+7160	Nameless Wheel Hunter (Logarius' Wheel & Cannon)
+7300	Vitus
+7310	Madman Wallar
+100010	Scourge Beast
+101000	Loran Cleric
+102000	Huntsman (Alpha Version)
+103000	Huntsman's Minion (Alpha Version)
+104000	[Burned Corpse]
+105000	Bell-ringing Woman
+106000	Brainsucker
+107000	[Screamer]
+109000	Beast Patient (male)
+110000	Labyrinth Rat
+111000	Nightmare Apostle
+111010	Patches the Spider
+112000	Rotted Corpse
+113000	Chapel Dweller
+114000	Hunting Dog
+115000	Gel
+116000	Keeper's Hunting Dog
+117000	Carrion Crow
+118000	Wandering Nightmare
+119000	Large Wandering Nightmare
+121000	Gravekeeper Scorpion
+122000	Lost Child of Antiquity
+123000	Hole Digger
+124000	Rabid Dog
+125000	Large Snake Ball
+126000	Snake Ball
+127000	Maneater Boar
+129000	Ashen Blood Beast Patient
+130000	Large Nightmare Apostle
+140000	Child of Rom
+200000	Executioner
+201000	Watcher's Gravedigger
+202000	Kidnapper
+203000	[Cathedral Knight]
+204000	Skeletal Puppet
+205000	Mad One
+208000	Pilgrim
+209000	Blood-starved Beast
+210000	Eye Collector
+211000	Garden of Eyes
+212000	Shadow of Yharnam
+213000	Bloodlicker
+215000	Forsaken Castle Spirit
+216000	Keeper of the Old Lords
+217000	Snake Parasite
+218000	Loran Silverbeast
+219000	Parasite Larva
+225000	Mergo's Attendant
+226000	Mergo's Chief Attendant
+230000	[Evil Spirit of the King]
+232000	Martyr Logarius
+233000	Cain's Servant
+240000	Giant Lost Child
+250000	Celestial Emissary
+251000	Ebrietas, Daughter of the Cosmos
+252000	Celestial Child
+253000	Fluorescent Flower
+254000	Crawler
+255000	Large Crawler
+256000	Winter Lantern
+257000	Celestial Emissary
+260000	Large Huntsman
+261000	Hemwick Grave Woman
+262000	Wheelchair Huntsman
+263000	Huntsman
+264000	Huntsman's Minion
+270000	Church Servant
+271000	Father Gascoigne
+273000	Church Giant
+274000	Slime Scholar
+291000	[Skeleton King]
+300000	Ritekeeper (hunched back)
+300001	Ritekeeper (standing straight)
+301000	Labyrinth Watcher
+302000	Labyrinth Warrior
+303000	Labyrinth Madman
+304000	Merciless Watcher
+305000	Pthumerian Descendant
+305010	Pthumerian Elder
+306000	Queen Yharnam
+310000	Cramped Casket
+311000	[Evil Spirit (man)]
+312000	Evil Labyrinth Spirit
+313000	Undead Giant
+400000	Blood-drunk Hunter
+401000	Nightmare Executioner
+402000	Clocktower Patient
+402300	Adeline
+403000	Living Failures
+404000	Fishman
+405000	Fishman (staff)
+405100	Fishing Hamlet Priest
+406000	Giant Fishman
+407000	Snail Woman
+408000	Fish Dog
+409000	Mother Kos
+451000	Ludwig the Accursed
+452000	Lady Maria of the Astral Clocktower
+454000	Orphan of Kos
+455000	Orphan's Ghost
+501000	Watchdog of the Old Lords
+502000	Vicar Amelia
+503000	Snake Ball
+504000	Abhorrent Beast
+507000	The One Reborn
+508000	Darkbeast Paarl
+509000	Bloodletting Beast
+510000	Rom, the Vacuous Spider
+511000	Great One Beast
+512000	Amygdala
+513000	Master Willem
+515000	Brain of Mensis
+540000	Moon Presence
+542000	Moon Presence
+551000	Mergo's Wet Nurse
+700000	[AvatarA Wolf Warrior]
+701010	[AvatarB Berserker Pig]
+750000	Beast-possessed Soul
+801240	[Kind Old Woman]
+802000	[Slug Princess]
+803000	Plain Doll
+803001	Abandoned Doll
+804000	Gehrman, the First Hunter
+807000	Queen Yharnam
+900000	Messenger
+# By name id (NpcParam groups whose rows the page doesn't list one by one; checked against the game's NpcParam)
+100000	Scourge Beast
+514000	Amygdala (environment)
+710000	[Djura's Gatling Gun]

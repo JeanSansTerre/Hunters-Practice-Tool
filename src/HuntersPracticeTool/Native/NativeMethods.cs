@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.InteropServices;
 
 namespace HuntersPracticeTool.Native;
@@ -115,6 +116,28 @@ internal static class XInput
 
     private static bool _use910;
     private static bool _broken;
+
+    /// <summary>Strongest trigger and left stick values over all connected controllers (triggers 0..1, stick -1..1).</summary>
+    public static (float Left, float Right, float StickX, float StickY) Analog()
+    {
+        if (_broken) return default;
+        float l = 0, r = 0, sx = 0, sy = 0;
+        for (uint i = 0; i < 4; i++)
+        {
+            try
+            {
+                var res = _use910 ? GetState910(i, out var s) : GetState14(i, out s);
+                if (res != 0) continue;
+                l = Math.Max(l, s.LeftTrigger / 255f);
+                r = Math.Max(r, s.RightTrigger / 255f);
+                float x = s.ThumbLX / 32767f, y = s.ThumbLY / 32767f;
+                if (x * x + y * y > sx * sx + sy * sy) { sx = x; sy = y; }
+            }
+            catch (DllNotFoundException) when (!_use910) { _use910 = true; i--; }
+            catch { _broken = true; return default; }
+        }
+        return (l, r, sx, sy);
+    }
 
     /// <summary>Buttons held on all connected Xbox-type controllers, OR-ed together.</summary>
     public static ushort HeldButtons()

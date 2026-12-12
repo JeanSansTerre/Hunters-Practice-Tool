@@ -97,7 +97,7 @@ public static class WarpTable
         new("Father Gascoigne", 2412951, -50.18f, -40.82f, 71.02f, -135f, false),
         new("Blood-starved Beast", 2302950, -87.654f, -126.44f, 13.512f, 129.825f, false),
         new("Vicar Amelia", 2402950, 51.51f, 35.71f, 311.57f, -150f, false),
-        new("Witch of Hemwick", 2202950, -329.75f, 2.466f, 698.21f, 180f, false),
+        new("The Witch of Hemwick", 2202950, -329.75f, 2.466f, 698.21f, 180f, false),
         new("Darkbeast Paarl", 2302950, 135.444f, -119.83f, -85.772f, 113.5f, false),
         new("Shadow of Yharnam", 2702950, -322.923f, -185.868f, 494.393f, 44.779f, false),
         new("Rom, the Vacuous Spider", 3202950, -452.874f, -175.03f, 392.65f, 70f, false),
@@ -109,7 +109,7 @@ public static class WarpTable
         new("Mergo's Wet Nurse", 2602950, 122.14f, 1125.184f, -37.839f, -90f, false),
         new("Ludwig, the Holy Blade", 3402950, -407.93f, 1503.8f, -716.45f, 0f, true),
         new("Living Failures", 3502950, -378.54f, 1592.9f, -824.55f, 90f, true),
-        new("Lady Maria", 3502950, -452f, 1595.51f, -824.41f, 90f, true),
+        new("Lady Maria of the Astral Clocktower", 3502950, -452f, 1595.51f, -824.41f, 90f, true),
         new("Laurence, the First Vicar", 3402950, -450.9f, 1535.71f, -292.69f, -150f, true),
         new("Orphan of Kos", 3602950, -700.2f, 1580.5f, -906.2f, 0f, true),
     ];

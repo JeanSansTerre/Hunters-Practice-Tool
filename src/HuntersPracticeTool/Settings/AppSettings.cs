@@ -35,11 +35,14 @@ public sealed class AppSettings
     /// <summary>Always-on-top boss HP window.</summary>
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;
+    public bool GatesAlwaysOpen { get; set; }
     public double? TargetWindowLeft { get; set; }
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }
     public bool BossWindowDetails { get; set; } = true;
     public bool BossWindowLimbs { get; set; } = true;
+    /// <summary>No clip flying speed in m/s (Utility tab), remembered between sessions.</summary>
+    public float NoClipSpeed { get; set; } = 5f;
     public double? BossWindowLeft { get; set; }
     public double? BossWindowTop { get; set; }
     /// <summary>The player's action script (dvdroot_ps4\action\script\c0000.hks), for the move tweaks.</summary>

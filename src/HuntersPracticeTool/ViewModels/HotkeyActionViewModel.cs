@@ -18,7 +18,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
 
     private static int _next;
     public int Index { get; }
-    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Warps" => 2, _ => 3 };
+    public int CategoryOrder => Category switch { "Player" => 0, "Enemies and bosses" => 1, "Utility" => 2, "Chalices" => 3, "Warps" => 4, _ => 5 };
 
     public string Id { get; }
     public string Name { get; }
@@ -26,12 +26,15 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     /// <summary>The tab the action belongs to, for grouping the Hotkeys tab.</summary>
     public string Category => Id switch
     {
-        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" => "Player",
+        "RefillHp" or "SetHp" or "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" or "Toggle.NoDamage" or "Toggle.ImmuneSlowPoison" or "Toggle.ImmuneFrenzy" or "Toggle.ImmuneRapidPoison" or "RepairLeftWeapon" or "BreakLeftWeapon" => "Player",
         _ when Id.StartsWith("Toggle.Player") => "Player",
         _ when Id.StartsWith("Toggle.All") || Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id == "Toggle.TargetWindow" || Id == "Toggle.Limbs" || Id == "Toggle.HitboxView" => "Enemies and bosses",
         "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
         "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" => "Player",
+        "GameSpeed.Up" or "GameSpeed.Down" or "GameSpeed.Reset" or "Menu.MessengerShop" or "Menu.InsightShop" or "Menu.SellShop" or "Menu.Storage" or "Menu.UpgradeWeapon" => "Utility",
+        _ when Id.StartsWith("Menu.") || Id.StartsWith("NoClip.") || Id == "Toggle.NoClip" || Id == "Toggle.GameSpeed" || Id == "Toggle.CharSpeed" || Id.StartsWith("CharSpeed.") || Id == "Toggle.EnemySpeed" || Id.StartsWith("EnemySpeed.") => "Utility",
+        "Toggle.FreeRituals" or "Chalice.OpenGates" or "FlagWatch.Start" or "FlagWatch.Show" => "Chalices",
         _ => "Game",
     };
     public Action Run { get; }

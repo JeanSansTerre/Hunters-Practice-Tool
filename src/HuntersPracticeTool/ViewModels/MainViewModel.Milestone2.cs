@@ -45,6 +45,7 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.50", "Boss HP: 50%", () => SetBossHp(0.5)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
+        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
@@ -60,6 +61,7 @@ public sealed partial class MainViewModel
 
     private void InitMilestone2()
     {
+        ShadowsPracticeCommand = new RelayCommand(ShadowsPractice, () => IsAttached);
         SetBossHpCommand = new RelayCommand(p => SetBossHp(double.Parse((string)p!, System.Globalization.CultureInfo.InvariantCulture)), _ => IsAttached);
         SetEchoesCommand = new RelayCommand(SetEchoes, () => IsAttached);
         UnlockLampsCommand = new RelayCommand(UnlockLamps, () => IsAttached);
@@ -305,6 +307,8 @@ public sealed partial class MainViewModel
     private void DetachMilestone2()
     {
         _moves.Reset();
+        _actionMask?.Reset();
+        _spBlock?.Reset();
         MovesStatus = "Waiting for the game.";
         _pending = null;
         _bossWindow?.Update([]);
@@ -377,7 +381,9 @@ public sealed partial class MainViewModel
             if (!bothBroken && (b.Hp != p.Hp || b.Max != p.MaxHp)) _damagedParts.Add(p.EventId);
         }
         var parts = GameConnection.Dedupe(all.Select(x => x.Part)
-            .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || _damagedParts.Contains(p.EventId)));
+            // With several bars (Watchers) a damaged part can't be told apart between them (Romain 0.2.291: bar 1 got
+            // false limbs): then only known limbs are shown.
+            .Where(p => BossWindow.KnownPart(top.NameId, p.EventId) || (copy.Count == 1 && BossWindow.GuessLimbs(top.NameId) && _damagedParts.Contains(p.EventId))));
         copy[0] = top with { Parts = parts };
         return copy;
     }
@@ -407,6 +413,9 @@ public sealed partial class MainViewModel
         if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
             target = target with { Parts = GameConnection.Dedupe(_game.ReadAllParts().Select(x => x.Part)
                 .Where(p => BossWindow.KnownPart(target.NameId, p.EventId))) };
+        // Regular enemies: only limbs Romain named (a Church Servant showed fake ones, 0.2.318).
+        if (target is not null && target.Parts.Length > 0 && !BossNames.IsBoss(target.NameId))
+            target = target with { Parts = target.Parts.Where(p => BossWindow.KnownPart(target.NameId, p.EventId)).ToArray() };
         TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
@@ -491,6 +500,20 @@ public sealed partial class MainViewModel
     public string[] BossBarTargets { get; } = ["All bars", "Bar 1", "Bar 2", "Bar 3"];
     private int _bossBarTarget;
     public int BossBarTarget { get => _bossBarTarget; set => Set(ref _bossBarTarget, value); }
+
+    // Shadows of Yharnam (bar name ids 212010/212020/212030): Romain's practice button, bars 1 and 3 (from the top) to just above 30% (1 HP over).
+    private static readonly int[] ShadowNameIds = [212010, 212020, 212030];
+    public RelayCommand ShadowsPracticeCommand { get; private set; } = null!;
+
+    private void ShadowsPractice()
+    {
+        if (!IsAttached) return;
+        var bars = _game.ReadBossBars();
+        if (bars.Count < 3 || !bars.All(b => ShadowNameIds.Contains(b.NameId))) { LastAction = "The Shadows of Yharnam's three bars aren't on screen"; return; }
+        var n = _game.SetBossHp(0.3, 0, justAbove: true) + _game.SetBossHp(0.3, 2, justAbove: true);
+        _hpHold.Clear(); _linkedHold.Clear();
+        LastAction = n == 2 ? "Shadows: bars 1 and 3 set just above 30% HP" : "Shadows: couldn't set both bars";
+    }
 
     private void SetBossHp(double fraction)
     {

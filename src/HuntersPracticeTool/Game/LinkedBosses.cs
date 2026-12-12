@@ -49,6 +49,14 @@ public sealed partial class GameConnection
 
     /// <summary>The NpcParam name id of a (non-player) character: NpcIns +0x3C8 -> {id, row}; row +0x8 nameId
     /// (bbhost plugins.cpp fill_chr, params.hpp). -1 if unknown.</summary>
+    /// <summary>The NpcParam row id of a (non-player) character: NpcIns +0x3C8 -> {id, row}. -1 if unknown.</summary>
+    public int NpcParamId(ulong chr)
+    {
+        var m = Memory!;
+        if (!m.TryRead(chr + 0x3C8, out ulong reference) || reference == 0) return -1;
+        return m.TryRead(reference, out int id) ? id : -1;
+    }
+
     public int NpcNameId(ulong chr)
     {
         var m = Memory!;

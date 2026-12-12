@@ -29,11 +29,6 @@ jobs:
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true -p:Version=0.2.${{ github.run_number }} -o publish
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HuntersPracticeTool
-          path: publish/HuntersPracticeTool.exe
-
       # Rolling test build: every push replaces the "latest-test" pre-release, so the
       # download link never changes:
       # https://github.com/<owner>/<repo>/releases/download/latest-test/HuntersPracticeTool.exe
