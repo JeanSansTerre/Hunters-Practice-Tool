@@ -588,10 +588,19 @@ public sealed partial class MainViewModel
     private string MovesLine(bool ok) =>
         (ok ? MovesOnText() : "Couldn't write to the action script.");
 
+    private string _shownScan = "";
+
     private void TickMoves()
     {
         var wasFound = _moves.Found;
-        if (!_moves.EnsureFound())
+        var found = _moves.EnsureFound();
+        // Romain (0.2.374): keep the action script search result, in the status line at the top rather than under the checkbox.
+        if (_moves.Diagnostics is { Length: > 0 } diag && diag != _shownScan)
+        {
+            _shownScan = diag;
+            StatusText = _game.StatusText + " | Action script: " + diag;
+        }
+        if (!found)
         {
             if (_moves.Searching) MovesStatus = "Looking for the action script in the game's memory...";
             else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet (the game's action script wasn't found). Retrying every 10 s.";
