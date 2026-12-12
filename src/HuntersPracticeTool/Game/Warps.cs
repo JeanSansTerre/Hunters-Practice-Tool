@@ -117,10 +117,10 @@ public static class WarpTable
         new("Celestial Emissary", 2422950, -5.47f, 55.336f, 293.41f, -60f, false),
         new("Ebrietas, Daughter of the Cosmos", 2422950, 94f, 4.2f, 387f, -150.741f, false),
         new("Mergo's Wet Nurse", 2602950, 122.14f, 1125.184f, -37.839f, -90f, false),
-        // Hunter's Dream, plain warp (Romain: no story flags). PROVISIONAL spot: the Dream lamp (-9.2, -6.77, -19.4,
-        // NightwatchCoop split_travel.md) until Romain sends the garden gate's coordinates.
-        new("Gehrman, the First Hunter", WarpTable.HuntersDream, -9.2f, -6.77f, -19.4f, -135f, false),
-        new("Moon Presence", WarpTable.HuntersDream, -9.2f, -6.77f, -19.4f, -135f, false),
+        // Hunter's Dream, plain warp (Romain: no story flags): in front of the garden gate, Romain's saved spot
+        // (12.7, -10.2, -36.4), facing the flower field (yaw guessed from the field's position, 2102808).
+        new("Gehrman, the First Hunter", WarpTable.HuntersDream, 12.35f, -10.25f, -37.34f, 20.5f, false),
+        new("Moon Presence", WarpTable.HuntersDream, 12.35f, -10.25f, -37.34f, 20.5f, false),
         new("Ludwig, the Holy Blade", 3402950, -407.93f, 1503.8f, -716.45f, 0f, true),
         new("Living Failures", 3502950, -378.54f, 1592.9f, -824.55f, 90f, true),
         new("Lady Maria of the Astral Clocktower", 3502950, -452f, 1595.51f, -824.41f, 90f, true),
