@@ -25,42 +25,62 @@ public sealed partial class GameConnection
         {
             // Hunter-type bosses (Forgotten Madman, Romain 0.2.313: +B0 = 0) keep their AI elsewhere: look for an object
             // with the same class (vtable) as an AI found the normal way, near the controller.
-            var found = FindAiNear(ctrl);
+            var found = FindAiNear(ctrl, chr);
             if (found != 0) return found;
-            why = $"ctrl {ctrl:X} +B0 = {ai:X}" + (_aiVtable == 0 ? ", lock on to a beast boss or enemy first so the tool learns what an AI looks like" : ", no AI near it");
+            why = $"ctrl {ctrl:X} +B0 = {ai:X}" + (_aiVtable == 0 ? ", lock on to a beast boss or enemy first so the tool learns what an AI looks like" : $", no AI near it (owner link {_aiOwnerKind})");
             return 0;
         }
         if (!m.TryRead(ai + Ai_ForceAct, out byte f) || !m.TryRead(ai + Ai_LastAct, out byte l)) { why = $"ai {ai:X} unreadable"; return 0; }
-        if (_aiVtable == 0 && m.TryRead(ai, out ulong vt) && vt > 0x10000) _aiVtable = vt;
+        if (_aiVtable == 0 && m.TryRead(ai, out ulong vt) && vt > 0x10000)
+        {
+            _aiVtable = vt;
+            // What the AI's +8 points to (its owner), to recognise AIs of other classes (hunters) by the same link.
+            m.TryRead(ai + 8, out ulong owner);
+            _aiOwnerKind = owner == ctrl ? 1 : owner == chr ? 2 : 0;
+        }
         return ai;
     }
 
     private ulong _aiVtable;
     private readonly Dictionary<ulong, ulong> _aiNear = new();
 
-    private ulong FindAiNear(ulong ctrl)
+    private int _aiOwnerKind;
+
+    private ulong FindAiNear(ulong ctrl, ulong chr)
     {
         if (_aiVtable == 0) return 0;
         if (_aiNear.TryGetValue(ctrl, out var cached)) return cached;
         var m = Memory!;
         ulong hit = 0;
-        bool IsAi(ulong p) => p > 0x10000 && m.TryRead(p, out ulong vt) && vt == _aiVtable;
-        var outer = new byte[0x400];
-        if (m.Read(ctrl, outer))
+        bool InImage(ulong v) => v >= ImageBase && v < ImageBase + 0x6000000;
+        bool IsAi(ulong p)
         {
+            if (p < 0x10000 || (p & 7) != 0 || !m.TryRead(p, out ulong vt)) return false;
+            if (vt == _aiVtable) return true;
+            // Another AI class (Forgotten Madman, Romain 0.2.317): same owner link and a vtable in the game's code.
+            if (_aiOwnerKind == 0 || !InImage(vt) || !m.TryRead(p + 8, out ulong owner)) return false;
+            if (owner != (_aiOwnerKind == 1 ? ctrl : chr)) return false;
+            return m.TryRead(p + Ai_ForceAct, out sbyte f) && m.TryRead(p + Ai_LastAct, out sbyte l) && f >= 0 && l >= 0;
+        }
+        foreach (var (start, size) in new[] { (ctrl, 0x400), (chr, 0x1000) })
+        {
+            var outer = new byte[size];
+            if (!m.Read(start, outer)) continue;
             for (var o = 0; o < outer.Length && hit == 0; o += 8)
             {
                 var p = BitConverter.ToUInt64(outer, o);
-                if (p < 0x10000 || (p & 7) != 0) continue;
+                if (p < 0x10000 || (p & 7) != 0 || p == ctrl || p == chr) continue;
                 if (IsAi(p)) { hit = p; break; }
+                if (start != ctrl) continue;
                 var inner = new byte[0x200];
                 if (!m.Read(p, inner)) continue;
                 for (var i = 0; i < inner.Length; i += 8)
                 {
                     var q = BitConverter.ToUInt64(inner, i);
-                    if (q > 0x10000 && (q & 7) == 0 && IsAi(q)) { hit = q; break; }
+                    if (q != ctrl && q != chr && IsAi(q)) { hit = q; break; }
                 }
             }
+            if (hit != 0) break;
         }
         _aiNear[ctrl] = hit;
         return hit;
