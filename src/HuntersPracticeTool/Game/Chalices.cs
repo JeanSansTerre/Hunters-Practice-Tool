@@ -264,6 +264,13 @@ public sealed class Chalices
                 // door opened after "Locked by a device"; assumed to step by layer like the lever flags).
                 foreach (var b in new uint[] { 88, 196, 201, 1446 }) game.WriteEventFlag(bank + b + layer, true);
             }
+        // The lever/door "device" flags (12900500 + entity - 2901000) of the loaded dungeon: without them the door says
+        // "Locked by a device" once before opening.
+        foreach (var f in BossDeviceFlags(game))
+        {
+            if (game.WriteEventFlag(f, true)) n++;
+            game.WriteEventFlag(14000000 + (uint)altar * 100000 + f % 100000, true);
+        }
         return n;
     }
 
@@ -274,91 +281,54 @@ public sealed class Chalices
     // 2902000 (o290020_000x, four per dungeon) and goes Ob -> End when pulled.
     private const ulong WorldObjActMan = 0x553B0F0;
 
-    // Romain's captures (altar 2, layer 1): each layer's boss door o291110_000x has two ObjActs, 2900100 and 2900101.
-    // Before the lever 2900100 is End (switched off) and pressing the door runs 2900101 = "Locked by a device". Pulling the
-    // lever puts 2900100 back to Ob; pressing the door then runs it and the door opens (both go End). Forcing the lever's own
-    // ObjAct (2902000) to Run from the debug menu did nothing for the doors.
+    // Boss door ObjActs: 2900100 front / 2900101 back of o291110_000x (one door per layer); boss lever 2902000 (o290020).
     public const int BossDoorOpenObjAct = 2900100;
     public const int BossLeverObjAct = 2902000;
     private const ulong WorldObjMan = 0x553B168; // map objects: areas +0x28 (count +0x20) stride 0x1F8; objs +0xD0 (count +0xC8) stride 0x2E0
 
-    /// <summary>Switches the boss doors' "open" ObjAct (2900100 on o291110_* objects) back on in the loaded dungeon, as
-    /// pulling the lever does. Returns how many doors it switched on, or -1 if the ObjAct manager can't be read.</summary>
-    public static int UnlockBossDoors(GameConnection game) => UnlockBossDoors(game, out _, out _);
-
-    /// <param name="seen">For Claude: per door entry "MyIdx:prm state/permit" before the write.</param>
-    public static int UnlockBossDoors(GameConnection game, out int unnamed, out string seen)
+    /// <summary>
+    /// The dungeon-specific "device" flags of the loaded dungeon's boss levers and boss doors. Romain's scan (0.2.329,
+    /// altar 2): each lever/door record's MSB part (ObjAct record +0x58 handle -> map object +0x28 -> part) holds its
+    /// entity id at part +0x10C (lever 2901033, its door 2901034), and the flags his captures showed are
+    /// 12900500 + (entity - 2901000) (lever 533, door 534). Records +0xC hold the per-layer event (12900011...).
+    /// </summary>
+    public static List<uint> BossDeviceFlags(GameConnection game)
     {
-        unnamed = 0;
-        var log = new System.Text.StringBuilder();
-        seen = "";
+        var flags = new List<uint>();
         var m = game.Memory;
-        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return -1;
-        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0) return -1;
-        if (areas < 0 || areas > 64) return -1;
-        var n = 0;
-        var altar = CurrentDungeonIndex(game);
+        if (m is null || !m.TryRead(game.Abs(WorldObjActMan), out ulong man) || man == 0) return flags;
+        if (!m.TryRead(man + 0x20, out int areas) || !m.TryRead(man + 0x28, out ulong areaArr) || areaArr == 0 || areas is < 0 or > 64) return flags;
         for (var a = 0; a < areas; a++)
         {
             var area = areaArr + (ulong)a * 0xD8;
-            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0) continue;
-            if (count <= 0 || count > 4096) continue;
+            if (!m.TryRead(area + 0x90, out ulong recs) || !m.TryRead(area + 0x98, out int count) || recs == 0 || count is <= 0 or > 4096) continue;
             for (var i = 0; i < count; i++)
             {
                 var r = recs + (ulong)i * 0x140;
                 if (!m.TryRead(r + 0x80, out int prm)) continue;
                 var lever = prm == BossLeverObjAct;
                 if (!lever && prm != BossDoorOpenObjAct && prm != BossDoorOpenObjAct + 1) continue;
-                if (!lever)
-                {
-                    var name = m.TryRead(r + 0x58, out int handle) ? ObjectName(game, handle) : null;
-                    if (name is null) { unnamed++; continue; }
-                    if (!name.StartsWith("o291110_")) continue;
-                }
-                m.TryRead(r + 8, out int myIdx);
-                m.TryRead(r + 0x5C, out int state);
-                // Record +0x90 = state object (BN 0x17A0861). These doors and levers use the plain class (vtable img
-                // 0x53204C0, no event flag), so nothing is written here any more: this only reports, for Claude.
-                m.TryRead(r + 0x58, out int h2);
-                log.Append($"{myIdx}:{(lever ? "L" : (prm % 10).ToString())} {state}{Probe(game, r, h2)}, ");
-                if (!lever && prm == BossDoorOpenObjAct) n++;
+                if (!m.TryRead(r + 0x58, out int handle)) continue;
+                if (!lever && !(ObjectName(game, handle)?.StartsWith("o291110_") ?? false)) continue;
+                if (PartOf(game, handle) is not { } part || !m.TryRead(part + 0x10C, out int entity)) continue;
+                if (entity is < 2901000 or > 2901099) continue;
+                var flag = 12900500u + (uint)(entity - 2901000);
+                if (!flags.Contains(flag)) flags.Add(flag);
             }
         }
-        seen = log.ToString().TrimEnd(' ', ',');
-        return n;
+        return flags;
     }
 
-    /// <summary>For Claude: looks for entity-id / flag-like numbers (2900000-2999999, 12900000-12999999, 14000000-14999999)
-    /// in an ObjAct record, its map object and the object's MSB part, to learn where the dungeon's device numbers live.</summary>
-    private static string Probe(GameConnection game, ulong rec, int handle)
+    private static ulong? PartOf(GameConnection game, int handle)
     {
         var m = game.Memory!;
-        var sb = new System.Text.StringBuilder();
-        void Scan(string tag, ulong addr, int len)
-        {
-            if (addr == 0) return;
-            var buf = new byte[len];
-            if (!m.Read(addr, buf)) return;
-            for (var o = 0; o + 4 <= len; o += 4)
-            {
-                var v = BitConverter.ToInt32(buf, o);
-                if (v is >= 2900000 and <= 2999999 or >= 12900000 and <= 12999999 or >= 14000000 and <= 14999999)
-                    sb.Append($" {tag}+{o:X}={v}");
-            }
-        }
-        Scan("r", rec, 0x140);
-        if (handle != -1 && m.TryRead(game.Abs(WorldObjMan), out ulong om) && om != 0)
-        {
-            var area = (handle >> 20) & 0xFF;
-            var idx = handle & 0xFFFFF;
-            if (m.TryRead(om + 0x28, out ulong arr) && arr != 0 && m.TryRead(arr + (ulong)area * 0x1F8 + 0xD0, out ulong objs) && objs != 0)
-            {
-                var obj = objs + (ulong)idx * 0x2E0;
-                Scan("o", obj, 0x2E0);
-                if (m.TryRead(obj + 0x28, out ulong part)) Scan("p", part, 0x200);
-            }
-        }
-        return sb.ToString();
+        if (handle == -1 || !m.TryRead(game.Abs(WorldObjMan), out ulong om) || om == 0) return null;
+        var area = (handle >> 20) & 0xFF;
+        var idx = handle & 0xFFFFF;
+        if (!m.TryRead(om + 0x20, out int areasN) || area >= areasN || !m.TryRead(om + 0x28, out ulong arr) || arr == 0) return null;
+        var ar = arr + (ulong)area * 0x1F8;
+        if (!m.TryRead(ar + 0xC8, out int cnt) || idx >= cnt || !m.TryRead(ar + 0xD0, out ulong objs) || objs == 0) return null;
+        return m.TryRead(objs + (ulong)idx * 0x2E0 + 0x28, out ulong part) && part != 0 ? part : null;
     }
 
     /// <summary>Name of a map object (e.g. "o291110_0000") from an ObjAct record's handle (area index in bits 20+, object

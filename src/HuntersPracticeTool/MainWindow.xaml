@@ -444,7 +444,6 @@
                                 </ItemsControl>
                                 <WrapPanel Margin="0,6,0,0">
                                     <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
-                                    <Button Content="Scan boss doors (test)" Command="{Binding UnlockDoorsCommand}" Margin="0,2,8,2" ToolTip="Data for Claude: lists the loaded dungeon's boss levers and doors with the numbers found in them (changes nothing)"/>
                                     <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>
                                 </WrapPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
@@ -458,7 +457,6 @@
                             <WrapPanel>
                                 <Button Content="Start" Command="{Binding FlagWatchStartCommand}" Margin="0,2,8,2" ToolTip="Remembers every event flag now"/>
                                 <Button Content="Show changes" Command="{Binding FlagWatchShowCommand}" Margin="0,2,8,2" ToolTip="Lists the event flags that changed since Start and copies them"/>
-                                <Button Content="Find devices" Command="{Binding FindDevicesCommand}" Margin="0,2,8,2" ToolTip="Data for Claude: finds where the game keeps this dungeon's lever and door switches, and copies it"/>
                             </WrapPanel>
                         </GroupBox>
                         <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
