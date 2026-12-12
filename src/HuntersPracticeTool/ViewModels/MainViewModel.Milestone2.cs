@@ -220,8 +220,6 @@ public sealed partial class MainViewModel
         }
     }
 
-    }
-
     public bool BossWindowLimbs
     {
         get => Settings.BossWindowLimbs;
