@@ -80,8 +80,14 @@ public sealed partial class MainViewModel
         try
         {
             System.IO.File.WriteAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "dungeon-objects.txt"), text);
-            System.Windows.Clipboard.SetText(text);
-            ChaliceStatus = "Dungeon objects copied and saved to dungeon-objects.txt next to the tool: paste it in the thread.";
+            var copied = false;
+            for (var tries = 0; tries < 10 && !copied; tries++)
+            {
+                try { System.Windows.Clipboard.SetDataObject(text, true); copied = true; }
+                catch (System.Runtime.InteropServices.COMException) { System.Threading.Thread.Sleep(100); }
+            }
+            ChaliceStatus = copied ? "Dungeon objects copied and saved to dungeon-objects.txt next to the tool: paste it in the thread."
+                : "Dungeon objects saved to dungeon-objects.txt next to the tool (the clipboard was busy): attach the file in the thread.";
         }
         catch (Exception e) { ChaliceStatus = "Dungeon objects: " + e.Message; }
         LastAction = ChaliceStatus;
