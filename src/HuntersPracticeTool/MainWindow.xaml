@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Hunter's Practice Tool" Width="760" Height="820" MinWidth="560" MinHeight="420"
-        Background="{StaticResource Bg}"
+        Background="{StaticResource Bg}" Icon="pack://application:,,,/app.ico"
         Topmost="{Binding AlwaysOnTop}">
     <Window.Resources>
         <!-- Speed spin box (ViewModels.SpeedSpin): ▲▼ or wheel step through presets, or type a value and press Enter. -->
