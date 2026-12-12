@@ -537,33 +537,21 @@
             <TabItem Header="Dream">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="12,10">
-                        <GroupBox Header="Hunter's Dream menus">
-                            <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,2">
-                                <TextBlock Text="Messenger shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
-                                <Button Content="Buy" Command="{Binding MessengerShopCommand}" MinWidth="60" Margin="0,0,8,0" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
-                                <Button Content="Sell" Command="{Binding SellShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' sell menu anywhere"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,2">
-                                <TextBlock Text="Insight shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
-                                <Button Content="Buy" Command="{Binding InsightShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' insight shop anywhere"/>
-                            </StackPanel>
-                            <WrapPanel Margin="0,4,0,0">
-                                <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,2,8,2" ToolTip="Opens the Hunter's Dream storage anywhere"/>
-                                <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,2,8,2" ToolTip="Opens the Doll's level up menu anywhere"/>
-                            </WrapPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Workshop">
-                            <WrapPanel>
-                                <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
-                                <Button Content="Blood gems" Command="{Binding BloodGemsCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's blood gem menu anywhere"/>
-                                <Button Content="Memory altar" Command="{Binding MemoryAltarCommand}" Margin="0,2,8,2" ToolTip="Opens the memory altar (Caryll runes) anywhere"/>
-                                <Button Content="Repair workshop" Command="{Binding RepairCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's repair menu anywhere"/>
-                                <Button Content="Haze extractor" Command="{Binding HazeExtractorCommand}" Margin="0,2,8,2" ToolTip="Opens the haze extractor anywhere"/>
-                                <Button Content="Starting weapon" Command="{Binding StartingWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting weapon"/>
-                                <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting firearm"/>
-                            </WrapPanel>
+                        <GroupBox Header="Hunter's Dream menus" Tag="Each button opens that menu wherever you are, as if you were in the Hunter's Dream.">
+                            <UniformGrid Columns="3">
+                                <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
+                                <Button Content="Messenger sell" Command="{Binding SellShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' sell menu anywhere"/>
+                                <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                                <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,3,6,3" ToolTip="Opens the Hunter's Dream storage anywhere"/>
+                                <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,3,6,3" ToolTip="Opens the Doll's level up menu anywhere"/>
+                                <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,3,6,3" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
+                                <Button Content="Blood gems" Command="{Binding BloodGemsCommand}" Margin="0,3,6,3" ToolTip="Opens the workbench's blood gem menu anywhere"/>
+                                <Button Content="Memory altar" Command="{Binding MemoryAltarCommand}" Margin="0,3,6,3" ToolTip="Opens the memory altar (Caryll runes) anywhere"/>
+                                <Button Content="Repair workshop" Command="{Binding RepairCommand}" Margin="0,3,6,3" ToolTip="Opens the workbench's repair menu anywhere"/>
+                                <Button Content="Haze extractor" Command="{Binding HazeExtractorCommand}" Margin="0,3,6,3" ToolTip="Opens the haze extractor anywhere"/>
+                                <Button Content="Starting weapon" Command="{Binding StartingWeaponCommand}" Margin="0,3,6,3" ToolTip="Opens the first-visit choice of starting weapon"/>
+                                <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,3,6,3" ToolTip="Opens the first-visit choice of starting firearm"/>
+                            </UniformGrid>
                         </GroupBox>
                         <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
@@ -588,18 +576,20 @@
                                     <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
-                                <ItemsControl ItemsSource="{Binding DungeonLamps}">
+                                <Button Content="Entrance" Command="{Binding DungeonLampCommand}" CommandParameter="1" HorizontalAlignment="Left" MinWidth="100" Margin="0,2,6,2" ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
+                                <ItemsControl ItemsSource="{Binding DungeonLampColumns}">
                                     <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        <ItemsPanelTemplate><UniformGrid Rows="2" Columns="4"/></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Button Content="{Binding Name}" MinWidth="34" Margin="0,2,6,2" CommandParameter="{Binding Number}"
+                                            <Button Content="{Binding Name}" Margin="0,2,6,2" CommandParameter="{Binding Number}"
                                                     Command="{Binding DataContext.DungeonLampCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                <ContentControl Style="{StaticResource Info}" Content="Layer 4" Margin="0,4,0,0" Tag="Only Lower Pthumeru dungeons have a fourth layer. In every other dungeon the Layer 4 and After boss 4 lamps lead nowhere."/>
                                 <WrapPanel Margin="0,6,0,0">
                                     <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
                                     <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>

@@ -66,7 +66,9 @@ public sealed partial class MainViewModel
     /// arena (2/3 layer 1, 4/5 layer 2, ...). Lamp 10 warps into the void, so it isn't offered.</summary>
     public IReadOnlyList<DungeonLampChoice> DungeonLamps { get; } =
         [new(1, "Entrance"), new(2, "Layer 1"), new(3, "After boss 1"), new(4, "Layer 2"), new(5, "After boss 2"),
-         new(6, "Layer 3"), new(7, "After boss 3"), new(8, "Layer 4 (Lower Pthumeru; cut elsewhere)"), new(9, "After boss 4 (Lower Pthumeru; cut elsewhere)")];
+         new(6, "Layer 3"), new(7, "After boss 3"), new(8, "Layer 4"), new(9, "After boss 4")];
+    /// <summary>Layer lamps in columns (Romain, M5): top row each layer's start, bottom row the lamp after its boss.</summary>
+    public IEnumerable<DungeonLampChoice> DungeonLampColumns => DungeonLamps.Where(l => l.Number > 1).OrderBy(l => l.Number % 2).ThenBy(l => l.Number);
     public IReadOnlyList<int> AltarNumbers { get; } = Enumerable.Range(1, Chalices.DungeonIndexCount).ToList();
     public sealed record DungeonLampChoice(int Number, string Name);
 
