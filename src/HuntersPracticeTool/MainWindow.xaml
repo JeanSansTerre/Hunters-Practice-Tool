@@ -591,6 +591,7 @@
                                 </StackPanel>
                                 <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
                                 <Button Content="Entrance" Command="{Binding DungeonLampCommand}" CommandParameter="1" HorizontalAlignment="Left" MinWidth="100" Margin="0,2,6,2" ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <ItemsControl ItemsSource="{Binding DungeonLampColumns}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate><UniformGrid Rows="2" Columns="4"/></ItemsPanelTemplate>
@@ -603,7 +604,8 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <ContentControl Style="{StaticResource Info}" Content="Layer 4" Margin="0,4,0,0" Tag="Only Lower Pthumeru dungeons have a fourth layer. In every other dungeon the Layer 4 and After boss 4 lamps lead nowhere."/>
+                                <ContentControl Grid.Column="1" Style="{StaticResource Info}" VerticalAlignment="Center" Margin="0,0,0,0" Tag="Only Lower Pthumeru dungeons have a fourth layer. In every other dungeon the Layer 4 and After boss 4 lamps lead nowhere."/>
+                                </Grid>
                                 <WrapPanel Margin="0,6,0,0">
                                     <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
                                     <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>
