@@ -690,7 +690,7 @@ public sealed partial class MainViewModel
             return;
         }
         var lamp = WarpTable.LampInMap(w.Block);
-        if (lamp is null) { LastAction = $"{w.Name} is in a map ({w.MapText}) the tool has no lamp for"; return; }
+        if (lamp is null) { LastAction = $"{w.Name} is in an area the tool has no lamp for"; return; }
         WarpAndMove(lamp.ReturnPoint, w.X, w.Y, w.Z, w.Yaw, w.Name);
     }
 
@@ -792,7 +792,7 @@ public sealed partial class MainViewModel
         var pos = _game.ReadPosition();
         if (pos is null) { LastAction = "Could not read your position (no character loaded?)"; return; }
         _savedPosition = pos;
-        SavedPositionText = $"{pos.Value.X:F2}, {pos.Value.Y:F2}, {pos.Value.Z:F2}  (map {pos.Value.Block >> 24}_{(pos.Value.Block >> 16) & 0xFF:00})";
+        SavedPositionText = $"{pos.Value.X:F2}, {pos.Value.Y:F2}, {pos.Value.Z:F2}  ({WarpTable.AreaName(pos.Value.Block)})";
         LastAction = "Position saved";
         CommandManagerInvalidate();
     }

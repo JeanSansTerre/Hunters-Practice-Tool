@@ -103,7 +103,7 @@ public sealed partial class MainViewModel
         // +0x31 "debug info display". Same object and offset as DS3/Sekiro's DamageMan HitboxView (+0x30) that borgCode's
         // SilkySouls3 and SekiroTool switch on for their hitbox view.
         ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
-        DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres, DamageMan +0x30, as in DS3/Sekiro tools).", () => Dmg(0x30), W));
+        DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres).", () => Dmg(0x30), W));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
         // Debug menu "デバッグ描画制御": map / object / character / SFX draw switches, bytes image 0x5127B88..0x5127B8B
         // (1 = drawn; menu BN 0x222FE75). "Hide" writes 0.
@@ -139,8 +139,8 @@ public sealed partial class MainViewModel
         }
         DebugViews.Add(new("Character collision", "Draws each character's collision capsule (the pill that bumps into walls and other characters). The game's All Draw Hit switch.", () => Obj(0x553E880, 0x32), ChrDraw));
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
-        DebugViews.Add(new("Map collision, low hit", "Debug menu: ロウヒットデバッグ表示 (map collision for characters).", () => G(0x556E8F0), W));
-        DebugViews.Add(new("Map collision, high hit", "Debug menu: ハイヒットデバッグ表示 (detailed map collision).", () => G(0x556E8F1), W));
+        DebugViews.Add(new("Map collision, low hit", "Draws the map collision that characters walk on.", () => G(0x556E8F0), W));
+        DebugViews.Add(new("Map collision, high hit", "Draws the detailed map collision.", () => G(0x556E8F1), W));
     }
 
     private void TickDebugViews()
@@ -180,13 +180,6 @@ public sealed partial class MainViewModel
     {
         InitDebugViews();
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
-        OpenGemSlotsCommand = new RelayCommand(() =>
-        {
-            var n = _items.OpenAllWeaponSlots();
-            PlayerToolStatus = n < 0 ? "Couldn't read your weapons." : n == 0 ? "All your weapons already have their gem slots open." : $"Opened {n} gem slot(s).";
-            LastAction = PlayerToolStatus;
-        }, () => IsAttached);
-        CopyWeaponDataCommand = new RelayCommand(() => _ = CopyWeaponDataAsync(), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneSlowPoison", "Toggle: Immune to slow poison", () => ImmuneSlowPoison = !ImmuneSlowPoison));
@@ -222,7 +215,6 @@ public sealed partial class MainViewModel
         InitChalices();
     }
 
-    public RelayCommand CopyWeaponDataCommand { get; private set; } = null!;
     public RelayCommand MessengerShopCommand => _msgShop ??= new RelayCommand(() => _ = OpenShopAsync("Messenger shop", 100000, 109999), () => IsAttached);
     public RelayCommand InsightShopCommand => _insShop ??= new RelayCommand(() => _ = OpenShopAsync("Insight shop", 200000, 200099), () => IsAttached);
     private RelayCommand? _msgShop, _insShop;
@@ -346,38 +338,15 @@ public sealed partial class MainViewModel
         if (chr == 0 || !m.TryRead(chr + 0x3B0, out ulong mods) || mods == 0) return "Character speed: no character loaded.";
         if (!m.TryRead(mods + AnimModule, out ulong anim) || anim == 0 || !m.TryRead(anim, out ulong vt))
             return "Character speed: animation module not found.";
-        if (vt != _game.Abs(AnimModuleVtable)) return $"Character speed: unexpected animation module (vtable {vt:X}).";
+        if (vt != _game.Abs(AnimModuleVtable)) return "Character speed: not supported on this game version.";
         var want = _charSpeedOn ? _charSpeed : 1f;
         if (!m.TryRead(anim + AnimPlaySpeed, out float cur)) return "Character speed: couldn't read it.";
         if (cur != want && !m.TryWrite(anim + AnimPlaySpeed, want)) return "Character speed: couldn't write it.";
         return _charSpeedOn ? $"Character speed {CharSpeedText}." : "Character speed normal.";
     }
 
-    public RelayCommand CopyAiDrawProbeCommand => _copyAiProbe ??= new RelayCommand(() =>
-    {
-        var text = _game.AiDrawProbe();
-        try { System.Windows.Clipboard.SetText(text); DebugViewStatus = "Enemy data copied: paste it in the thread."; }
-        catch { DebugViewStatus = text; }
-    }, () => IsAttached);
-    private RelayCommand? _copyAiProbe;
     private string _debugViewStatus = "";
     public string DebugViewStatus { get => _debugViewStatus; private set => Set(ref _debugViewStatus, value); }
-    public RelayCommand OpenGemSlotsCommand { get; private set; } = null!;
-
-    public RelayCommand CopyCharacterDataCommand => _copyChr ??= new RelayCommand(() =>
-    {
-        var text = _game.PlayerModulesProbe();
-        try { System.Windows.Clipboard.SetText(text); UtilityStatus = "Character data copied: paste it in the thread."; }
-        catch { UtilityStatus = text; }
-    }, () => IsAttached);
-    private RelayCommand? _copyChr;
-
-    private async Task CopyWeaponDataAsync()
-    {
-        var text = await _items.DumpRightWeaponAsync();
-        try { System.Windows.Clipboard.SetText(text); PlayerToolStatus = "Weapon data copied: paste it in the thread."; }
-        catch { PlayerToolStatus = text; }
-    }
 
     private async Task WeaponDurabilityAsync(bool repair, bool left = false)
     {
