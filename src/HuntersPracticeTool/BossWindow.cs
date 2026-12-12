@@ -44,15 +44,11 @@ public sealed class BossWindow : Window
         WindowStartupLocation = WindowStartupLocation.Manual;
 
         _empty = new TextBlock { Text = empty, Foreground = Res("Muted"), FontSize = 13 };
-        var header = new TextBlock
-        {
-            Text = title + "  (drag to move, corner to resize)",
-            Foreground = Res("Accent"),
-            FontSize = 11,
-            Margin = new Thickness(0, 0, 0, 4),
-        };
+        // No title line (Romain: the "Boss HP (drag to move...)" header wasted space); the hint is a tooltip now.
+        ToolTip = title + ": drag to move, corner to resize";
+        ToolTipService.SetInitialShowDelay(this, 1500);
         // Text scales with the window's width only; a taller window just shows more.
-        var body = new StackPanel { Width = 316, Children = { header, _list } };
+        var body = new StackPanel { Width = 316, Children = { _list } };
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
         _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0A, 0x15, 0x18));
