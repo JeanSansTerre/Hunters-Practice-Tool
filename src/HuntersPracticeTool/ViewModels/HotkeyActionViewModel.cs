@@ -34,7 +34,8 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         _ when Id.StartsWith("Toggle.Player") || Id.StartsWith("Toggle.All") => "Cheats",
         "RefillHp" or "SetHp" or "GiveBloodBullets" or "RepairWeapon" or "BreakWeapon" or "RepairLeftWeapon" or "BreakLeftWeapon" => "Player",
         _ when Id.StartsWith("BossHp.") || Id.Contains("Boss") || Id is "Toggle.TargetWindow" or "Toggle.Limbs" => "Bosses",
-        "SavePosition" or "LoadPosition" or "WarpCustom" or "WarpLastBoss" => "Warps",
+        "SavePosition" or "LoadPosition" => "Cheats",
+        "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
         _ when Id.StartsWith("Menu.") => "Dream",
         _ when Id.StartsWith("NoClip.") || Id.StartsWith("GameSpeed.") || Id.StartsWith("CharSpeed.") || Id.StartsWith("EnemySpeed.")
