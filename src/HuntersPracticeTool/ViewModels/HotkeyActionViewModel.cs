@@ -21,7 +21,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     /// <summary>Same order as the side tabs.</summary>
     public int CategoryOrder => Array.IndexOf(Order, Category) is var i and >= 0 ? i : Order.Length;
     public static IReadOnlyList<string> Categories => Order;
-    private static readonly string[] Order = { "Cheats", "Player", "Bosses", "World", "Warps", "Items", "Dream", "Chalices", "Game" };
+    private static readonly string[] Order = { "Cheats", "Player", "Bosses", "World", "Warps", "Items", "Menus", "Chalices", "Game" };
 
     public string Id { get; }
     public string Name { get; }
@@ -37,7 +37,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         "SavePosition" or "LoadPosition" => "Cheats",
         "WarpCustom" or "WarpLastBoss" => "Warps",
         "GiveItem" => "Items",
-        _ when Id.StartsWith("Menu.") => "Dream",
+        _ when Id.StartsWith("Menu.") => "Menus",
         _ when Id.StartsWith("NoClip.") || Id.StartsWith("GameSpeed.") || Id.StartsWith("CharSpeed.") || Id.StartsWith("EnemySpeed.")
             || Id is "Toggle.NoClip" or "Toggle.GameSpeed" or "Toggle.CharSpeed" or "Toggle.EnemySpeed" or "Toggle.HitboxView" => "World",
         "Toggle.FreeRituals" or "Chalice.OpenGates" => "Chalices",
