@@ -21,7 +21,7 @@ public sealed class CustomWarp
     public float Z { get; set; }
     public float Yaw { get; set; }
 
-    public string MapText => $"m{Block >> 24}_{(Block >> 16) & 0xFF:00}";
+    public string MapText => WarpTable.AreaName(Block);
     public override string ToString() => Name;
 }
 
@@ -40,6 +40,14 @@ public static class WarpTable
     public const int HuntersDream = 2102950;
 
     /// <summary>A lamp in the map of a block, to load that map before moving inside it. Null if none is known.</summary>
+    /// <summary>Name of the warp area a map block belongs to, for display.</summary>
+    public static string AreaName(uint block)
+    {
+        if ((block >> 24) == 29) return "Chalice Dungeon";
+        var lamp = LampInMap(block);
+        return lamp is null ? "other area" : Areas.First(a => a.Lamps.Contains(lamp)).Name;
+    }
+
     public static LampWarpInfo? LampInMap(uint block)
     {
         var area = (int)(block >> 24);
@@ -58,7 +66,9 @@ public static class WarpTable
         new("Old Yharnam", [new("Old Yharnam", 2301950), new("Church of the Good Chalice", 2301951), new("Graveyard of the Darkbeast", 2301952)]),
         new("Hemwick Charnel Lane", [new("Hemwick Charnel Lane", 2201950), new("Witch's Abode", 2201951)]),
         new("Forbidden Woods", [new("Forbidden Woods", 2701950), new("Forbidden Grave", 2701951)]),
-        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Lecture Building", 3201951), new("Moonside Lake", 3201952), new("Lecture Building 2nd Floor", 3201953)]),
+        new("Byrgenwerth", [new("Byrgenwerth", 3201950), new("Moonside Lake", 3201952)]),
+        // Same map as Byrgenwerth, but its own headstone in the Dream: its own entry (Romain, M5).
+        new("Lecture Building", [new("Lecture Building", 3201951), new("Lecture Building 2nd Floor", 3201953)]),
         new("Yahar'gul, Unseen Village", [new("Yahar'gul, Unseen Village", 2801950), new("Advent Plaza", 2801951), new("Hypogean Gaol", 2801952), new("Yahar'gul Chapel", 2801953)]),
         new("Forsaken Castle Cainhurst", [new("Forsaken Castle Cainhurst", 2501950), new("Vileblood Queen's Chamber", 2501951), new("Logarius' Seat", 2501952)]),
         new("Abandoned Old Workshop", [new("Abandoned Old Workshop", 2111950)]),
@@ -107,6 +117,10 @@ public static class WarpTable
         new("Celestial Emissary", 2422950, -5.47f, 55.336f, 293.41f, -60f, false),
         new("Ebrietas, Daughter of the Cosmos", 2422950, 94f, 4.2f, 387f, -150.741f, false),
         new("Mergo's Wet Nurse", 2602950, 122.14f, 1125.184f, -37.839f, -90f, false),
+        // Hunter's Dream, plain warp (Romain: no story flags): in front of the garden gate, Romain's saved spot
+        // (12.7, -10.2, -36.4). Yaw 20.5 faced 90 degrees right of the gate (Romain, 0.2.381): turned 90 left.
+        new("Gehrman, the First Hunter", WarpTable.HuntersDream, 13.64f, -10.25f, -36.75f, -69.5f, false),
+        new("Moon Presence", WarpTable.HuntersDream, 13.64f, -10.25f, -36.75f, -69.5f, false),
         new("Ludwig, the Holy Blade", 3402950, -407.93f, 1503.8f, -716.45f, 0f, true),
         new("Living Failures", 3502950, -378.54f, 1592.9f, -824.55f, 90f, true),
         new("Lady Maria of the Astral Clocktower", 3502950, -452f, 1595.51f, -824.41f, 90f, true),

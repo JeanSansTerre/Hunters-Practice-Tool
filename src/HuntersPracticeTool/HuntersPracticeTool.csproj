@@ -13,14 +13,18 @@
     <SelfContained>false</SelfContained>
     <AssemblyName>HuntersPracticeTool</AssemblyName>
     <RootNamespace>HuntersPracticeTool</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>1.0.0</Version>
     <Product>Hunter's Practice Tool</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <EmbeddedResource Include="Game\Data\*.txt" />
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="app.ico" />
+    <Resource Include="app64.png" />
   </ItemGroup>
 
 </Project>

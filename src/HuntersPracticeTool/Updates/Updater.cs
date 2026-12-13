@@ -12,13 +12,14 @@ namespace HuntersPracticeTool.Updates;
 public sealed record UpdateInfo(Version Version, string Title, long AssetId, long Size);
 
 /// <summary>
-/// Downloads the newest build from the repo's "latest-test" pre-release and replaces the running exe.
-/// The repo is private, so it needs a read-only GitHub token, stored encrypted for this Windows user (DPAPI).
+/// Downloads the newest release (or, with test builds on, the rolling "latest-test" pre-release) and replaces the running exe.
+/// Every build is versioned MAJOR.MINOR.<CI run number>, so releases and test builds compare correctly.
+/// No sign-in once the repo is public. A token saved by an earlier build (private repo, DPAPI) is still sent if present.
 /// </summary>
 public static partial class Updater
 {
     private const string Repo = "JeanSansTerre/Hunters-Practice-Tool";
-    private const string Tag = "latest-test";
+    private const string TestTag = "latest-test";
     private const string AssetName = "HuntersPracticeTool.exe";
 
     public static Version CurrentVersion => typeof(Updater).Assembly.GetName().Version ?? new Version(0, 0, 0);
@@ -38,11 +39,11 @@ public static partial class Updater
 
     // ----- GitHub -----
 
-    private static HttpClient Client(string token)
+    private static HttpClient Client(string? token)
     {
         var c = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         c.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("HuntersPracticeTool", CurrentVersion.ToString(3)));
-        c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (!string.IsNullOrWhiteSpace(token)) c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         c.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         return c;
     }
@@ -50,15 +51,16 @@ public static partial class Updater
     [GeneratedRegex(@"\((\d+\.\d+\.\d+)\)")]
     private static partial Regex VersionInTitle();
 
-    /// <summary>Asks GitHub for the latest test build. Throws with a readable message on failure.</summary>
-    public static async Task<UpdateInfo> CheckAsync(string token, CancellationToken ct = default)
+    /// <summary>Asks GitHub for the latest release (or test build). Throws with a readable message on failure.</summary>
+    public static async Task<UpdateInfo> CheckAsync(string? token, bool testBuilds, CancellationToken ct = default)
     {
         using var c = Client(token);
-        using var resp = await c.GetAsync($"https://api.github.com/repos/{Repo}/releases/tags/{Tag}", ct);
+        var url = testBuilds ? $"https://api.github.com/repos/{Repo}/releases/tags/{TestTag}" : $"https://api.github.com/repos/{Repo}/releases/latest";
+        using var resp = await c.GetAsync(url, ct);
         if (resp.StatusCode is System.Net.HttpStatusCode.Unauthorized)
-            throw new InvalidOperationException("GitHub refused the token (expired or mistyped?).");
+            throw new InvalidOperationException("GitHub refused the request. Try again later.");
         if (resp.StatusCode is System.Net.HttpStatusCode.NotFound)
-            throw new InvalidOperationException("Build not found: check the token has access to Hunters-Practice-Tool with Contents: Read.");
+            throw new InvalidOperationException("No build found on GitHub.");
         resp.EnsureSuccessStatusCode();
 
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
@@ -74,7 +76,7 @@ public static partial class Updater
     }
 
     /// <summary>Downloads the update next to the running exe, swaps the files and restarts the tool.</summary>
-    public static async Task DownloadAndRestartAsync(string token, UpdateInfo info, IProgress<double>? progress, CancellationToken ct = default)
+    public static async Task DownloadAndRestartAsync(string? token, UpdateInfo info, bool testBuilds, IProgress<double>? progress, CancellationToken ct = default)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("Can't find the tool's own exe.");
         var newPath = exe + ".new";
@@ -82,7 +84,7 @@ public static partial class Updater
 
         // Each test build replaces the release and its exe gets a new id, so ask GitHub again right before
         // downloading: an id remembered from an earlier check would give 404.
-        info = await CheckAsync(token, ct);
+        info = await CheckAsync(token, testBuilds, ct);
 
         using (var c = Client(token))
         {

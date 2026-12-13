@@ -46,8 +46,8 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses can't die", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses take no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses no death", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Toggle: Breakable limbs in the boss and target windows", () => BossWindowLimbs = !BossWindowLimbs));
@@ -77,7 +77,7 @@ public sealed partial class MainViewModel
         CopyInputReportCommand = new RelayCommand(() => { if (InputReport.Length > 0) Clipboard.SetText(InputReport); });
         SelectedArea = WarpAreas[0];
         SelectedBoss = BossWarps[0];
-        if (Settings.ShowBossWindow && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+        // The boss window only shows during boss fights (Romain, M5: no separate option); Tick opens it.
         InitMoves();
     }
 
@@ -127,7 +127,7 @@ public sealed partial class MainViewModel
             if (value == _bossesCantDie) return;
             _bossesCantDie = value;
             if (!value && !_bossesRefillHp) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses can't die: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no death: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }
@@ -148,7 +148,7 @@ public sealed partial class MainViewModel
             _bossesRefillHp = value;
             _hpHold.Clear(); _linkedHold.Clear();
             if (!value && !_bossesCantDie) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses take no damage: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF");
             OnPropertyChanged();
         }
     }
@@ -202,7 +202,7 @@ public sealed partial class MainViewModel
         {
             Settings.ShowBossWindow = value;
             Settings.Save();
-            if (value && !Settings.BossWindowOnlyInFights) OpenBossWindow();
+            // Opens by itself once a boss bar is up.
             if (!value) CloseBossWindow();
             OnPropertyChanged();
         }
@@ -216,18 +216,6 @@ public sealed partial class MainViewModel
             Settings.BossWindowOpacity = Math.Clamp(value, 0.1, 1);
             if (_bossWindow is not null) _bossWindow.BackgroundOpacity = Settings.BossWindowOpacity;
             if (_targetWindow is not null) _targetWindow.BackgroundOpacity = Settings.BossWindowOpacity;
-            OnPropertyChanged();
-        }
-    }
-
-    public bool BossWindowOnlyInFights
-    {
-        get => Settings.BossWindowOnlyInFights;
-        set
-        {
-            Settings.BossWindowOnlyInFights = value;
-            Settings.Save();
-            if (!value && Settings.ShowBossWindow) OpenBossWindow();
             OnPropertyChanged();
         }
     }
@@ -284,15 +272,14 @@ public sealed partial class MainViewModel
             ? b with { Parts = b.Parts.Where(p => !BossWindow.PartOfOtherPhase(b.NameId, p.EventId)).ToArray() } : b).ToList();
         if (Settings.ShowBossWindow)
         {
-            var want = bosses.Count > 0 || !Settings.BossWindowOnlyInFights;
+            var want = bosses.Count > 0;
             if (want && _bossWindow is null) OpenBossWindow();
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
-        _bossWindow?.Update(bosses);
+        if (_bossWindow is not null) { _bossWindow.NoDamage = _bossesRefillHp; _bossWindow.Update(bosses); }
         TickTargetWindow(bosses);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
-              + "\n" + _game.PartsDiagnostics(bosses)
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
         var echoes = _game.ReadBloodEchoes();
@@ -312,7 +299,7 @@ public sealed partial class MainViewModel
         MovesStatus = "Waiting for the game.";
         _pending = null;
         _bossWindow?.Update([]);
-        if (Settings.BossWindowOnlyInFights) CloseBossWindow();
+        CloseBossWindow();
         CloseTargetWindow();
         TargetSummary = "Not locked on";
         BossSummary = "No boss bar";
@@ -416,7 +403,7 @@ public sealed partial class MainViewModel
         // Regular enemies: only limbs Romain named (a Church Servant showed fake ones, 0.2.318).
         if (target is not null && target.Parts.Length > 0 && !BossNames.IsBoss(target.NameId))
             target = target with { Parts = target.Parts.Where(p => BossWindow.KnownPart(target.NameId, p.EventId)).ToArray() };
-        TargetSummary = target is null ? "Not locked on" + (_game.TargetDiagnostics is "not locked on" or "" ? "" : $" ({_game.TargetDiagnostics})")
+        TargetSummary = target is null ? "Not locked on"
             : $"{target.Name}: {target.Hp} / {target.MaxHp}" + (target.Parts.Length > 0 ? $", {target.Parts.Length} breakable parts" : "");
         if (!Settings.ShowTargetWindow) return;
         // A boss with its bar up is already in the boss window: no second window for it.
@@ -430,7 +417,8 @@ public sealed partial class MainViewModel
         {
             _targetSeen = DateTime.UtcNow;
             if (_targetWindow is null) OpenTargetWindow();
-            _targetWindow!.Update([target]);
+            _targetWindow!.NoDamage = _bossesRefillHp;
+            _targetWindow.Update([target]);
         }
         // Lock-on can drop for a frame (target switch): close only after a short while.
         else if (_targetWindow is not null && (DateTime.UtcNow - _targetSeen).TotalMilliseconds > 1500) CloseTargetWindow();
@@ -597,15 +585,24 @@ public sealed partial class MainViewModel
     };
 
     private string MovesLine(bool ok) =>
-        (ok ? MovesOnText() : "Couldn't write to the action script.") + "\nScript: " + _moves.Diagnostics;
+        (ok ? MovesOnText() : "Couldn't write to the action script.");
+
+    private string _shownScan = "";
 
     private void TickMoves()
     {
         var wasFound = _moves.Found;
-        if (!_moves.EnsureFound())
+        var found = _moves.EnsureFound();
+        // Romain (0.2.374): keep the action script search result, in the status line hover text rather than under the checkbox.
+        if (_moves.Diagnostics is { Length: > 0 } diag && diag != _shownScan)
+        {
+            _shownScan = diag;
+            StatusDetail = _game.StatusText + "\nAction script: " + diag;
+        }
+        if (!found)
         {
             if (_moves.Searching) MovesStatus = "Looking for the action script in the game's memory...";
-            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet: " + r + ". Retrying every 10 s.";
+            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet (the game's action script wasn't found). Retrying every 10 s.";
             return;
         }
         if (!wasFound || _moves.NoEvade != _noEvade || _moves.L3Jump != _l3Jump)
@@ -702,7 +699,7 @@ public sealed partial class MainViewModel
             return;
         }
         var lamp = WarpTable.LampInMap(w.Block);
-        if (lamp is null) { LastAction = $"{w.Name} is in a map ({w.MapText}) the tool has no lamp for"; return; }
+        if (lamp is null) { LastAction = $"{w.Name} is in an area the tool has no lamp for"; return; }
         WarpAndMove(lamp.ReturnPoint, w.X, w.Y, w.Z, w.Yaw, w.Name);
     }
 
@@ -804,7 +801,7 @@ public sealed partial class MainViewModel
         var pos = _game.ReadPosition();
         if (pos is null) { LastAction = "Could not read your position (no character loaded?)"; return; }
         _savedPosition = pos;
-        SavedPositionText = $"{pos.Value.X:F2}, {pos.Value.Y:F2}, {pos.Value.Z:F2}  (map {pos.Value.Block >> 24}_{(pos.Value.Block >> 16) & 0xFF:00})";
+        SavedPositionText = $"{pos.Value.X:F2}, {pos.Value.Y:F2}, {pos.Value.Z:F2}  ({WarpTable.AreaName(pos.Value.Block)})";
         LastAction = "Position saved";
         CommandManagerInvalidate();
     }

@@ -21,6 +21,8 @@ public sealed class AppSettings
     /// <summary>GitHub token for updates, encrypted for this Windows user (DPAPI).</summary>
     public string? GitHubTokenProtected { get; set; }
     public bool CheckUpdatesAtStartup { get; set; } = true;
+    /// <summary>Update from the rolling "latest-test" pre-release instead of the latest release.</summary>
+    public bool TestBuilds { get; set; }
     /// <summary>HP value used by "Set HP" (button and hotkey).</summary>
     public int SetHpValue { get; set; } = 1;
     /// <summary>Back + Start on an Xbox-type controller asks to close the game (A yes, B no).</summary>
@@ -32,10 +34,14 @@ public sealed class AppSettings
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
+    /// <summary>Layout generation the saved window size belongs to (5 = side tabs, milestone 5).</summary>
+    public int LayoutVersion { get; set; }
     /// <summary>Always-on-top boss HP window.</summary>
     public bool ShowBossWindow { get; set; } = true;
     public bool ShowTargetWindow { get; set; } = true;
     public bool GatesAlwaysOpen { get; set; }
+    /// <summary>New characters start in NG+7 (the game's character reset is patched while the tool runs).</summary>
+    public bool StartInNgPlus7 { get; set; }
     public double? TargetWindowLeft { get; set; }
     public double? TargetWindowTop { get; set; }
     public double? TargetWindowWidth { get; set; }
@@ -56,8 +62,6 @@ public sealed class AppSettings
     public bool? L3Jump { get; set; }
     /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
     public double BossWindowOpacity { get; set; } = 0.6;
-    /// <summary>Only show the boss HP window while a boss bar is up.</summary>
-    public bool BossWindowOnlyInFights { get; set; } = true;
     public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();
     public double? BossWindowWidth { get; set; }
     public double? BossWindowHeight { get; set; }

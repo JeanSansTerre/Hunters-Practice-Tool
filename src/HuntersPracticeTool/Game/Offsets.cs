@@ -8,8 +8,9 @@ namespace HuntersPracticeTool.Game;
 /// </summary>
 public static class Offsets
 {
-    /// <summary>Process names of known ports, in priority order (without ".exe").</summary>
-    public static readonly string[] GameProcessNames = ["bb-probe", "bb-probe-seamless", "bbhost"];
+    /// <summary>Process names of known ports, in priority order (without ".exe").
+    /// bb-probe: LanternEngine, deadinside28, Supermedo, DarkIzuku. bbport: Mrsuss60 Windows port.</summary>
+    public static readonly string[] GameProcessNames = ["bb-probe", "bb-probe-seamless", "bbport", "bbhost"];
 
     /// <summary>Usual image base on bbport-family ports; tried first, then a full signature scan.</summary>
     public static readonly ulong[] LikelyImageBases = [0x8_0000_0000];

@@ -5,6 +5,11 @@ on:
     branches: [main, 'milestone-*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish this build as a public release (vMAJOR.MINOR.RUN) with docs/RELEASE_NOTES.md"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,6 +21,9 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # Releases and test builds share one number line (the CI run number), so the updater compares them correctly.
+      VERSION: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +35,7 @@ jobs:
         run: >
           dotnet publish src/HuntersPracticeTool/HuntersPracticeTool.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true -p:Version=0.2.${{ github.run_number }} -o publish
+          -p:EnableCompressionInSingleFile=true -p:Version=${{ env.VERSION }} -o publish
 
       # Rolling test build: every push replaces the "latest-test" pre-release, so the
       # download link never changes:
@@ -42,7 +50,20 @@ jobs:
           git push origin :refs/tags/latest-test || true
           gh release create latest-test publish/HuntersPracticeTool.exe \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Latest test build (0.2.${{ github.run_number }})" \
-            --notes "Build 0.2.${{ github.run_number }} from branch \`${GITHUB_REF_NAME}\`, commit ${GITHUB_SHA::7}.
+            --title "Latest test build (${{ env.VERSION }})" \
+            --notes "Build ${{ env.VERSION }} from branch \`${GITHUB_REF_NAME}\`, commit ${GITHUB_SHA::7}.
 
           Download **HuntersPracticeTool.exe** below and replace your old copy. The version is shown at the top right of the tool."
+
+      # Public release: only when dispatched by hand with "release" ticked. The updater's default channel
+      # (releases/latest) and the README's download link point here.
+      - name: Publish release
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION}" publish/HuntersPracticeTool.exe \
+            --target "$GITHUB_SHA" --latest \
+            --title "Hunter's Practice Tool ${VERSION} (${VERSION})" \
+            --notes-file docs/RELEASE_NOTES.md

@@ -516,6 +516,11 @@ public sealed class ItemSpawner
     {
         if (_cave == 0 && !Install()) return Status;
         var m = _game.Memory!;
+        // Every function called here works on the loaded character or world: in the title screen or main menu
+        // (no player character, no PlayerGameData) they crash the game (Romain, stats spin box in the main menu).
+        if (m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr) == 0
+            || m.ResolvePointerChain(_game.Abs(Offsets.GameDataMan), 0x8) == 0)
+            return "No character loaded (load a save first).";
         if (!m.TryRead(_cave + Frames, out ulong frames0)) { _cave = 0; return "Helper lost (game restarted?). Try again."; }
         for (var i = 0; i < 40 && m.TryRead(_cave + CallFlag, out ulong busy) && busy != 0; i++) await Task.Delay(25);
         var args = new byte[0x18];

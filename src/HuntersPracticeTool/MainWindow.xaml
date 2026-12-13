@@ -1,19 +1,23 @@
 <Window x:Class="HuntersPracticeTool.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Hunter's Practice Tool" Width="660" Height="780" MinWidth="380" MinHeight="420"
-        Background="{StaticResource Bg}"
-        Topmost="{Binding AlwaysOnTop}">
+        Title="Hunter's Practice Tool" Width="760" Height="820" MinWidth="560" MinHeight="420"
+        Background="{StaticResource Bg}" Icon="pack://application:,,,/app.ico"
+        Topmost="{Binding AlwaysOnTop}" BorderBrush="{StaticResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
+    <!-- Own title bar, merged into the header like Demon's Tools Classic (Romain, M5): the header's title row drags the window. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
         <!-- Speed spin box (ViewModels.SpeedSpin): ▲▼ or wheel step through presets, or type a value and press Enter. -->
         <DataTemplate x:Key="SpeedSpinTemplate">
-            <Grid Width="70" Height="26">
+            <Grid Width="80" Height="26">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
-                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                 <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Speed_Wheel"
                          GotKeyboardFocus="Speed_GotFocus" LostKeyboardFocus="Speed_LostFocus" KeyDown="Speed_KeyDown"
                          Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,0" VerticalContentAlignment="Center"
-                         ToolTip="Arrows or mouse wheel pick a preset; or type a value and press Enter."/>
+                         ToolTip="Arrows pick a preset; or click the box and use the mouse wheel; or type a value and press Enter."/>
                 <RepeatButton Grid.Column="1" Content="▲" Command="{Binding UpCommand}" Style="{StaticResource SpinButton}"/>
                 <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Command="{Binding DownCommand}" Style="{StaticResource SpinButton}"/>
             </Grid>
@@ -25,33 +29,38 @@
         <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="4" Padding="10" Margin="0,0,0,8">
             <StackPanel>
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,-4,-4,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="Minimize_Click" ToolTip="Minimize"/>
+                        <Button Content="&#xE922;" Style="{StaticResource CaptionButton}" Click="Maximize_Click" ToolTip="Maximize / restore"/>
+                        <Button Content="&#xE8BB;" Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                         <TextBlock Text="{Binding Version}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding NoUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <TextBlock Text="Hunter's Practice Tool" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/app64.png" Width="22" Height="22" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="18" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </DockPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                    <Ellipse Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <DockPanel Margin="0,6,0,0">
+                    <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
-                                <Setter Property="Fill" Value="#7A3030"/>
+                                <Setter Property="Fill" Value="#A04545"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsAttached}" Value="True">
-                                        <Setter Property="Fill" Value="#4E9A4E"/>
+                                        <Setter Property="Fill" Value="#5FA37A"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" MaxWidth="360"/>
-                </StackPanel>
-                <TextBlock Margin="16,2,0,0" Foreground="{StaticResource Muted}">
-                    <Run Text="Game image base:"/> <Run Text="{Binding ImageBaseText, Mode=OneWay}"/>
-                </TextBlock>
+                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusDetail}" VerticalAlignment="Center"/>
+                    </DockPanel>
                 <WrapPanel Margin="0,8,0,0">
                     <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>
                     <Button Content="Start launcher" Command="{Binding StartLauncherCommand}" Margin="0,0,6,4"/>
@@ -64,20 +73,100 @@
 
         <!-- Footer: last action -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}"
+            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}" Background="{StaticResource Danger}"
                     VerticalAlignment="Top" Margin="0,0,10,0"/>
             <TextBox Text="{Binding LastAction, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"
                      Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" VerticalAlignment="Center"
                      ToolTip="Select and Ctrl+C to copy"/>
         </DockPanel>
 
-        <TabControl>
+        <TabControl Style="{StaticResource SideTabs}">
 
-            <!-- Player -->
+            <!-- Cheats: first tab, everything visible without scrolling (Romain, M5) -->
+            <TabItem Header="Cheats">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="12,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <GroupBox Header="You">
+                                <StackPanel>
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsNoDeath}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <CheckBox Content="No damage" IsChecked="{Binding NoDamage}" ToolTip="Hits still land, but nothing lowers your HP."/>
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsTop}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <CheckBox Content="Infinite poise" IsChecked="{Binding InfinitePoise}" ToolTip="Hits don't stagger you."/>
+                                <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}" ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
+                                <ItemsControl ItemsSource="{Binding PlayerFlagsStealth}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Status effects">
+                                <StackPanel>
+                                <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
+                                <CheckBox Content="Immune to rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
+                                <CheckBox Content="Immune to frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <GroupBox Header="Moves">
+                                <StackPanel>
+                                <CheckBox Content="Jump on L3" IsChecked="{Binding L3Jump}" ToolTip="Jump moves to L3 (click the left stick). B no longer jumps."/>
+                                <CheckBox Content="No roll / dash / backstep" IsChecked="{Binding NoEvade}" ToolTip="B still runs."/>
+                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Everyone (you and enemies)">
+                                <ItemsControl ItemsSource="{Binding EveryoneFlags}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </GroupBox>
+                            <GroupBox Header="Enemies">
+                                <ItemsControl ItemsSource="{Binding EnemyFlags}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </GroupBox>
+                            <GroupBox Header="Quick position (same map only)">
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
+                                    <UniformGrid Rows="1" Margin="0,6,0,0">
+                                        <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
+                                        <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </GroupBox>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Player">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,8">
-                        <GroupBox Header="Status">
+                    <StackPanel Margin="12,10">
+                        <GroupBox Header="Status" Tag="Click a box, then the mouse wheel changes it right away (or use the arrows) (echoes by 1,000; hold Shift for x10). Or type a value and press Enter.">
                             <StackPanel>
                                 <Grid Margin="0,2">
                                     <ProgressBar Height="18" Minimum="0" Maximum="1" Value="{Binding HpFraction, Mode=OneWay}"
@@ -86,16 +175,10 @@
                                         <Run Text="HP"/> <Run Text="{Binding HpText, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
-                                <TextBlock Margin="0,4,0,0">
-                                    <Run Text="Stamina:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding StaminaText, Mode=OneWay}"/>
-                                </TextBlock>
-                                <TextBlock Margin="0,2,0,0">
-                                    <Run Text="Position:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding PositionText, Mode=OneWay}"/>
-                                </TextBlock>
                                 <Grid Margin="0,8,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="150"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions>
@@ -105,14 +188,8 @@
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="0" Grid.Column="1" Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="22"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox x:Name="HpBox" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="HpBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="HpBox_GotFocus" LostKeyboardFocus="HpBox_LostFocus" KeyDown="HpBox_KeyDown"
@@ -120,17 +197,16 @@
                                         <RepeatButton Grid.Column="1" Content="▲" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="HpBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
-                                    <Button Grid.Column="2" Content="Full HP" Command="{Binding RefillHpCommand}" HorizontalAlignment="Left" Margin="8,2,0,2"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,2,0,2">
+                                        <Button Content="Full HP" Command="{Binding RefillHpCommand}"/>
+                                        <Button Content="Set HP to" Command="{Binding SetHpCommand}" Margin="6,0,6,0" ToolTip="Sets your HP to the value on the right (the Set HP hotkey uses it too)"/>
+                                        <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" 
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
+                                    </StackPanel>
                                     <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="1" Grid.Column="1" Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="22"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition/>
-                                            <RowDefinition/>
-                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox x:Name="EchoesBox" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="EchoesBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="EchoesBox_GotFocus" LostKeyboardFocus="EchoesBox_LostFocus" KeyDown="EchoesBox_KeyDown"
@@ -141,7 +217,7 @@
                                     <TextBlock Grid.Row="2" Text="Insight" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
                                     <Grid Grid.Row="2" Grid.Column="1" Margin="0,2" DataContext="{Binding Insight}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                  GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
                                                  Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
@@ -150,16 +226,9 @@
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
                                 </Grid>
-                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" Text="Arrows or mouse wheel change the value right away (echoes by 1,000; hold Shift for x10). Or type a value and press Enter."/>
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <TextBlock Text="Set HP hotkey sets HP to" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
-                                    <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" Margin="0,0,6,0"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
-                                    <Button Content="Set HP" Command="{Binding SetHpCommand}"/>
-                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Stats">
+                        <GroupBox Header="Stats" Tag="Changes go through the game's level-up, so level, max HP and stamina follow. Click a box, then the mouse wheel changes the stat right away (or use the arrows); or type a value and press Enter.">
                             <StackPanel>
                                 <TextBlock Margin="0,0,0,4">
                                     <Run Text="Level" Foreground="{StaticResource Muted}"/> <Run Text="{Binding LevelText, Mode=OneWay}" FontWeight="SemiBold"/>
@@ -172,13 +241,13 @@
                                         <DataTemplate>
                                             <Grid Margin="0,2,12,2">
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="80"/>
-                                                    <ColumnDefinition Width="70"/>
+                                                    <ColumnDefinition Width="86"/>
+                                                    <ColumnDefinition Width="76"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
                                                 <Grid Grid.Column="1">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                                     <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                              GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
                                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
@@ -189,84 +258,37 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap" Text="Changes go through the game's level-up, so level, max HP and stamina follow. Arrows or mouse wheel change a stat right away; or type a value and press Enter."/>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Weapon and bullets">
+                        <GroupBox Header="Equipment">
                             <StackPanel>
-                                <WrapPanel>
-                                    <Button Content="Repair right-hand weapon" Command="{Binding RepairWeaponCommand}" Margin="0,2,8,2"/>
-                                    <Button Content="Break right-hand weapon" Command="{Binding BreakWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
-                                    <Button Content="Repair left-hand weapon" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,8,2"/>
-                                    <Button Content="Break left-hand weapon" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,8,2" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
-                                    <Button Content="5 Blood Bullets" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,8,2" ToolTip="Give 5 Blood Bullets"/>
-                                    <Button Content="Open gem slots" Command="{Binding OpenGemSlotsCommand}" Margin="0,2,8,2" ToolTip="Opens the gem slots each of your weapons should have at its upgrade level (+1, +3, +6). Weapons the tool gives get this automatically."/>
-                                    <Button Content="Copy weapon data" Command="{Binding CopyWeaponDataCommand}" Margin="0,2,8,2" ToolTip="Copies the game's data for your right-hand weapon, to help Claude find the gem slots"/>
-                                </WrapPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                    <TextBlock Text="Right hand weapon" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <Button Grid.Column="1" Content="Repair" Command="{Binding RepairWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
+                                    <Button Grid.Column="2" Content="Break" Command="{Binding BreakWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
+                                    <TextBlock Grid.Row="1" Text="Left hand weapon" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <Button Grid.Row="1" Grid.Column="1" Content="Repair" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
+                                    <Button Grid.Row="1" Grid.Column="2" Content="Break" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
+                                    <TextBlock Grid.Row="2" Text="Blood Bullets" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <Button Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Content="Give 5" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,0,2" HorizontalAlignment="Left" MinWidth="80"/>
+                                </Grid>
                                 <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Moves">
-                            <StackPanel>
-                                <CheckBox Content="Jump on L3 (B no longer jumps)" IsChecked="{Binding L3Jump}"/>
-                                <CheckBox Content="No roll / dash / backstep (B still runs)" IsChecked="{Binding NoEvade}"/>
-                                <CheckBox Content="No damage (hits still land; nothing lowers your HP)" IsChecked="{Binding NoDamage}"/>
-                                <CheckBox Content="Infinite poise (hits don't stagger you)" IsChecked="{Binding InfinitePoise}"/>
-                                <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
-                                <CheckBox Content="Immune to rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
-                                <CheckBox Content="Immune to frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
-                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Cheats">
-                            <StackPanel>
-                                <ItemsControl ItemsSource="{Binding PlayerFlags}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                                      IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}"
-                                          ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <!-- Enemies -->
-            <TabItem Header="Enemies">
+            <TabItem Header="Bosses">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,8">
-                        <GroupBox Header="Everyone (you and enemies)">
-                            <ItemsControl ItemsSource="{Binding EveryoneFlags}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                                  IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </GroupBox>
-                        <GroupBox Header="Enemies and bosses">
-                            <ItemsControl ItemsSource="{Binding EnemyFlags}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}"
-                                                  IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </GroupBox>
+                    <StackPanel Margin="12,10">
                         <GroupBox Header="Boss on screen">
                             <StackPanel>
                                 <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Buttons change:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ListBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}"
-                                             ToolTip="Which boss bar the buttons change (bar 1 is the top one)">
+                                             ToolTip="Which boss bar the HP buttons below change (bar 1 is the top one)">
                                         <ListBox.ItemsPanel>
                                             <ItemsPanelTemplate>
                                                 <StackPanel Orientation="Horizontal"/>
@@ -274,37 +296,24 @@
                                         </ListBox.ItemsPanel>
                                     </ListBox>
                                 </StackPanel>
-                                <WrapPanel Margin="0,6,0,0">
+                                <UniformGrid Rows="1" Margin="0,6,0,0">
                                     <Button Content="Full" Command="{Binding SetBossHpCommand}" CommandParameter="1"/>
                                     <Button Content="75%" Command="{Binding SetBossHpCommand}" CommandParameter="0.75"/>
                                     <Button Content="50%" Command="{Binding SetBossHpCommand}" CommandParameter="0.5"/>
                                     <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25"/>
-                                    <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0"/>
-                                    <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" Margin="8,0,0,0"
-                                            ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
-                                </WrapPanel>
-                                <CheckBox Content="Bosses can't die (only the boss, not other enemies)" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
-                                          ToolTip="Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
-                                <CheckBox Content="Bosses take no damage (HP goes straight back after each hit)" IsChecked="{Binding BossesRefillHp}" IsEnabled="{Binding IsAttached}"
-                                          ToolTip="The HP stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
-                                <CheckBox Content="Show the boss HP window" IsChecked="{Binding ShowBossWindow}"/>
-                                <CheckBox Content="Boss HP window: only during boss fights" IsChecked="{Binding BossWindowOnlyInFights}" Margin="20,0,0,0"/>
-                                <CheckBox Content="Boss HP window: show poise and status buildups" IsChecked="{Binding BossWindowDetails}"/>
-                                <CheckBox Content="Boss and target windows: show breakable limbs" IsChecked="{Binding BossWindowLimbs}"/>
-                                <CheckBox Content="Show the target window (the enemy you&apos;re locked on to)" IsChecked="{Binding ShowTargetWindow}" Margin="0,6,0,0"
-                                          ToolTip="Opens while you're locked on to an enemy (not a boss whose bar is up: that one is in the boss window): HP, poise, status buildups and breakable parts."/>
-                                <TextBlock Text="{Binding TargetSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
-                                <DockPanel Margin="0,4,0,0">
-                                    <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"
-                                            VerticalAlignment="Center" ToolTip="Left: see-through. Right: solid."/>
-                                </DockPanel>
+                                    <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0" Margin="0"/>
+                                </UniformGrid>
+                                <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
+                                          ToolTip="Only the boss, not other enemies. Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
+                                <CheckBox Content="Bosses no damage" IsChecked="{Binding BossesRefillHp}" IsEnabled="{Binding IsAttached}"
+                                          ToolTip="HP goes straight back after each hit. It stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
+                                <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Repeat last action (test)">
+                        <GroupBox Header="Repeat last action (lock-on target)">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <CheckBox Content="Repeat last action (bosses and your lock-on target)" IsChecked="{Binding RepeatAction}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"
+                                    <CheckBox Content="Repeat last action" IsChecked="{Binding RepeatAction}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"
                                               ToolTip="Each boss (and the enemy you lock on to) keeps doing the next attack it does, over and over"/>
                                     <Button Content="Pick next attack" Command="{Binding RepeatPickAgainCommand}" Margin="12,0,0,0" ToolTip="Lets them choose again: the next attack each one does becomes the repeated one"/>
                                 </StackPanel>
@@ -318,65 +327,31 @@
                                 <TextBlock Text="{Binding RepeatStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,2,0,0"/>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Debug views">
+                        <GroupBox Header="Status window">
                             <StackPanel>
-                                <ItemsControl ItemsSource="{Binding DebugViews}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
-                                           Text="The developers' own debug drawing, left in the game. Map collision may need an area reload."/>
-                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                <CheckBox Content="Show the boss window" IsChecked="{Binding ShowBossWindow}"/>
+                                <CheckBox Content="Show the target window" IsChecked="{Binding ShowTargetWindow}"
+                                          ToolTip="Opens while you're locked on to an enemy (not a boss whose bar is up: that one is in the boss window): HP, poise, status buildups and breakable parts."/>
+                                <TextBlock Text="{Binding TargetSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                                <CheckBox Content="Show poise and resistances" IsChecked="{Binding BossWindowDetails}" Margin="0,6,0,3" ToolTip="In both windows: poise and status buildups (poison, frenzy...)."/>
+                                <CheckBox Content="Show breakable limbs" IsChecked="{Binding BossWindowLimbs}" ToolTip="In both windows."/>
+                                <DockPanel Margin="0,4,0,0">
+                                    <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"
+                                            VerticalAlignment="Center" ToolTip="Left: see-through. Right: solid."/>
+                                </DockPanel>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <!-- Utility -->
-            <TabItem Header="Utility">
+            <TabItem Header="World">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,8">
-                        <GroupBox Header="Hunter's Dream menus">
-                            <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,2">
-                                <TextBlock Text="Messenger shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
-                                <Button Content="Buy" Command="{Binding MessengerShopCommand}" MinWidth="60" Margin="0,0,8,0" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
-                                <Button Content="Sell" Command="{Binding SellShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' sell menu anywhere"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,2">
-                                <TextBlock Text="Insight shop" VerticalAlignment="Center" MinWidth="100" Foreground="{StaticResource Muted}"/>
-                                <Button Content="Buy" Command="{Binding InsightShopCommand}" MinWidth="60" ToolTip="Opens the bath messengers' insight shop anywhere"/>
-                            </StackPanel>
-                            <WrapPanel Margin="0,4,0,0">
-                                <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,2,8,2" ToolTip="Opens the Hunter's Dream storage anywhere"/>
-                                <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,2,8,2" ToolTip="Opens the Doll's level up menu anywhere"/>
-                            </WrapPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Workshop">
-                            <WrapPanel>
-                                <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
-                                <Button Content="Blood gems" Command="{Binding BloodGemsCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's blood gem menu anywhere"/>
-                                <Button Content="Memory altar" Command="{Binding MemoryAltarCommand}" Margin="0,2,8,2" ToolTip="Opens the memory altar (Caryll runes) anywhere"/>
-                                <Button Content="Repair workshop" Command="{Binding RepairCommand}" Margin="0,2,8,2" ToolTip="Opens the workbench's repair menu anywhere"/>
-                                <Button Content="Haze extractor" Command="{Binding HazeExtractorCommand}" Margin="0,2,8,2" ToolTip="Opens the haze extractor anywhere"/>
-                                <Button Content="Starting weapon" Command="{Binding StartingWeaponCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting weapon"/>
-                                <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,2,8,2" ToolTip="Opens the first-visit choice of starting firearm"/>
-                            </WrapPanel>
-                        </GroupBox>
-                        <GroupBox Header="Data for Claude">
-                            <WrapPanel>
-                                <Button Content="Copy character data" Command="{Binding CopyCharacterDataCommand}" Margin="0,2,8,2" ToolTip="Copies your active special effects, to help Claude find what drains your HP"/>
-                            </WrapPanel>
-                        </GroupBox>
+                    <StackPanel Margin="12,10">
                         <GroupBox Header="No clip">
                             <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="No clip (through walls, no gravity, L2 up / R2 down)" IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
                                 <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
@@ -388,7 +363,7 @@
                         <GroupBox Header="Speed">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" >
-                                    <CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0"/>
+                                    <StackPanel Orientation="Horizontal" MinWidth="130" Margin="0,0,10,0" VerticalAlignment="Center"><CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Works best with uncapped FPS."/></StackPanel>
                                     <ContentControl Content="{Binding GameSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
                                     <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
                                 </StackPanel>
@@ -405,151 +380,96 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Debug views" Tag="The developers' own debug drawing, left in the game. Map collision may need an area reload.">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding DebugViews}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="New game">
+                            <StackPanel Orientation="Horizontal">
+                                <CheckBox Content="New characters start in NG+7" IsChecked="{Binding StartInNgPlus7}" VerticalAlignment="Center" ToolTip="Tick before you create a character: it starts in NG+7 from the first area. Saves you load keep their own cycle"/>
+                                <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="{Binding CurrentCycleText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </GroupBox>
                         <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-
-            <!-- Chalices (milestone 4) -->
-            <TabItem Header="Chalices">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="4,8">
-                        <GroupBox Header="Rituals">
-                            <StackPanel>
-                                <CheckBox Content="Cheap rituals (1 Blood Echo and 1 material each, rites included)" IsChecked="{Binding FreeRituals}" IsEnabled="{Binding IsAttached}" Margin="0,2" ToolTip="Every chalice ritual costs 1 Blood Echo and 1 of its first material (Give ritual materials gives plenty). Turn off for the normal costs."/>
-                                <WrapPanel Margin="0,4,0,0">
-                                    <Button Content="Give all chalices" Command="{Binding GiveAllChalicesCommand}" Margin="0,2,8,2" ToolTip="Gives every fixed and root chalice, Sinister ones included"/>
-                                    <Button Content="Give ritual materials (99 each)" Command="{Binding GiveMaterialsCommand}" Margin="0,2,8,2" ToolTip="Gives 99 of every ritual material and rite offering"/>
-                                </WrapPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Dungeons">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
-                                <ItemsControl ItemsSource="{Binding DungeonLamps}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Button Content="{Binding Name}" MinWidth="34" Margin="0,2,6,2" CommandParameter="{Binding Number}"
-                                                    Command="{Binding DataContext.DungeonLampCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <WrapPanel Margin="0,6,0,0">
-                                    <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
-                                    <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>
-                                </WrapPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,8,0,2">
-                                    <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-                                    <ComboBox ItemsSource="{Binding AltarNumbers}" SelectedItem="{Binding SelectedAltar}" MinWidth="50" VerticalAlignment="Center"/>
-                                    <Button Content="Enter its dungeon" Command="{Binding EnterAltarCommand}" Margin="8,0,0,0" ToolTip="Makes this altar's dungeon the current one and warps to its first lamp"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Data for Claude: flag watcher">
-                            <WrapPanel>
-                                <Button Content="Start" Command="{Binding FlagWatchStartCommand}" Margin="0,2,8,2" ToolTip="Remembers every event flag now"/>
-                                <Button Content="Show changes" Command="{Binding FlagWatchShowCommand}" Margin="0,2,8,2" ToolTip="Lists the event flags that changed since Start and copies them"/>
-                            </WrapPanel>
-                        </GroupBox>
-                        <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <!-- Warps -->
             <TabItem Header="Warps">
-                <TabControl Margin="0,6,0,0">
-                    <TabItem Header="Lanterns">
-                        <DockPanel Margin="4,8">
-                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                                <Button DockPanel.Dock="Left" Content="Warp to lamp" Command="{Binding WarpLampCommand}"/>
-                                <Button DockPanel.Dock="Right" Content="Unlock all lamps" Command="{Binding UnlockLampsCommand}" Margin="6,0,0,0"
-                                        ToolTip="Lights every lamp in this save, so the Hunter's Dream headstones offer them all. Lamps can't be unlit again from the tool."/>
-                                <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                           Text="Double-click a lamp to warp. Works even for lamps you haven't lit."/>
+                <DockPanel Margin="12,10">
+                    <TabControl >
+                        <TabItem Header="Lanterns">
+                            <DockPanel Margin="4,8">
+                                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Left" Content="Warp to lamp" Command="{Binding WarpLampCommand}"/>
+                                    <Button DockPanel.Dock="Right" Content="Unlock all lamps" Command="{Binding UnlockLampsCommand}" Margin="6,0,0,0"
+                                            ToolTip="Lights every lamp in this save, so the Hunter's Dream headstones offer them all. Lamps can't be unlit again from the tool."/>
+                                    <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Double-click a lamp to warp. Works even for lamps you haven't lit."/>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ListBox ItemsSource="{Binding WarpAreas}" SelectedItem="{Binding SelectedArea}" DisplayMemberPath="Name"/>
+                                    <ListBox Grid.Column="2" ItemsSource="{Binding AreaLamps}" SelectedItem="{Binding SelectedLamp}"
+                                             DisplayMemberPath="Name" MouseDoubleClick="LampList_DoubleClick"/>
+                                </Grid>
                             </DockPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <ListBox ItemsSource="{Binding WarpAreas}" SelectedItem="{Binding SelectedArea}" DisplayMemberPath="Name"/>
-                                <ListBox Grid.Column="2" ItemsSource="{Binding AreaLamps}" SelectedItem="{Binding SelectedLamp}"
-                                         DisplayMemberPath="Name" MouseDoubleClick="LampList_DoubleClick"/>
-                            </Grid>
-                        </DockPanel>
-                    </TabItem>
-                    <TabItem Header="Bosses">
-                        <DockPanel Margin="4,8">
-                            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,6"
-                                       Text="Loads the boss's area, then puts you just outside its fog gate, facing it. The fog gate is only there if you entered the arena before."/>
-                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                                <Button DockPanel.Dock="Left" Content="Warp to fog gate" Command="{Binding WarpBossCommand}"/>
-                                <TextBlock Foreground="{StaticResource Muted}" VerticalAlignment="Center" Text="Or double-click a boss."/>
+                        </TabItem>
+                        <TabItem Header="Bosses">
+                            <DockPanel Margin="4,8">
+                                <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Loads the boss's area, then puts you just outside its fog gate, facing it. The fog gate is only there if you entered the arena before." DockPanel.Dock="Top" Margin="0,0,0,6"/>
+                                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Left" Content="Warp to fog gate" Command="{Binding WarpBossCommand}"/>
+                                    <TextBlock Foreground="{StaticResource Muted}" VerticalAlignment="Center" Text="Or double-click a boss."/>
+                                </DockPanel>
+                                <ListBox ItemsSource="{Binding BossWarps}" SelectedItem="{Binding SelectedBoss}" DisplayMemberPath="Name"
+                                         MouseDoubleClick="BossList_DoubleClick"/>
                             </DockPanel>
-                            <ListBox ItemsSource="{Binding BossWarps}" SelectedItem="{Binding SelectedBoss}" DisplayMemberPath="Name"
-                                     MouseDoubleClick="BossList_DoubleClick"/>
-                        </DockPanel>
-                    </TabItem>
-                    <TabItem Header="Custom">
-                        <DockPanel Margin="4,8">
-                            <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,6"
-                                       Text="Save where you stand under a name, and warp back to it any time, from any map. Saved spots are kept in the settings file."/>
-                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                <Button DockPanel.Dock="Right" Content="Save here" Command="{Binding AddCustomCommand}" Margin="6,0,0,0"/>
-                                <TextBox Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"
-                                         Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
-                                         ToolTip="Name for the spot (optional)"/>
-                            </DockPanel>
-                            <GroupBox DockPanel.Dock="Bottom" Header="Quick position (same map only)">
-                                <StackPanel>
-                                    <TextBlock>
-                                        <Run Text="Saved:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/>
-                                    </TextBlock>
-                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                        <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
-                                        <Button Content="Load position" Command="{Binding LoadPositionCommand}"/>
-                                    </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Custom">
+                            <DockPanel Margin="4,8">
+                                <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Save where you stand under a name, and warp back to it any time, from any map. Saved spots are kept in the settings file." DockPanel.Dock="Top" Margin="0,0,0,6"/>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Content="Save here" Command="{Binding AddCustomCommand}" Margin="6,0,0,0"/>
+                                    <TextBox Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"
+                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                             ToolTip="Name for the spot (optional)"/>
+                                </DockPanel>
+                                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,6">
+                                    <Button Content="Warp" Command="{Binding WarpCustomCommand}"/>
+                                    <Button Content="Delete" Command="{Binding DeleteCustomCommand}"/>
                                 </StackPanel>
-                            </GroupBox>
-                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,6">
-                                <Button Content="Warp" Command="{Binding WarpCustomCommand}"/>
-                                <Button Content="Delete" Command="{Binding DeleteCustomCommand}"/>
-                            </StackPanel>
-                            <ListBox ItemsSource="{Binding CustomWarps}" SelectedItem="{Binding SelectedCustom}" MouseDoubleClick="CustomList_DoubleClick">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock>
-                                            <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding MapText, Mode=OneWay}" Foreground="{StaticResource Muted}"/>
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </DockPanel>
-                    </TabItem>
-                </TabControl>
+                                <ListBox ItemsSource="{Binding CustomWarps}" SelectedItem="{Binding SelectedCustom}" MouseDoubleClick="CustomList_DoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding MapText, Mode=OneWay}" Foreground="{StaticResource Muted}"/>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                </DockPanel>
             </TabItem>
-
-            <!-- Items -->
             <TabItem Header="Items">
-                <DockPanel Margin="4,8">
-                    <StackPanel DockPanel.Dock="Top">
-                        <ListBox ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Margin="0,0,0,6" HorizontalAlignment="Left">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                        </ListBox>
+                <DockPanel Margin="12,10">
+                    <!-- Categories as a list on the left (Romain, M5: the wrapping row of categories looked bad) -->
+                    <ListBox DockPanel.Dock="Left" ItemsSource="{Binding ItemGroups}" SelectedIndex="{Binding ItemGroup}" Width="118" Margin="0,0,10,0" VerticalAlignment="Stretch"/>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="0,0,4,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
@@ -562,11 +482,11 @@
                         </StackPanel>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
+                        <WrapPanel Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
-                            <Grid Width="80" Margin="0,2">
+                            <Grid Width="90" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="How many to give (arrows or mouse wheel; Shift for x10)"/>
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
@@ -582,9 +502,9 @@
                             </ListBox>
                             <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{StaticResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
                             <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
-                                <Grid Width="80" Margin="0,2">
+                                <Grid Width="90" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
                                              Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="Weapon upgrade level, +0 to +10"/>
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemLevelBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
@@ -592,7 +512,7 @@
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
-                        </StackPanel>
+                        </WrapPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                     </StackPanel>
                     <Grid>
@@ -623,122 +543,161 @@
                     </Grid>
                 </DockPanel>
             </TabItem>
-
-            <!-- Hotkeys -->
+            <TabItem Header="Menus">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,10">
+                        <GroupBox Header="Hunter's Dream menus" Tag="Each button opens that menu wherever you are, as if you were in the Hunter's Dream.">
+                            <UniformGrid Columns="3">
+                                <Button Content="Messenger shop" Command="{Binding MessengerShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' shop (Blood Echoes) anywhere"/>
+                                <Button Content="Messenger sell" Command="{Binding SellShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' sell menu anywhere"/>
+                                <Button Content="Insight shop" Command="{Binding InsightShopCommand}" Margin="0,3,6,3" ToolTip="Opens the bath messengers' insight shop anywhere"/>
+                                <Button Content="Storage" Command="{Binding StorageCommand}" Margin="0,3,6,3" ToolTip="Opens the Hunter's Dream storage anywhere"/>
+                                <Button Content="Level up" Command="{Binding LevelUpCommand}" Margin="0,3,6,3" ToolTip="Opens the Doll's level up menu anywhere"/>
+                                <Button Content="Upgrade weapon" Command="{Binding UpgradeWeaponCommand}" Margin="0,3,6,3" ToolTip="Opens the workshop's weapon upgrade anywhere"/>
+                                <Button Content="Blood gems" Command="{Binding BloodGemsCommand}" Margin="0,3,6,3" ToolTip="Opens the workbench's blood gem menu anywhere"/>
+                                <Button Content="Memory altar" Command="{Binding MemoryAltarCommand}" Margin="0,3,6,3" ToolTip="Opens the memory altar (Caryll runes) anywhere"/>
+                                <Button Content="Repair workshop" Command="{Binding RepairCommand}" Margin="0,3,6,3" ToolTip="Opens the workbench's repair menu anywhere"/>
+                                <Button Content="Haze extractor" Command="{Binding HazeExtractorCommand}" Margin="0,3,6,3" ToolTip="Opens the haze extractor anywhere"/>
+                                <Button Content="Starting weapon" Command="{Binding StartingWeaponCommand}" Margin="0,3,6,3" ToolTip="Opens the first-visit choice of starting weapon"/>
+                                <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,3,6,3" ToolTip="Opens the first-visit choice of starting firearm"/>
+                            </UniformGrid>
+                        </GroupBox>
+                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Chalices">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,10">
+                        <GroupBox Header="Dungeons">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                                    <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <ComboBox ItemsSource="{Binding AltarNumbers}" SelectedItem="{Binding SelectedAltar}" MinWidth="50" VerticalAlignment="Center"/>
+                                    <Button Content="Enter its dungeon" Command="{Binding EnterAltarCommand}" Margin="8,0,0,0" ToolTip="Makes this altar's dungeon the current one and warps to its first lamp"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
+                                <Button Content="Entrance" Command="{Binding DungeonLampCommand}" CommandParameter="1" HorizontalAlignment="Left" MinWidth="100" Margin="0,2,6,2" ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <ItemsControl ItemsSource="{Binding DungeonLampColumns}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><UniformGrid Rows="2" Columns="4"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding Name}" Margin="0,2,6,2" CommandParameter="{Binding Number}"
+                                                    Command="{Binding DataContext.DungeonLampCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ContentControl Grid.Column="1" Style="{StaticResource Info}" VerticalAlignment="Center" Margin="0,0,0,0" Tag="Only Lower Pthumeru dungeons have a fourth layer. In every other dungeon the Layer 4 and After boss 4 lamps either lead nowhere or to cut content."/>
+                                </Grid>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="Open boss gates" Command="{Binding OpenGatesCommand}" Margin="0,2,8,2" ToolTip="Pulls every layer's boss lever in the current dungeon (layers 1 to 4)"/>
+                                    <CheckBox Content="Boss gates always open" IsChecked="{Binding GatesAlwaysOpen}" VerticalAlignment="Center" Margin="0,2,8,2" ToolTip="Every warp with the buttons above (and Enter its dungeon) opens all the boss gates of that dungeon first"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Rituals">
+                            <StackPanel>
+                                <CheckBox Content="Cheap rituals (1 Blood Echo and 1 material each, rites included)" IsChecked="{Binding FreeRituals}" IsEnabled="{Binding IsAttached}" Margin="0,2" ToolTip="Every chalice ritual costs 1 Blood Echo and 1 of its first material (Give ritual materials gives plenty). Turn off for the normal costs."/>
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button Content="Give all chalices" Command="{Binding GiveAllChalicesCommand}" Margin="0,2,8,2" ToolTip="Gives every fixed and root chalice, Sinister ones included"/>
+                                    <Button Content="Give ritual materials (99 each)" Command="{Binding GiveMaterialsCommand}" Margin="0,2,8,2" ToolTip="Gives 99 of every ritual material and rite offering"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Hotkeys">
-                <DockPanel Margin="4,8">
+                <DockPanel Margin="12,10">
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
                         <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
                         <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
-                        <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                   Text="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use."/>
+                        <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
+                        <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
                     </StackPanel>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding HotkeyView}">
-                            <ItemsControl.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
+                    <TabControl ItemsSource="{Binding HotkeyTabs}" SelectedIndex="0">
+                        <TabControl.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate>
+                        </TabControl.ItemTemplate>
+                        <TabControl.ContentTemplate>
+                            <DataTemplate>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding View}" Margin="0,6,0,0">
+                                    
+                                    <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                                            <Grid Margin="0,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="130"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                <Button Grid.Column="2" Content="Set" Focusable="False"
+                                                        Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Grid.Column="3" Content="Clear" Margin="0" Focusable="False"
+                                                        Command="{Binding DataContext.ClearHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </Grid>
                                         </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
-                            </ItemsControl.GroupStyle>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="130"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
-                                                   Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
-                                        <Button Grid.Column="2" Content="Set" Focusable="False"
-                                                Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"/>
-                                        <Button Grid.Column="3" Content="Clear" Margin="0" Focusable="False"
-                                                Command="{Binding DataContext.ClearHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            </DataTemplate>
+                        </TabControl.ContentTemplate>
+                    </TabControl>
                 </DockPanel>
             </TabItem>
-
-            <!-- Settings -->
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="4,8">
-                    <GroupBox Header="Game">
-                        <StackPanel>
-                            <TextBlock Text="Start game runs (LanternEngine: Bloodborne.exe):" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
-                            <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
-                            <TextBlock Text="Start launcher runs (LanternEngine: Lantern Engine.exe):" Foreground="{StaticResource Muted}" Margin="0,10,0,0"/>
-                            <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
-                            <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
-                        </StackPanel>
-                    </GroupBox>
-                    <GroupBox Header="Updates">
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
-                                       Text="The tool updates itself from GitHub. Because the project is private, it needs a read-only GitHub token, pasted once. It's stored encrypted for your Windows account."/>
-                            <TextBlock Text="{Binding TokenStatus}" Margin="0,6,0,0"/>
-                            <DockPanel Margin="0,4,0,0">
-                                <Button DockPanel.Dock="Right" Content="Save token" Margin="6,0,0,0"
-                                        Command="{Binding SaveTokenCommand}" CommandParameter="{Binding ElementName=TokenBox}"/>
-                                <PasswordBox x:Name="TokenBox" Padding="4,3" Background="{StaticResource Panel}" Foreground="{StaticResource Fg}"
-                                             BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" VerticalContentAlignment="Center"/>
-                            </DockPanel>
-                            <WrapPanel Margin="0,8,0,0">
-                                <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0,0,6,4"/>
-                                <Button Content="Install update" Command="{Binding InstallUpdateCommand}" Margin="0,0,6,4"/>
-                            </WrapPanel>
-                            <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"/>
-                            <CheckBox Content="Check for updates when the tool starts" IsChecked="{Binding CheckUpdatesAtStartup}"/>
-                            <Expander Header="How to get a token (2 minutes)" Foreground="{StaticResource Fg}" Margin="0,6,0,0">
-                                <StackPanel Margin="4,4,0,0">
-                                    <TextBlock TextWrapping="Wrap" Text="1. Click the button below (opens GitHub's new token page; sign in if asked)."/>
-                                    <Button Content="Open GitHub token page" Command="{Binding OpenTokenPageCommand}" HorizontalAlignment="Left" Margin="0,4"/>
-                                    <TextBlock TextWrapping="Wrap" Text="2. Token name: Hunter's Practice Tool. Expiration: 1 year (or No expiration)."/>
-                                    <TextBlock TextWrapping="Wrap" Text="3. Repository access: Only select repositories, then pick Hunters-Practice-Tool."/>
-                                    <TextBlock TextWrapping="Wrap" Text="4. Permissions: Repository permissions, Contents, set to Read-only. Leave everything else as is."/>
-                                    <TextBlock TextWrapping="Wrap" Text="5. Click Generate token, copy it, paste it in the box above and click Save token."/>
-                                </StackPanel>
-                            </Expander>
-                        </StackPanel>
-                    </GroupBox>
-                    <GroupBox Header="Help me find the roll input (for No roll/dash)">
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
-                                       Text="In game, with a character loaded: click a button, switch to the game, wait for the 3 s countdown, then do only that action for 10 s. Do all three, then Copy and paste the result in the test page."/>
-                            <WrapPanel Margin="0,6,0,0">
-                                <Button Content="Record: rolls / dashes / backsteps" Command="{Binding RecordInputCommand}" CommandParameter="rolls"/>
-                                <Button Content="Record: running" Command="{Binding RecordInputCommand}" CommandParameter="running"/>
-                                <Button Content="Record: jumps" Command="{Binding RecordInputCommand}" CommandParameter="jumps"/>
-                                <Button Content="Copy" Command="{Binding CopyInputReportCommand}"/>
-                            </WrapPanel>
-                            <TextBlock Text="{Binding InputReport}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        </StackPanel>
-                    </GroupBox>
-                    <GroupBox Header="Files">
-                        <StackPanel>
-                            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}"
-                                       Text="Settings are saved in HuntersPracticeTool.settings.json next to the tool."/>
-                            <Button Content="Show settings file" Command="{Binding OpenSettingsFolderCommand}"
-                                    HorizontalAlignment="Left" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </GroupBox>
-                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="2,4,0,0"
-                               Text="For offline practice only. Don't use it while playing online."/>
-                </StackPanel>
+                    <StackPanel Margin="12,10">
+                        <GroupBox Header="Game">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/></StackPanel>
+                                <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                                <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/></StackPanel>
+                                <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                                <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
+                                <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Updates" Tag="The tool updates itself from the latest release on GitHub.">
+                            <StackPanel>
+                                <WrapPanel Margin="0,6,0,0">
+                                    <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Margin="0,0,6,4"/>
+                                    <Button Content="Install update" Command="{Binding InstallUpdateCommand}" Margin="0,0,6,4"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding UpdateStatus}" TextWrapping="Wrap"/>
+                                <CheckBox Content="Check for updates when the tool starts" IsChecked="{Binding CheckUpdatesAtStartup}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0"><CheckBox Content="Get test builds" IsChecked="{Binding TestBuilds}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Updates to the newest test build instead of the latest release. Test builds get new features first but are less tested."/></StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Files" Tag="Settings are saved in HuntersPracticeTool.settings.json next to the tool.">
+                            <StackPanel>
+                                <Button Content="Show settings file" Command="{Binding OpenSettingsFolderCommand}"
+                                        HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="2,4,0,0" Text="For offline practice only. Don't use it while playing online."/>
+                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
         </TabControl>

@@ -25,7 +25,10 @@ public partial class MainWindow : Window
             Top = t;
         }
         // The size the user left it at (Romain kept widening it at every start).
-        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(w, SystemParameters.VirtualScreenWidth);
+        // M5 added the side tab bar: older saved widths (660) are widened once so the Cheats tab fits.
+        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(Math.Max(w, _vm.Settings.LayoutVersion < 5 ? 760 : 0), SystemParameters.VirtualScreenWidth);
+        if (_vm.Settings.WindowHeight is { } h0 && _vm.Settings.LayoutVersion < 5) _vm.Settings.WindowHeight = Math.Max(h0, 820);
+        _vm.Settings.LayoutVersion = 5;
         if (_vm.Settings.WindowHeight is { } h && h >= MinHeight) Height = Math.Min(h, SystemParameters.VirtualScreenHeight);
     }
 
@@ -79,7 +82,7 @@ public partial class MainWindow : Window
     private static ViewModels.StatRow? RowOf(object sender) => (sender as FrameworkElement)?.DataContext as ViewModels.StatRow;
     private void Stat_Up(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, +1); }
     private void Stat_Down(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, -1); }
-    private void Stat_Wheel(object sender, MouseWheelEventArgs e) { if (RowOf(sender) is { } r) _vm.StepStat(r, e.Delta > 0 ? +1 : -1); e.Handled = true; }
+    private void Stat_Wheel(object sender, MouseWheelEventArgs e) { if (!WheelArmed(sender)) return; if (RowOf(sender) is { } r) _vm.StepStat(r, e.Delta > 0 ? +1 : -1); e.Handled = true; }
     private void Stat_GotFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = true; }
     private void Stat_LostFocus(object sender, RoutedEventArgs e) { if (RowOf(sender) is { } r) r.Editing = false; }
     private void Stat_KeyDown(object sender, KeyEventArgs e)
@@ -90,7 +93,7 @@ public partial class MainWindow : Window
     }
 
     private static ViewModels.SpeedSpin? SpinOf(object sender) => (sender as FrameworkElement)?.DataContext as ViewModels.SpeedSpin;
-    private void Speed_Wheel(object sender, MouseWheelEventArgs e) { SpinOf(sender)?.Step(e.Delta > 0 ? +1 : -1); e.Handled = true; }
+    private void Speed_Wheel(object sender, MouseWheelEventArgs e) { if (!WheelArmed(sender)) return; SpinOf(sender)?.Step(e.Delta > 0 ? +1 : -1); e.Handled = true; }
     private void Speed_GotFocus(object sender, RoutedEventArgs e) { if (SpinOf(sender) is { } s) s.Editing = true; }
     private void Speed_LostFocus(object sender, RoutedEventArgs e) { if (SpinOf(sender) is { } s && s.Editing) s.Commit(); }
     private void Speed_KeyDown(object sender, KeyEventArgs e)
@@ -103,11 +106,26 @@ public partial class MainWindow : Window
     private void Spin_Up(object sender, RoutedEventArgs e) => Spin(sender, +1);
     private void Spin_Down(object sender, RoutedEventArgs e) => Spin(sender, -1);
 
+    /// <summary>
+    /// The mouse wheel only changes a number box once it has been clicked (has the caret); otherwise the
+    /// wheel scrolls the page as usual, so scrolling past a box never changes a value by accident (Romain, M5).
+    /// </summary>
+    private static bool WheelArmed(object sender) => sender is UIElement u && u.IsKeyboardFocusWithin;
+
     private void Spin_Wheel(object sender, MouseWheelEventArgs e)
     {
+        if (!WheelArmed(sender)) return;
         Spin(sender, e.Delta > 0 ? +1 : -1);
         e.Handled = true;
     }
+
+    // Own title bar buttons (WindowChrome).
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    // A maximized chrome-less window hangs a few pixels past the screen edges; pad it back in.
+    private void Window_StateChanged(object? sender, EventArgs e) =>
+        BorderThickness = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(1);
 
     protected override void OnClosing(CancelEventArgs e)
     {

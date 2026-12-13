@@ -68,14 +68,14 @@ public sealed partial class MainViewModel
         var lines = new List<string>();
         foreach (var (name, chr) in RepeatTargets())
         {
-            var ai = _game.AiThink(chr, out var why);
-            if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) { lines.Add($"{name}: no AI found ({why})"); continue; }
+            var ai = _game.AiThink(chr, out _);
+            if (ai == 0 || _game.ReadAiActs(ai) is not { } acts) { lines.Add($"{name}: can't repeat (no AI found)"); continue; }
             // A boss bar can point at a part of the boss whose AI never chooses (Romain 0.2.285: last 0): leave it out.
             if (name != "Lock-on target" && acts.Last == 0 && acts.Forced == 0 && !_repeatForced.ContainsKey(ai)) continue;
             if (_repeatForced.TryGetValue(ai, out var forced))
             {
                 if (acts.Forced != forced) _game.ForceAiAct(ai, forced);
-                lines.Add($"{name}: repeating action {forced} (game reads last {acts.Last}, forced {acts.Forced})");
+                lines.Add($"{name}: repeating action {forced}");
                 continue;
             }
             // After "Pick again", wait for the AI to choose a new act (LastAct changes) before locking it.
@@ -90,7 +90,7 @@ public sealed partial class MainViewModel
             else
             {
                 _repeatSeen[ai] = acts.Last;
-                lines.Add($"{name}: waiting for its next attack (last {acts.Last}, forced {acts.Forced})");
+                lines.Add($"{name}: waiting for its next attack");
             }
         }
         RepeatStatus = lines.Count == 0 ? "Lock on to the boss (or an enemy) once." : string.Join("\n", lines);
@@ -164,7 +164,7 @@ public sealed partial class MainViewModel
         { RepeatStatus = "Pick an action from the list."; return; }
         _game.ReadLockOnTarget();
         var chr = _game.LastLockOnChr;
-        var ai = chr == 0 ? 0 : _game.AiThink(chr, out var why);
+        var ai = chr == 0 ? 0 : _game.AiThink(chr, out _);
         if (ai == 0) { RepeatStatus = "Lock on to the boss (or an enemy) first."; return; }
         _repeatForced[ai] = act;
         _game.ForceAiAct(ai, act);

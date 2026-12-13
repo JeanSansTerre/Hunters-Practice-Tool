@@ -65,24 +65,23 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         AddMilestone2Hotkeys();
         foreach (var f in AllFlags)
             HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
-        foreach (var a in HotkeyActions)
-            if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
 
-        HotkeyView = new System.Windows.Data.ListCollectionView(HotkeyActions);
-        HotkeyView.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(HotkeyActionViewModel.Category)));
-        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.CategoryOrder), System.ComponentModel.ListSortDirection.Ascending));
-        HotkeyView.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+        // Hotkeys tab: one sub-tab per main tab (Romain, M5). Views stay live as later Init* methods add actions.
+        foreach (var cat in HotkeyActionViewModel.Categories)
+        {
+            var view = new System.Windows.Data.ListCollectionView(HotkeyActions);
+            view.Filter = o => o is HotkeyActionViewModel a && a.Category == cat && (!_onlyBoundHotkeys || a.Binding is { Key: > 0 });
+            view.SortDescriptions.Add(new System.ComponentModel.SortDescription(nameof(HotkeyActionViewModel.Index), System.ComponentModel.ListSortDirection.Ascending));
+            HotkeyTabs.Add(new HotkeyTab(cat, view));
+        }
 
         MigrateStartPaths();
         StartGameCommand = new RelayCommand(() => Start(launcher: false), () => !IsAttached);
         StartLauncherCommand = new RelayCommand(() => Start(launcher: true)); // usable while the game runs
         BrowseGameCommand = new RelayCommand(() => Browse(launcher: false));
         BrowseLauncherCommand = new RelayCommand(() => Browse(launcher: true));
-        SaveTokenCommand = new RelayCommand(p => SaveToken(p as System.Windows.Controls.PasswordBox));
         CheckUpdatesCommand = new RelayCommand(() => _ = CheckUpdatesAsync(userAsked: true), () => !_updating);
         InstallUpdateCommand = new RelayCommand(() => _ = InstallUpdateAsync(), () => _update is not null && !_updating);
-        OpenTokenPageCommand = new RelayCommand(() =>
-            Process.Start(new ProcessStartInfo("https://github.com/settings/personal-access-tokens/new") { UseShellExecute = true }));
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
         AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
@@ -95,6 +94,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         InitMilestone2();
         InitItems();
+        ApplySavedHotkeys();
 
         _keyboard = new KeyboardHook();
         _keyboard.KeyPressed += OnKeyPressed;
@@ -104,7 +104,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _tick.Tick += (_, _) => Tick();
         _tick.Start();
 
-        if (HasToken && Settings.CheckUpdatesAtStartup) _ = CheckUpdatesAsync(userAsked: false);
+        if (Settings.CheckUpdatesAtStartup) _ = CheckUpdatesAsync(userAsked: false);
     }
 
     // ---------- Bindable state ----------
@@ -127,20 +127,23 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     public ObservableCollection<FlagViewModel> PlayerFlags { get; } = new();
+    /// <summary>Cheats tab, You: these four, then poise/items/no damage, then stealth (Romain, M5).</summary>
+    public IEnumerable<FlagViewModel> PlayerFlagsNoDeath => PlayerFlags.Where(f => f.Info.Id == "PlayerNoDead");
+    public IEnumerable<FlagViewModel> PlayerFlagsTop => PlayerFlags.Where(f => f.Info.Id is not ("PlayerNoDead" or "PlayerHide" or "PlayerSilence"));
+    public IEnumerable<FlagViewModel> PlayerFlagsStealth => PlayerFlags.Where(f => f.Info.Id is "PlayerHide" or "PlayerSilence");
     public ObservableCollection<FlagViewModel> EnemyFlags { get; } = new();
     public ObservableCollection<FlagViewModel> EveryoneFlags { get; } = new();
     public List<FlagViewModel> AllFlags { get; } = new();
     public ObservableCollection<HotkeyActionViewModel> HotkeyActions { get; } = new();
-    public System.Windows.Data.ListCollectionView HotkeyView { get; }
+    public List<HotkeyTab> HotkeyTabs { get; } = new();
+    public sealed record HotkeyTab(string Name, System.Windows.Data.ListCollectionView View);
 
     public RelayCommand StartGameCommand { get; }
     public RelayCommand BrowseGameCommand { get; }
     public RelayCommand StartLauncherCommand { get; }
     public RelayCommand BrowseLauncherCommand { get; }
-    public RelayCommand SaveTokenCommand { get; }
     public RelayCommand CheckUpdatesCommand { get; }
     public RelayCommand InstallUpdateCommand { get; }
-    public RelayCommand OpenTokenPageCommand { get; }
     public RelayCommand RefillHpCommand { get; }
     public RelayCommand SetHpCommand { get; }
 
@@ -161,6 +164,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand OpenSettingsFolderCommand { get; }
 
     public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
+    private string _statusDetail = "";
+    /// <summary>Hover text of the status line: the full connection and action script details.</summary>
+    public string StatusDetail { get => _statusDetail; private set => Set(ref _statusDetail, value); }
     public string LastAction { get => _lastAction; private set => Set(ref _lastAction, value); }
     public bool IsAttached { get => _isAttached; private set => Set(ref _isAttached, value); }
     public string ImageBaseText { get => _imageBaseText; private set => Set(ref _imageBaseText, value); }
@@ -190,8 +196,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public bool HasToken => Updater.UnprotectToken(Settings.GitHubTokenProtected) is not null;
-    public string TokenStatus => HasToken ? "Token saved." : "No token yet.";
     public string UpdateStatus
     {
         get => _updateStatus;
@@ -205,6 +209,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         get => Settings.GamepadCloseCombo;
         set { Settings.GamepadCloseCombo = value; Settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool TestBuilds
+    {
+        get => Settings.TestBuilds;
+        set { Settings.TestBuilds = value; Settings.Save(); OnPropertyChanged(); _update = null; OnPropertyChanged(nameof(UpdateAvailable)); OnPropertyChanged(nameof(NoUpdateAvailable)); OnPropertyChanged(nameof(UpdateButtonText)); _ = CheckUpdatesAsync(userAsked: true); }
     }
 
     public bool CheckUpdatesAtStartup
@@ -268,6 +278,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         TickMilestone2();
         TickChalices();
+        TickNewGameCycle();
     }
 
     private void BeginAttach()
@@ -282,7 +293,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             _attachRunning = false;
             _nextAttach = DateTime.UtcNow.AddSeconds(2);
-            StatusText = _game.StatusText;
+            StatusText = _game.IsAttached ? "Attached to the game" : _game.StatusText;
+            StatusDetail = _game.StatusText;
             if (_game.IsAttached) OnAttached();
         }, TaskScheduler.FromCurrentSynchronizationContext());
     }
@@ -292,6 +304,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         IsAttached = true;
         ImageBaseText = $"0x{_game.ImageBase:X}";
         foreach (var f in AllFlags) f.IsAvailable = true;
+        if (StartInNgPlus7 && ApplyNewGameCycle(true) is { } cycleStatus) UtilityStatus = cycleStatus;
         CommandManagerInvalidate();
     }
 
@@ -303,6 +316,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(InfiniteItemsOn));
         IsAttached = false;
         StatusText = "Game closed. Waiting for it to start...";
+        StatusDetail = StatusText;
         ImageBaseText = "-";
         HpText = StaminaText = PositionText = "-";
         HpFraction = 0;
@@ -391,9 +405,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var other = launcher ? Settings.GameExePath : Settings.LauncherExePath;
         var dlg = new OpenFileDialog
         {
-            Title = launcher ? "Pick the launcher (LanternEngine: Lantern Engine.exe)"
-                             : "Pick the exe that starts the game directly (LanternEngine: Bloodborne.exe)",
-            Filter = "Programs (*.exe)|*.exe",
+            Title = launcher ? "Pick the launcher (LanternEngine: Lantern Engine.exe, Mrsuss60: BloodborneLauncher.exe)"
+                             : "Pick what starts the game directly (LanternEngine: Bloodborne.exe, Mrsuss60: run.bat)",
+            Filter = "Programs and scripts (*.exe;*.bat;*.cmd)|*.exe;*.bat;*.cmd",
             FileName = launcher ? "Lantern Engine.exe" : "Bloodborne.exe",
         };
         var dir = Path.GetDirectoryName(current ?? other ?? "");
@@ -417,29 +431,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // ---------- Updates ----------
 
-    private void SaveToken(System.Windows.Controls.PasswordBox? box)
-    {
-        if (box is null) return;
-        var token = box.Password.Trim();
-        box.Clear();
-        Settings.GitHubTokenProtected = token.Length == 0 ? null : Updater.ProtectToken(token);
-        Settings.Save();
-        OnPropertyChanged(nameof(HasToken));
-        OnPropertyChanged(nameof(TokenStatus));
-        UpdateStatus = token.Length == 0 ? "Token removed." : "Token saved.";
-        if (token.Length > 0) _ = CheckUpdatesAsync(userAsked: true);
-    }
-
     private async Task CheckUpdatesAsync(bool userAsked)
     {
         var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
-        if (token is null) { if (userAsked) UpdateStatus = "Save a GitHub token first (steps below)."; return; }
         _updating = true;
         CommandManagerInvalidate();
         if (userAsked) UpdateStatus = "Checking...";
         try
         {
-            var info = await Updater.CheckAsync(token, _cts.Token);
+            var info = await Updater.CheckAsync(token, Settings.TestBuilds, _cts.Token);
             var current = Updater.CurrentVersion;
             _update = info.Version > new Version(current.Major, current.Minor, Math.Max(current.Build, 0)) ? info : null;
             UpdateStatus = _update is null
@@ -465,14 +465,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private async Task InstallUpdateAsync()
     {
         var token = Updater.UnprotectToken(Settings.GitHubTokenProtected);
-        if (token is null || _update is null) return;
+        if (_update is null) return;
         _updating = true;
         CommandManagerInvalidate();
         try
         {
             Settings.Save();
             var progress = new Progress<double>(f => UpdateStatus = $"Downloading build {_update.Version.ToString(3)}... {f:P0}");
-            await Updater.DownloadAndRestartAsync(token, _update, progress, _cts.Token);
+            await Updater.DownloadAndRestartAsync(token, _update, Settings.TestBuilds, progress, _cts.Token);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -575,6 +575,52 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         action.Binding = null;
         Settings.Hotkeys.Remove(action.Id);
         Settings.Save();
+        UpdateHotkeyConflicts();
+    }
+
+    /// <summary>Old action id -> new id, for actions renamed between versions, so saved keys follow them.</summary>
+    private static readonly Dictionary<string, string> RenamedHotkeys = new();
+
+    /// <summary>
+    /// Gives every action its saved key. Must run after ALL actions are registered: it used to run before the
+    /// Items/Player/Chalices actions existed, so keys bound to those (everything added since milestone 2)
+    /// were saved but never loaded back (Romain: "my hotkeys kept getting removed").
+    /// Saved keys whose action no longer exists stay in the file untouched.
+    /// </summary>
+    private void ApplySavedHotkeys()
+    {
+        foreach (var (oldId, newId) in RenamedHotkeys)
+            if (Settings.Hotkeys.Remove(oldId, out var moved)) Settings.Hotkeys.TryAdd(newId, moved);
+        foreach (var a in HotkeyActions)
+            if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
+        UpdateHotkeyConflicts();
+    }
+
+    /// <summary>
+    /// Marks actions that share a key. Recording a key already clears the old owner, but keys saved while some
+    /// actions weren't loaded (the bug above) can still sit on two actions: both run, so show it.
+    /// </summary>
+    private bool _onlyBoundHotkeys;
+    /// <summary>Hotkeys tab filter: hide actions that have no key.</summary>
+    public bool OnlyBoundHotkeys
+    {
+        get => _onlyBoundHotkeys;
+        set
+        {
+            if (!Set(ref _onlyBoundHotkeys, value)) return;
+            foreach (var t in HotkeyTabs) t.View.Refresh();
+        }
+    }
+
+    private void UpdateHotkeyConflicts()
+    {
+        foreach (var a in HotkeyActions)
+        {
+            var others = a.Binding is { Key: > 0 } b
+                ? HotkeyActions.Where(o => o != a && o.Binding is { Key: > 0 } ob && ob.Key == b.Key && ob.Ctrl == b.Ctrl && ob.Alt == b.Alt && ob.Shift == b.Shift).Select(o => o.Name).ToList()
+                : new List<string>();
+            a.Conflict = others.Count > 0 ? "Same key as: " + string.Join(", ", others) : "";
+        }
     }
 
     private void OnKeyPressed(KeyChord chord)
@@ -596,6 +642,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             rec.Binding = binding;
             Settings.Hotkeys[rec.Id] = binding;
             Settings.Save();
+            UpdateHotkeyConflicts();
             return;
         }
 
@@ -619,6 +666,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _popup?.Close();
         DisposeItems();
         DisposeMilestone2();
+        DisposeNewGameCycle();
         _keyboard.Dispose();
         if (_infiniteItemsOn) _infiniteItems.Disable(_game);
         if (_freeRituals) _chalices.DisableFreeRituals(_game);

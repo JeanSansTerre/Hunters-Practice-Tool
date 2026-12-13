@@ -26,6 +26,8 @@ public sealed class BossWindow : Window
 
     public bool ShowDetails { get; set; } = true;
     public bool ShowLimbs { get; set; } = true;
+    /// <summary>"Bosses no damage" is on: protected bosses are labelled No Damage instead of No Death.</summary>
+    public bool NoDamage { get; set; }
 
     public BossWindow(string title = "Boss HP", string empty = "No boss bar")
     {
@@ -44,18 +46,14 @@ public sealed class BossWindow : Window
         WindowStartupLocation = WindowStartupLocation.Manual;
 
         _empty = new TextBlock { Text = empty, Foreground = Res("Muted"), FontSize = 13 };
-        var header = new TextBlock
-        {
-            Text = title + "  (drag to move, corner to resize)",
-            Foreground = Res("Accent"),
-            FontSize = 11,
-            Margin = new Thickness(0, 0, 0, 4),
-        };
+        // No title line (Romain: the "Boss HP (drag to move...)" header wasted space); the hint is a tooltip now.
+        ToolTip = title + ": drag to move, corner to resize";
+        ToolTipService.SetInitialShowDelay(this, 1500);
         // Text scales with the window's width only; a taller window just shows more.
-        var body = new StackPanel { Width = 316, Children = { header, _list } };
+        var body = new StackPanel { Width = 316, Children = { _list } };
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
-        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0F, 0x14, 0x11));
+        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0A, 0x15, 0x18));
         var frame = new Border
         {
             Background = _bg,
@@ -93,7 +91,7 @@ public sealed class BossWindow : Window
     public double BackgroundOpacity
     {
         get => _bg.Color.A / 255.0;
-        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0F, 0x14, 0x11);
+        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0A, 0x15, 0x18);
     }
 
     /// <summary>Sets the width and scales the text with it; the height follows the content by itself.</summary>
@@ -288,7 +286,7 @@ public sealed class BossWindow : Window
         {
             barNo++;
             var panel = new StackPanel { Margin = new Thickness(0, 2, 0, 8) };
-            var name = (bosses.Count > 1 ? $"Bar {barNo}: " : "") + b.Name + (b.CantDie ? "  (can't die)" : "");
+            var name = (bosses.Count > 1 ? $"Bar {barNo}: " : "") + b.Name + (b.CantDie ? (NoDamage ? "  (No Damage)" : "  (No Death)") : "");
             panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Fg"), FontSize = 14, FontWeight = FontWeights.SemiBold });
 
             var frac = b.MaxHp > 0 ? Math.Clamp((double)b.Hp / b.MaxHp, 0, 1) : 0;

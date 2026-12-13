@@ -35,7 +35,7 @@ public sealed class ConfirmPopup : Window
         Content = new Border
         {
             Background = (Brush)Application.Current.Resources["Panel"],
-            BorderBrush = (Brush)Application.Current.Resources["Accent"],
+            BorderBrush = (Brush)Application.Current.Resources["SoftBlue"],
             BorderThickness = new Thickness(2),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(28, 18, 28, 18),
