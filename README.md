@@ -6,6 +6,8 @@ It runs next to the game as its own window, finds the game by itself, and works 
 
 > **Offline practice only.** Don't use it while playing online.
 
+![Hunter's Practice Tool, Cheats tab](docs/screenshot.png)
+
 ## Download
 
 **[Download the latest release (HuntersPracticeTool.exe)](https://github.com/JeanSansTerre/Hunters-Practice-Tool/releases/latest/download/HuntersPracticeTool.exe)**
