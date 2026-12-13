@@ -13,7 +13,7 @@
         <SolidColorBrush x:Key="Muted" Color="#93A7AA"/>
         <SolidColorBrush x:Key="Accent" Color="#C9BE8E"/>
         <SolidColorBrush x:Key="Teal" Color="#578295"/>
-        <SolidColorBrush x:Key="ActiveTab" Color="#4FB3E8"/>
+        <SolidColorBrush x:Key="ActiveTab" Color="#4B9DC9"/>
         <SolidColorBrush x:Key="SoftBlue" Color="#8FC3DE"/>
         <SolidColorBrush x:Key="Blood" Color="#1C3540"/>
         <SolidColorBrush x:Key="BloodHover" Color="#26495A"/>
