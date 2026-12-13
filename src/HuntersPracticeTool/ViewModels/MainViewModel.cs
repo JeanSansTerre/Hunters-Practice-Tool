@@ -211,6 +211,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         set { Settings.GamepadCloseCombo = value; Settings.Save(); OnPropertyChanged(); }
     }
 
+    public bool TestBuilds
+    {
+        get => Settings.TestBuilds;
+        set { Settings.TestBuilds = value; Settings.Save(); OnPropertyChanged(); _update = null; OnPropertyChanged(nameof(UpdateAvailable)); OnPropertyChanged(nameof(NoUpdateAvailable)); OnPropertyChanged(nameof(UpdateButtonText)); _ = CheckUpdatesAsync(userAsked: true); }
+    }
+
     public bool CheckUpdatesAtStartup
     {
         get => Settings.CheckUpdatesAtStartup;
@@ -433,7 +439,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (userAsked) UpdateStatus = "Checking...";
         try
         {
-            var info = await Updater.CheckAsync(token, _cts.Token);
+            var info = await Updater.CheckAsync(token, Settings.TestBuilds, _cts.Token);
             var current = Updater.CurrentVersion;
             _update = info.Version > new Version(current.Major, current.Minor, Math.Max(current.Build, 0)) ? info : null;
             UpdateStatus = _update is null
@@ -466,7 +472,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             Settings.Save();
             var progress = new Progress<double>(f => UpdateStatus = $"Downloading build {_update.Version.ToString(3)}... {f:P0}");
-            await Updater.DownloadAndRestartAsync(token, _update, progress, _cts.Token);
+            await Updater.DownloadAndRestartAsync(token, _update, Settings.TestBuilds, progress, _cts.Token);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
