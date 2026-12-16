@@ -1,6 +1,7 @@
 <Window x:Class="HuntersPracticeTool.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:HuntersPracticeTool"
         Title="Hunter's Practice Tool" Width="760" Height="820" MinWidth="560" MinHeight="420"
         Background="{StaticResource Bg}" Icon="pack://application:,,,/app.ico"
         Topmost="{Binding AlwaysOnTop}" BorderBrush="{StaticResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
@@ -235,7 +236,7 @@
                                 </TextBlock>
                                 <ItemsControl ItemsSource="{Binding Stats}">
                                     <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                        <ItemsPanelTemplate><local:ColumnFirstGrid Columns="2"/></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -383,7 +384,7 @@
                         <GroupBox Header="Debug views" Tag="The developers' own debug drawing, left in the game. Map collision may need an area reload.">
                             <StackPanel>
                                 <ItemsControl ItemsSource="{Binding DebugViews}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ColumnFirstGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
