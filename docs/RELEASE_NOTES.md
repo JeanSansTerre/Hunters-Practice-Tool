@@ -1,15 +1,16 @@
-First public release of Hunter's Practice Tool, a practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit run practice.
+Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit run practice.
 
-**Download HuntersPracticeTool.exe below**: a single exe, nothing to install. Windows SmartScreen may warn that it isn't signed: click More info, then Run anyway.
+**Download HuntersPracticeTool.exe below**: a single exe, nothing to install. If you already have the tool, it offers this update by itself (Settings > Updates). Windows SmartScreen may warn that it isn't signed: click More info, then Run anyway.
 
-### What's in it
+### New in this version
 
-- **Cheats:** no death, no damage, one-hit kills, infinite stamina / bullets / poise / items, stealth, jump on L3, no roll, status immunities, enemy switches, quick save / load position.
-- **Player:** set HP, stats, Blood Echoes, Insight, repair or break weapons, give Blood Bullets.
-- **Bosses:** set boss HP, bosses no death / no damage, Shadows HP set up, Repeat last action, boss and target windows (HP, poise, buildups, breakable limbs).
-- **World:** no clip, game / character / enemy speed, debug views (hitboxes, collision, navmeshes, enemy sight), start new characters in NG+7.
-- **Warps:** every lamp, every boss fog gate, your own saved spots.
-- **Items, Menus and Chalices:** give any item, open the Hunter's Dream menus anywhere, Chalice dungeons without the grind.
-- **Hotkeys** for every action, and a self-updater (Settings > Updates).
+- **Rom, the Vacuous Spider:** kill her small spiders automatically, with a separate switch (and hotkey) for phase 1, 2 and 3. In the Bosses tab.
+- **Tabs along the top** instead of a side bar, so each page gets the full width.
+- **Skins:** Old Hunters (the default), Hunter's Dream, Cosmos, Cainhurst and Blood Moon. Pick one in Settings.
+- **Bosses tab** in two columns, to avoid scrolling.
+- Stats and debug views now read down each column, then across.
+- Fixed: headings, closed tabs and greyed-out buttons all showed in the same plain text color.
+
+The full feature list is in the [README](https://github.com/JeanSansTerre/Hunters-Practice-Tool#features).
 
 Offline practice only. Don't use it while playing online.
