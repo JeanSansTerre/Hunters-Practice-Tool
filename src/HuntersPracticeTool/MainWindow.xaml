@@ -283,8 +283,10 @@
             </TabItem>
             <TabItem Header="Bosses">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,12,0,0">
-                        <GroupBox Header="Boss on screen">
+                    <!-- Two columns, so the tab fits without scrolling (Romain) -->
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <GroupBox Grid.Column="0" Header="Boss on screen" VerticalAlignment="Top">
                             <StackPanel>
                                 <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}" CaretBrush="{DynamicResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
@@ -298,26 +300,29 @@
                                     </ListBox>
                                 </StackPanel>
                                 <UniformGrid Rows="1" Margin="0,6,0,0">
-                                    <Button Content="Full" Command="{Binding SetBossHpCommand}" CommandParameter="1"/>
-                                    <Button Content="75%" Command="{Binding SetBossHpCommand}" CommandParameter="0.75"/>
-                                    <Button Content="50%" Command="{Binding SetBossHpCommand}" CommandParameter="0.5"/>
-                                    <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25"/>
-                                    <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0" Margin="0"/>
+                                    <Button Content="Full" Command="{Binding SetBossHpCommand}" CommandParameter="1" Padding="4,5"/>
+                                    <Button Content="75%" Command="{Binding SetBossHpCommand}" CommandParameter="0.75" Padding="4,5"/>
+                                    <Button Content="50%" Command="{Binding SetBossHpCommand}" CommandParameter="0.5" Padding="4,5"/>
+                                    <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25" Padding="4,5"/>
+                                    <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0" Padding="4,5" Margin="0"/>
                                 </UniformGrid>
                                 <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
                                           ToolTip="Only the boss, not other enemies. Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
                                 <CheckBox Content="Bosses no damage" IsChecked="{Binding BossesRefillHp}" IsEnabled="{Binding IsAttached}"
                                           ToolTip="HP goes straight back after each hit. It stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
                                 <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                <StackPanel Margin="0,8,0,0"
                                             ToolTip="Rom at Moonside Lake: her 10 spiders of that phase die as they land. Rom isn't touched. Phase 2 begins at 75% of her HP, phase 3 at 50%.">
-                                    <TextBlock Text="Kill Rom's spiders" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <TextBlock Text="Kill Rom's spiders" Foreground="{DynamicResource Muted}" Margin="0,0,0,2"/>
+                                    <StackPanel Orientation="Horizontal">
                                     <CheckBox Content="Phase 1" IsChecked="{Binding KillRomSpiders1}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                                     <CheckBox Content="Phase 2" IsChecked="{Binding KillRomSpiders2}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                                     <CheckBox Content="Phase 3" IsChecked="{Binding KillRomSpiders3}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
+                        <StackPanel Grid.Column="2">
                         <GroupBox Header="Repeat last action (lock-on target)">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
@@ -325,13 +330,13 @@
                                               ToolTip="Each boss (and the enemy you lock on to) keeps doing the next attack it does, over and over"/>
                                     <Button Content="Pick next attack" Command="{Binding RepeatPickAgainCommand}" Margin="12,0,0,0" ToolTip="Lets them choose again: the next attack each one does becomes the repeated one"/>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <WrapPanel Margin="0,6,0,0">
                                     <TextBlock Text="Action" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
                                     <ComboBox ItemsSource="{Binding SeenActions}" SelectedItem="{Binding SelectedAction}" MinWidth="70" VerticalAlignment="Center"
                                               ToolTip="The actions your lock-on target has done so far (the list fills as it fights). Picking one makes it repeat that action."/>
                                     <Button Content="Repeat again" Command="{Binding RepeatChosenCommand}" Margin="8,0,0,0" ToolTip="Applies the picked action again (for example to a new lock-on target)"/>
                                     <TextBlock Text="{Binding RepeatingNow}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                                </StackPanel>
+                                </WrapPanel>
                                 <TextBlock Text="{Binding RepeatStatus}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="20,2,0,0"/>
                             </StackPanel>
                         </GroupBox>
@@ -350,7 +355,8 @@
                                 </DockPanel>
                             </StackPanel>
                         </GroupBox>
-                    </StackPanel>
+                        </StackPanel>
+                    </Grid>
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="World">
