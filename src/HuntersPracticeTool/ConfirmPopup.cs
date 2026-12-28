@@ -30,18 +30,19 @@ public sealed class ConfirmPopup : Window
         ShowInTaskbar = false;
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.Manual;
-        _title.Foreground = (Brush)Application.Current.Resources["Fg"];
-        _hint.Foreground = (Brush)Application.Current.Resources["Muted"];
-        Content = new Border
+        _title.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+        _hint.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        var frame = new Border
         {
-            Background = (Brush)Application.Current.Resources["Panel"],
-            BorderBrush = (Brush)Application.Current.Resources["SoftBlue"],
             BorderThickness = new Thickness(2),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(28, 18, 28, 18),
             MinWidth = 360,
             Child = new StackPanel { Children = { _title, _hint } },
         };
+        frame.SetResourceReference(Border.BackgroundProperty, "Panel");
+        frame.SetResourceReference(Border.BorderBrushProperty, "SoftBlue");
+        Content = frame;
         SourceInitialized += (_, _) =>
         {
             var h = new WindowInteropHelper(this).Handle;

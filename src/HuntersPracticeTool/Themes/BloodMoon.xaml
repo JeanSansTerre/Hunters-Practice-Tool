@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Blood Moon: plum night, pale peach and ember. -->
+    <SolidColorBrush x:Key="Bg" Color="#120D16"/>
+    <SolidColorBrush x:Key="Panel" Color="#1E1624"/>
+    <SolidColorBrush x:Key="Sidebar" Color="#17111C"/>
+    <SolidColorBrush x:Key="Line" Color="#43324C"/>
+    <SolidColorBrush x:Key="Fg" Color="#EAE0E2"/>
+    <SolidColorBrush x:Key="Muted" Color="#AC9BAE"/>
+    <SolidColorBrush x:Key="Accent" Color="#E9B49A"/>
+    <SolidColorBrush x:Key="Teal" Color="#A2596F"/>
+    <SolidColorBrush x:Key="ActiveTab" Color="#F0795B"/>
+    <SolidColorBrush x:Key="SoftBlue" Color="#EFA58E"/>
+    <SolidColorBrush x:Key="Blood" Color="#35243D"/>
+    <SolidColorBrush x:Key="BloodHover" Color="#4A3254"/>
+    <SolidColorBrush x:Key="BloodPressed" Color="#281B2F"/>
+    <SolidColorBrush x:Key="Selected" Color="#5C3550"/>
+    <SolidColorBrush x:Key="HpBar" Color="#A32A30"/>
+    <SolidColorBrush x:Key="Danger" Color="#5A1F28"/>
+    <SolidColorBrush x:Key="DangerHover" Color="#70272F"/>
+    <SolidColorBrush x:Key="Disabled" Color="#1B151F"/>
+    <SolidColorBrush x:Key="DisabledFg" Color="#7F7083"/>
+</ResourceDictionary>

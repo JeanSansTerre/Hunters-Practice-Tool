@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:HuntersPracticeTool"
         Title="Hunter's Practice Tool" Width="760" Height="820" MinWidth="700" MinHeight="420"
-        Background="{StaticResource Bg}" Foreground="{StaticResource Fg}" Icon="pack://application:,,,/app.ico"
-        Topmost="{Binding AlwaysOnTop}" BorderBrush="{StaticResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Fg}" Icon="pack://application:,,,/app.ico"
+        Topmost="{Binding AlwaysOnTop}" BorderBrush="{DynamicResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
     <!-- Own title bar, merged into the header like Demon's Tools Classic (Romain, M5): the header's title row drags the window. -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
@@ -17,7 +17,7 @@
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                 <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Speed_Wheel"
                          GotKeyboardFocus="Speed_GotFocus" LostKeyboardFocus="Speed_LostFocus" KeyDown="Speed_KeyDown"
-                         Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,0" VerticalContentAlignment="Center"
+                         Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,0" VerticalContentAlignment="Center"
                          ToolTip="Arrows pick a preset; or click the box and use the mouse wheel; or type a value and press Enter."/>
                 <RepeatButton Grid.Column="1" Content="▲" Command="{Binding UpCommand}" Style="{StaticResource SpinButton}"/>
                 <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Command="{Binding DownCommand}" Style="{StaticResource SpinButton}"/>
@@ -27,7 +27,7 @@
     <DockPanel Margin="10">
 
         <!-- Header: connection -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" CornerRadius="4" Padding="10" Margin="0,0,0,8">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" CornerRadius="4" Padding="10" Margin="0,0,0,8">
             <StackPanel>
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,-4,-4,0" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -36,7 +36,7 @@
                         <Button Content="&#xE8BB;" Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"/>
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                        <TextBlock Text="{Binding Version}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding Version}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding NoUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="8,2" Margin="0" FontSize="11"
@@ -44,7 +44,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Image Source="pack://application:,,,/app64.png" Width="22" Height="22" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="18" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </DockPanel>
                     <DockPanel Margin="0,6,0,0">
@@ -74,10 +74,10 @@
 
         <!-- Footer: last action -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}" Background="{StaticResource Danger}"
+            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}" Background="{DynamicResource Danger}"
                     VerticalAlignment="Top" Margin="0,0,10,0"/>
             <TextBox Text="{Binding LastAction, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"
-                     Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" TextWrapping="Wrap" VerticalAlignment="Center"
                      ToolTip="Select and Ctrl+C to copy"/>
         </DockPanel>
 
@@ -130,7 +130,7 @@
                                 <StackPanel>
                                 <CheckBox Content="Jump on L3" IsChecked="{Binding L3Jump}" ToolTip="Jump moves to L3 (click the left stick). B no longer jumps."/>
                                 <CheckBox Content="No roll / dash / backstep" IsChecked="{Binding NoEvade}" ToolTip="B still runs."/>
-                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 </StackPanel>
                             </GroupBox>
                             <GroupBox Header="Everyone (you and enemies)">
@@ -153,7 +153,7 @@
                             </GroupBox>
                             <GroupBox Header="Quick position (same map only)">
                                 <StackPanel>
-                                    <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{StaticResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
                                     <UniformGrid Rows="1" Margin="0,6,0,0">
                                         <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
                                         <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
@@ -171,7 +171,7 @@
                             <StackPanel>
                                 <Grid Margin="0,2">
                                     <ProgressBar Height="18" Minimum="0" Maximum="1" Value="{Binding HpFraction, Mode=OneWay}"
-                                                 Foreground="{StaticResource HpBar}" Background="{StaticResource Disabled}" BorderThickness="0"/>
+                                                 Foreground="{DynamicResource HpBar}" Background="{DynamicResource Disabled}" BorderThickness="0"/>
                                     <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold">
                                         <Run Text="HP"/> <Run Text="{Binding HpText, Mode=OneWay}"/>
                                     </TextBlock>
@@ -187,12 +187,12 @@
                                         <RowDefinition/>
                                         <RowDefinition/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
                                     <Grid Grid.Row="0" Grid.Column="1" Margin="0,2">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox x:Name="HpBox" Text="{Binding HpBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="5" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="HpBox"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="HpBox_GotFocus" LostKeyboardFocus="HpBox_LostFocus" KeyDown="HpBox_KeyDown"
                                              ToolTip="Your HP right now. Type a new value and press Enter."/>
                                         <RepeatButton Grid.Column="1" Content="▲" Tag="HpBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
@@ -202,26 +202,26 @@
                                         <Button Content="Full HP" Command="{Binding RefillHpCommand}"/>
                                         <Button Content="Set HP to" Command="{Binding SetHpCommand}" Margin="6,0,6,0" ToolTip="Sets your HP to the value on the right (the Set HP hotkey uses it too)"/>
                                         <TextBox Width="60" Text="{Binding SetHpValue, UpdateSourceTrigger=PropertyChanged}" MaxLength="4" 
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
                                     </StackPanel>
-                                    <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Grid.Row="1" Text="Blood Echoes" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
                                     <Grid Grid.Row="1" Grid.Column="1" Margin="0,2">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox x:Name="EchoesBox" Text="{Binding EchoesBox, UpdateSourceTrigger=PropertyChanged}" MaxLength="11" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="EchoesBox"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              GotKeyboardFocus="EchoesBox_GotFocus" LostKeyboardFocus="EchoesBox_LostFocus" KeyDown="EchoesBox_KeyDown"
                                              ToolTip="Your Blood Echoes right now. Type a new value and press Enter."/>
                                         <RepeatButton Grid.Column="1" Content="▲" Tag="EchoesBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="EchoesBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
-                                    <TextBlock Grid.Row="2" Text="Insight" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Grid.Row="2" Text="Insight" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
                                     <Grid Grid.Row="2" Grid.Column="1" Margin="0,2" DataContext="{Binding Insight}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                  GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
-                                                 Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                                 Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                                  ToolTip="Your Insight right now (0 to 99)."/>
                                         <RepeatButton Grid.Column="1" Content="▲" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
@@ -232,7 +232,7 @@
                         <GroupBox Header="Stats" Tag="Changes go through the game's level-up, so level, max HP and stamina follow. Click a box, then the mouse wheel changes the stat right away (or use the arrows); or type a value and press Enter.">
                             <StackPanel>
                                 <TextBlock Margin="0,0,0,4">
-                                    <Run Text="Level" Foreground="{StaticResource Muted}"/> <Run Text="{Binding LevelText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                    <Run Text="Level" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding LevelText, Mode=OneWay}" FontWeight="SemiBold"/>
                                 </TextBlock>
                                 <ItemsControl ItemsSource="{Binding Stats}">
                                     <ItemsControl.ItemsPanel>
@@ -245,13 +245,13 @@
                                                     <ColumnDefinition Width="86"/>
                                                     <ColumnDefinition Width="76"/>
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
                                                 <Grid Grid.Column="1">
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                                     <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
                                                              GotKeyboardFocus="Stat_GotFocus" LostKeyboardFocus="Stat_LostFocus" KeyDown="Stat_KeyDown"
-                                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
+                                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"/>
                                                     <RepeatButton Grid.Column="1" Content="▲" Click="Stat_Up" Style="{StaticResource SpinButton}"/>
                                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Click="Stat_Down" Style="{StaticResource SpinButton}"/>
                                                 </Grid>
@@ -266,16 +266,16 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                    <TextBlock Text="Right hand weapon" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <TextBlock Text="Right hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
                                     <Button Grid.Column="1" Content="Repair" Command="{Binding RepairWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
                                     <Button Grid.Column="2" Content="Break" Command="{Binding BreakWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
-                                    <TextBlock Grid.Row="1" Text="Left hand weapon" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <TextBlock Grid.Row="1" Text="Left hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
                                     <Button Grid.Row="1" Grid.Column="1" Content="Repair" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
                                     <Button Grid.Row="1" Grid.Column="2" Content="Break" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
-                                    <TextBlock Grid.Row="2" Text="Blood Bullets" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,12,0"/>
+                                    <TextBlock Grid.Row="2" Text="Blood Bullets" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
                                     <Button Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Content="Give 5" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,0,2" HorizontalAlignment="Left" MinWidth="80"/>
                                 </Grid>
-                                <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
+                                <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
@@ -286,7 +286,7 @@
                     <StackPanel Margin="0,12,0,0">
                         <GroupBox Header="Boss on screen">
                             <StackPanel>
-                                <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" CaretBrush="{StaticResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                <TextBox Text="{Binding BossSummary, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}" CaretBrush="{DynamicResource Fg}" TextWrapping="Wrap" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <ListBox ItemsSource="{Binding BossBarTargets}" SelectedIndex="{Binding BossBarTarget}"
                                              ToolTip="Which boss bar the HP buttons below change (bar 1 is the top one)">
@@ -326,13 +326,13 @@
                                     <Button Content="Pick next attack" Command="{Binding RepeatPickAgainCommand}" Margin="12,0,0,0" ToolTip="Lets them choose again: the next attack each one does becomes the repeated one"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Action" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Action" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
                                     <ComboBox ItemsSource="{Binding SeenActions}" SelectedItem="{Binding SelectedAction}" MinWidth="70" VerticalAlignment="Center"
                                               ToolTip="The actions your lock-on target has done so far (the list fills as it fights). Picking one makes it repeat that action."/>
                                     <Button Content="Repeat again" Command="{Binding RepeatChosenCommand}" Margin="8,0,0,0" ToolTip="Applies the picked action again (for example to a new lock-on target)"/>
                                     <TextBlock Text="{Binding RepeatingNow}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0"/>
                                 </StackPanel>
-                                <TextBlock Text="{Binding RepeatStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,2,0,0"/>
+                                <TextBlock Text="{Binding RepeatStatus}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="20,2,0,0"/>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Status window">
@@ -340,11 +340,11 @@
                                 <CheckBox Content="Show the boss window" IsChecked="{Binding ShowBossWindow}"/>
                                 <CheckBox Content="Show the target window" IsChecked="{Binding ShowTargetWindow}"
                                           ToolTip="Opens while you're locked on to an enemy (not a boss whose bar is up: that one is in the boss window): HP, poise, status buildups and breakable parts."/>
-                                <TextBlock Text="{Binding TargetSummary}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                                <TextBlock Text="{Binding TargetSummary}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="20,0,0,0"/>
                                 <CheckBox Content="Show poise and resistances" IsChecked="{Binding BossWindowDetails}" Margin="0,6,0,3" ToolTip="In both windows: poise and status buildups (poison, frenzy...)."/>
                                 <CheckBox Content="Show breakable limbs" IsChecked="{Binding BossWindowLimbs}" ToolTip="In both windows."/>
                                 <DockPanel Margin="0,4,0,0">
-                                    <TextBlock Text="Window background:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Window background:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <Slider Minimum="0.1" Maximum="1" Value="{Binding BossWindowOpacity}" SmallChange="0.05" LargeChange="0.1"
                                             VerticalAlignment="Center" ToolTip="Left: see-through. Right: solid."/>
                                 </DockPanel>
@@ -362,9 +362,9 @@
                                 <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
-                                <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{StaticResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
+                                <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
                                 <ContentControl Content="{Binding NoClipSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                <TextBlock Text="m/s" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="m/s" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                             </StackPanel>
                             </StackPanel>
                         </GroupBox>
@@ -373,17 +373,17 @@
                                 <StackPanel Orientation="Horizontal" >
                                     <StackPanel Orientation="Horizontal" MinWidth="130" Margin="0,0,10,0" VerticalAlignment="Center"><CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Works best with uncapped FPS."/></StackPanel>
                                     <ContentControl Content="{Binding GameSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
                                     <ContentControl Content="{Binding CharSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down every other character's animations"/>
                                     <ContentControl Content="{Binding EnemySpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{StaticResource Muted}"/>
+                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                     <CheckBox Content="Lock-on target only" IsChecked="{Binding EnemySpeedTargetOnly}" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Only the enemy you last locked on to (it keeps the speed after you unlock, until you lock on to another)"/>
                                 </StackPanel>
                             </StackPanel>
@@ -398,17 +398,17 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="New game">
                             <StackPanel Orientation="Horizontal">
                                 <CheckBox Content="New characters start in NG+7" IsChecked="{Binding StartInNgPlus7}" VerticalAlignment="Center" ToolTip="Tick before you create a character: it starts in NG+7 from the first area. Saves you load keep their own cycle"/>
-                                <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Muted}"/>
                                 <TextBlock Text="{Binding CurrentCycleText}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </GroupBox>
-                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -440,7 +440,7 @@
                                 <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Loads the boss's area, then puts you just outside its fog gate, facing it. The fog gate is only there if you entered the arena before." DockPanel.Dock="Top" Margin="0,0,0,6"/>
                                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                                     <Button DockPanel.Dock="Left" Content="Warp to fog gate" Command="{Binding WarpBossCommand}"/>
-                                    <TextBlock Foreground="{StaticResource Muted}" VerticalAlignment="Center" Text="Or double-click a boss."/>
+                                    <TextBlock Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Text="Or double-click a boss."/>
                                 </DockPanel>
                                 <ListBox ItemsSource="{Binding BossWarps}" SelectedItem="{Binding SelectedBoss}" DisplayMemberPath="Name"
                                          MouseDoubleClick="BossList_DoubleClick"/>
@@ -452,7 +452,7 @@
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="Save here" Command="{Binding AddCustomCommand}" Margin="6,0,0,0"/>
                                     <TextBox Text="{Binding CustomName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center"
                                              ToolTip="Name for the spot (optional)"/>
                                 </DockPanel>
                                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,6,0,6">
@@ -463,7 +463,7 @@
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <TextBlock>
-                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding MapText, Mode=OneWay}" Foreground="{StaticResource Muted}"/>
+                                                <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding MapText, Mode=OneWay}" Foreground="{DynamicResource Muted}"/>
                                             </TextBlock>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -481,7 +481,7 @@
                         <StackPanel Orientation="Horizontal" Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <Button Content="✕" Command="{Binding ClearItemSearchCommand}" Margin="0,0,4,0" MinWidth="0" Padding="8,2" ToolTip="Clear the search"/>
                             <TextBox Text="{Binding ItemSearch, UpdateSourceTrigger=PropertyChanged}" Width="260"
-                                     Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2"
+                                     Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2"
                                      ToolTip="Type part of a name, or an item id (Esc clears)">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Escape" Command="{Binding ClearItemSearchCommand}"/>
@@ -491,12 +491,12 @@
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <WrapPanel Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Muted}"/>
+                            <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Muted}"/>
                             <Grid Width="90" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="How many to give (arrows or mouse wheel; Shift for x10)"/>
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="How many to give (arrows or mouse wheel; Shift for x10)"/>
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
@@ -508,20 +508,20 @@
                                     </ItemsPanelTemplate>
                                 </ListBox.ItemsPanel>
                             </ListBox>
-                            <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{StaticResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{DynamicResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
                             <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
                                 <Grid Width="90" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
-                                             Background="{StaticResource Panel}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource Line}" CaretBrush="{StaticResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="Weapon upgrade level, +0 to +10"/>
+                                             Background="{DynamicResource Panel}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource Line}" CaretBrush="{DynamicResource Fg}" Padding="4,2" VerticalContentAlignment="Center" ToolTip="Weapon upgrade level, +0 to +10"/>
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemLevelBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemLevelBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
                             </ContentControl>
                             <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
                         </WrapPanel>
-                        <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
+                        <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                     </StackPanel>
                     <Grid>
                         <ListBox ItemsSource="{Binding ItemList}" SelectedItem="{Binding SelectedItem}" MouseDoubleClick="ItemList_DoubleClick"
@@ -529,7 +529,7 @@
                         <!-- Gem maker: shape, then up to three effects, each a value the game defines -->
                         <DockPanel Visibility="{Binding IsGemMaker, Converter={StaticResource BoolToVis}}">
                             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="Shape" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource Muted}"/>
+                                <TextBlock Text="Shape" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Muted}"/>
                                 <ListBox ItemsSource="{Binding GemShapes}" SelectedIndex="{Binding GemShape}">
                                     <ListBox.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -539,7 +539,7 @@
                                 </ListBox>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                                <TextBlock Text="{Binding GemSummary}" Foreground="{StaticResource Fg}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding GemSummary}" Foreground="{DynamicResource Fg}" TextWrapping="Wrap"/>
                                 <Button Content="Make gem" Command="{Binding MakeGemCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" MinWidth="100"/>
                             </StackPanel>
                             <UniformGrid Columns="3">
@@ -570,7 +570,7 @@
                                 <Button Content="Starting firearm" Command="{Binding StartingFirearmCommand}" Margin="0,3,6,3" ToolTip="Opens the first-visit choice of starting firearm"/>
                             </UniformGrid>
                         </GroupBox>
-                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -580,15 +580,15 @@
                         <GroupBox Header="Dungeons">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
-                                    <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Altar" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
                                     <ComboBox ItemsSource="{Binding AltarNumbers}" SelectedItem="{Binding SelectedAltar}" MinWidth="50" VerticalAlignment="Center"/>
                                     <Button Content="Enter its dungeon" Command="{Binding EnterAltarCommand}" Margin="8,0,0,0" ToolTip="Makes this altar's dungeon the current one and warps to its first lamp"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Current dungeon:" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
                                     <TextBlock Text="{Binding CurrentAltarText}" VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{StaticResource Muted}" Margin="0,6,0,2"/>
+                                <TextBlock Text="Warp in the current dungeon (works for layers you haven't reached):" Foreground="{DynamicResource Muted}" Margin="0,6,0,2"/>
                                 <Button Content="Entrance" Command="{Binding DungeonLampCommand}" CommandParameter="1" HorizontalAlignment="Left" MinWidth="100" Margin="0,2,6,2" ToolTip="Warps to this lamp of the dungeon you are in (or last entered)"/>
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <ItemsControl ItemsSource="{Binding DungeonLampColumns}">
@@ -620,7 +620,7 @@
                                 </WrapPanel>
                             </StackPanel>
                         </GroupBox>
-                        <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" CaretBrush="{StaticResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                        <TextBox Text="{Binding ChaliceStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -656,7 +656,7 @@
                                                     <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
-                                                           Foreground="{StaticResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                           Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
                                                 <Button Grid.Column="2" Content="Set" Focusable="False"
                                                         Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding}"/>
@@ -676,15 +676,39 @@
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,12,0,0">
+                        <GroupBox Header="Color scheme">
+                            <ItemsControl ItemsSource="{Binding ColorSchemes}" Margin="0,2,-6,-6">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton GroupName="ColorScheme" IsChecked="{Binding IsSelected}" Style="{StaticResource SchemeChoice}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ItemsControl ItemsSource="{Binding Swatches}" VerticalAlignment="Center" Margin="0,0,10,0" Focusable="False">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate><Rectangle Width="15" Height="18" Fill="{Binding}"/></DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </GroupBox>
                         <GroupBox Header="Game">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/></StackPanel>
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/></StackPanel>
                                 <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                                 <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/></StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/></StackPanel>
                                 <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
                                 <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
-                                <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Updates" Tag="The tool updates itself from the latest release on GitHub.">
@@ -704,7 +728,7 @@
                                         HorizontalAlignment="Left" Margin="0,6,0,0"/>
                             </StackPanel>
                         </GroupBox>
-                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="2,4,0,0" Text="For offline practice only. Don't use it while playing online."/>
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="2,4,0,0" Text="For offline practice only. Don't use it while playing online."/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

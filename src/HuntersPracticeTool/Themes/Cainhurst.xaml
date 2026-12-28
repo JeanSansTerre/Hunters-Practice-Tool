@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Cainhurst: graphite, silver and crimson. -->
+    <SolidColorBrush x:Key="Bg" Color="#16171A"/>
+    <SolidColorBrush x:Key="Panel" Color="#232529"/>
+    <SolidColorBrush x:Key="Sidebar" Color="#1B1D20"/>
+    <SolidColorBrush x:Key="Line" Color="#474B52"/>
+    <SolidColorBrush x:Key="Fg" Color="#EDEEF0"/>
+    <SolidColorBrush x:Key="Muted" Color="#ABAFB7"/>
+    <SolidColorBrush x:Key="Accent" Color="#D9DDE4"/>
+    <SolidColorBrush x:Key="Teal" Color="#A23B4C"/>
+    <SolidColorBrush x:Key="ActiveTab" Color="#FF7A8A"/>
+    <SolidColorBrush x:Key="SoftBlue" Color="#C9CED8"/>
+    <SolidColorBrush x:Key="Blood" Color="#353840"/>
+    <SolidColorBrush x:Key="BloodHover" Color="#474B55"/>
+    <SolidColorBrush x:Key="BloodPressed" Color="#282A30"/>
+    <SolidColorBrush x:Key="Selected" Color="#5A3A42"/>
+    <SolidColorBrush x:Key="HpBar" Color="#A3283A"/>
+    <SolidColorBrush x:Key="Danger" Color="#5A1F2A"/>
+    <SolidColorBrush x:Key="DangerHover" Color="#702936"/>
+    <SolidColorBrush x:Key="Disabled" Color="#1E2023"/>
+    <SolidColorBrush x:Key="DisabledFg" Color="#7F848D"/>
+</ResourceDictionary>

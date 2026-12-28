@@ -27,6 +27,8 @@ public sealed class AppSettings
     public int SetHpValue { get; set; } = 1;
     /// <summary>Back + Start on an Xbox-type controller asks to close the game (A yes, B no).</summary>
     public bool GamepadCloseCombo { get; set; } = true;
+    /// <summary>ColorScheme.Id; null is the default scheme.</summary>
+    public string? ColorScheme { get; set; }
     public bool AlwaysOnTop { get; set; } = true;
     public bool HotkeysOnlyWhenGameFocused { get; set; } = true;
     public bool HotkeysEnabled { get; set; } = true;
