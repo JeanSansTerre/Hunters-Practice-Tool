@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Cosmos: night indigo and starlight. -->
+    <SolidColorBrush x:Key="Bg" Color="#0C0E1F"/>
+    <SolidColorBrush x:Key="Panel" Color="#171A33"/>
+    <SolidColorBrush x:Key="Sidebar" Color="#111428"/>
+    <SolidColorBrush x:Key="Line" Color="#343A66"/>
+    <SolidColorBrush x:Key="Fg" Color="#E6E8F7"/>
+    <SolidColorBrush x:Key="Muted" Color="#A0A6CC"/>
+    <SolidColorBrush x:Key="Accent" Color="#C9D0FF"/>
+    <SolidColorBrush x:Key="Teal" Color="#6A66B8"/>
+    <SolidColorBrush x:Key="ActiveTab" Color="#B79CFF"/>
+    <SolidColorBrush x:Key="SoftBlue" Color="#CDBBFF"/>
+    <SolidColorBrush x:Key="Blood" Color="#272C54"/>
+    <SolidColorBrush x:Key="BloodHover" Color="#363D70"/>
+    <SolidColorBrush x:Key="BloodPressed" Color="#1C2040"/>
+    <SolidColorBrush x:Key="Selected" Color="#454A8C"/>
+    <SolidColorBrush x:Key="HpBar" Color="#A03050"/>
+    <SolidColorBrush x:Key="Danger" Color="#4C2040"/>
+    <SolidColorBrush x:Key="DangerHover" Color="#602A50"/>
+    <SolidColorBrush x:Key="Disabled" Color="#14172C"/>
+    <SolidColorBrush x:Key="DisabledFg" Color="#747AA0"/>
+</ResourceDictionary>

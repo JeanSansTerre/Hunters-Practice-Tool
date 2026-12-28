@@ -45,7 +45,8 @@ public sealed class BossWindow : Window
         Width = 360;
         WindowStartupLocation = WindowStartupLocation.Manual;
 
-        _empty = new TextBlock { Text = empty, Foreground = Res("Muted"), FontSize = 13 };
+        _empty = new TextBlock { Text = empty, FontSize = 13 };
+        _empty.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
         // No title line (Romain: the "Boss HP (drag to move...)" header wasted space); the hint is a tooltip now.
         ToolTip = title + ": drag to move, corner to resize";
         ToolTipService.SetInitialShowDelay(this, 1500);
@@ -53,16 +54,16 @@ public sealed class BossWindow : Window
         var body = new StackPanel { Width = 316, Children = { _list } };
         _scale = new ScaleTransform(1, 1);
         body.LayoutTransform = _scale;
-        _bg = new SolidColorBrush(Color.FromArgb(0x99, 0x0A, 0x15, 0x18));
+        _bg = new SolidColorBrush(WithAlpha(0x99));
         var frame = new Border
         {
             Background = _bg,
-            BorderBrush = Res("Line"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(5),
             Padding = new Thickness(12, 8, 12, 10),
             Child = body,
         };
+        frame.SetResourceReference(Border.BorderBrushProperty, "Line");
         var grip = new Thumb
         {
             Width = 14,
@@ -91,7 +92,21 @@ public sealed class BossWindow : Window
     public double BackgroundOpacity
     {
         get => _bg.Color.A / 255.0;
-        set => _bg.Color = Color.FromArgb((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255), 0x0A, 0x15, 0x18);
+        set => _bg.Color = WithAlpha((byte)Math.Round(Math.Clamp(value, 0.1, 1) * 255));
+    }
+
+    /// <summary>The scheme's window colour at this opacity.</summary>
+    private static Color WithAlpha(byte alpha)
+    {
+        var c = ((SolidColorBrush)Res("Bg")).Color;
+        return Color.FromArgb(alpha, c.R, c.G, c.B);
+    }
+
+    /// <summary>After a colour scheme change: the background now, the bars and texts at the next update.</summary>
+    public void ApplyColors()
+    {
+        _bg.Color = WithAlpha(_bg.Color.A);
+        _lastKey = "";
     }
 
     /// <summary>Sets the width and scales the text with it; the height follows the content by itself.</summary>
@@ -109,7 +124,7 @@ public sealed class BossWindow : Window
         var t = new ControlTemplate(typeof(Thumb));
         var g = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path));
         g.SetValue(System.Windows.Shapes.Path.DataProperty, Geometry.Parse("M12,2 L2,12 M12,6 L6,12 M12,10 L10,12"));
-        g.SetValue(System.Windows.Shapes.Shape.StrokeProperty, Res("Muted"));
+        g.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Muted");
         g.SetValue(System.Windows.Shapes.Shape.StrokeThicknessProperty, 1.2);
         var bg = new FrameworkElementFactory(typeof(Border));
         bg.SetValue(Border.BackgroundProperty, Brushes.Transparent);
@@ -266,7 +281,7 @@ public sealed class BossWindow : Window
     private static string PartName(int nameId, int eventId, int n) =>
         TryPart(nameId, eventId, out var name) ? name : $"Part {n}";
 
-    private static Brush Res(string key) => (Brush)Application.Current.Resources[key];
+    private static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
 
     public void Update(IReadOnlyList<BossInfo> bosses)
     {
