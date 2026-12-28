@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Media;
 
 namespace HuntersPracticeTool;
 
@@ -23,8 +22,7 @@ public sealed class ColorScheme(string id, string name)
     /// <summary>The scheme with this id, or the default if there is none (first start, or an edited settings file).</summary>
     public static ColorScheme Find(string? id) => All.FirstOrDefault(s => s.Id == id) ?? All[0];
 
-    public ResourceDictionary Load() => new() { Source = new Uri($"pack://application:,,,/Themes/{Id}.xaml") };
-
     /// <summary>Swaps the palette for the whole app. Everything using DynamicResource follows at once.</summary>
-    public void Apply() => Application.Current.Resources.MergedDictionaries[0] = Load();
+    public void Apply() => Application.Current.Resources.MergedDictionaries[0] =
+        new ResourceDictionary { Source = new Uri($"pack://application:,,,/Themes/{Id}.xaml") };
 }

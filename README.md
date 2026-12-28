@@ -33,7 +33,7 @@ The tool updates itself: **Settings > Updates > Check for updates**. Tick **Get 
 - **Menus:** open the Hunter's Dream menus anywhere (messenger shops, storage, level up, upgrade, blood gems, memory altar, repair, haze extractor...).
 - **Chalices:** give all chalices and ritual materials, cheap rituals, enter any altar's dungeon, warp to any layer, boss gates always open.
 - **Hotkeys:** a global hotkey for every action, grouped by tab, with duplicate keys flagged. Optional controller shortcut to close the game.
-- **Color schemes:** Old Hunters (teal, the default), Hunter's Dream, Cosmos, Cainhurst and Blood Moon, in Settings.
+- **Skins:** Old Hunters (teal, the default), Hunter's Dream, Cosmos, Cainhurst and Blood Moon, in Settings.
 
 Hover the **(i)** icons in the tool for details on each feature.
 

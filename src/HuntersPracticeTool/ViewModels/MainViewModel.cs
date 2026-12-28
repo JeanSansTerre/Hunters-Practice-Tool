@@ -47,7 +47,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public MainViewModel()
     {
         Settings = AppSettings.Load();
-        InitColorScheme();
+        SelectedColorScheme.Apply();
 
         foreach (var info in DebugFlagTable.All)
         {

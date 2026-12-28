@@ -682,29 +682,12 @@
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,12,0,0">
-                        <GroupBox Header="Color scheme">
-                            <ItemsControl ItemsSource="{Binding ColorSchemes}" Margin="0,2,-6,-6">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <RadioButton GroupName="ColorScheme" IsChecked="{Binding IsSelected}" Style="{StaticResource SchemeChoice}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <ItemsControl ItemsSource="{Binding Swatches}" VerticalAlignment="Center" Margin="0,0,10,0" Focusable="False">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate><Rectangle Width="15" Height="18" Fill="{Binding}"/></DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </RadioButton>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                        <GroupBox Header="Skins">
+                            <ComboBox ItemsSource="{Binding ColorSchemes}" SelectedItem="{Binding SelectedColorScheme}" Width="180" HorizontalAlignment="Left" Margin="0,2,0,0">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </GroupBox>
                         <GroupBox Header="Game">
                             <StackPanel>
