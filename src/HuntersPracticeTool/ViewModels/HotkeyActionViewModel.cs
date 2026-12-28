@@ -18,7 +18,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
 
     private static int _next;
     public int Index { get; }
-    /// <summary>Same order as the side tabs.</summary>
+    /// <summary>Same order as the main tabs.</summary>
     public int CategoryOrder => Array.IndexOf(Order, Category) is var i and >= 0 ? i : Order.Length;
     public static IReadOnlyList<string> Categories => Order;
     private static readonly string[] Order = { "Cheats", "Player", "Bosses", "World", "Warps", "Items", "Menus", "Chalices", "Game" };
@@ -26,7 +26,7 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     public string Id { get; }
     public string Name { get; }
 
-    /// <summary>The side tab the action's control sits on, for grouping the Hotkeys tab.</summary>
+    /// <summary>The main tab the action's control sits on, for grouping the Hotkeys tab.</summary>
     public string Category => Id switch
     {
         "Toggle.InfiniteItems" or "Toggle.NoEvade" or "Toggle.L3Jump" or "Toggle.InfinitePoise" or "Toggle.NoDamage"

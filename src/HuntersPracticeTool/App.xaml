@@ -28,9 +28,8 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <local:HasTextConverter x:Key="HasText"/>
 
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
-        </Style>
+        <!-- No app-wide TextBlock colour here: it would beat the colours that the tab, heading and button templates
+             set. Text takes its colour from the window (Foreground in MainWindow.xaml) or the control around it. -->
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
@@ -139,10 +138,11 @@
             </Setter>
         </Style>
 
-        <!-- Tabs inside a tab (Warps): dark strip, selected tab underlined in gold -->
+        <!-- Tabs inside a tab (Warps): dark strip, selected tab in the active tab colour -->
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="{StaticResource Bg}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -158,69 +158,68 @@
             </Setter>
         </Style>
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
                         <Border x:Name="b" Padding="9,6" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent">
-                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"
+                            <ContentPresenter x:Name="name" ContentSource="Header" TextElement.Foreground="{StaticResource Muted}"
                                               TextElement.FontWeight="SemiBold"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{StaticResource Fg}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Fg}"/>
                                 <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource ActiveTab}"/>
                                 <Setter TargetName="b" Property="Background" Value="{StaticResource Panel}"/>
-                                <Setter Property="Foreground" Value="{StaticResource ActiveTab}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{StaticResource ActiveTab}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Main tabs: sidebar on the left (milestone 5) -->
-        <Style x:Key="SideTab" TargetType="TabItem">
-            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <!-- Main tabs: along the top, like Tools of P and Demon's Tools Classic. Only the name is coloured:
+             a colour set on the tab itself would spread to its page. -->
+        <Style x:Key="MainTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="b" Padding="14,9" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
-                            <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="13.5"
-                                              TextElement.FontWeight="SemiBold"/>
+                        <Border x:Name="b" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="0,3,0,6">
+                            <ContentPresenter x:Name="name" ContentSource="Header" HorizontalAlignment="Center" TextElement.Foreground="{StaticResource Muted}"
+                                              TextElement.FontFamily="{StaticResource TitleFont}" TextElement.FontSize="18"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Fg}"/>
-                                <Setter TargetName="b" Property="Background" Value="{StaticResource Panel}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{StaticResource Fg}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource ActiveTab}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{StaticResource ActiveTab}"/>
                                 <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource ActiveTab}"/>
-                                <Setter TargetName="b" Property="Background" Value="{StaticResource Panel}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="SideTabs" TargetType="TabControl">
-            <Setter Property="ItemContainerStyle" Value="{StaticResource SideTab}"/>
+        <!-- One row of equal tabs across the window, so they never wrap (the window's MinWidth fits the longest name) -->
+        <Style x:Key="MainTabs" TargetType="TabControl">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource MainTab}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
-                        <Border BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
-                            <DockPanel>
-                                <Border DockPanel.Dock="Left" Width="118" Background="{StaticResource Sidebar}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
-                                    <StackPanel IsItemsHost="True" Margin="0,8"/>
-                                </Border>
-                                <ContentPresenter ContentSource="SelectedContent"/>
-                            </DockPanel>
-                        </Border>
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top">
+                                <Rectangle Height="1" Fill="{StaticResource Line}" VerticalAlignment="Bottom"/>
+                                <UniformGrid Rows="1" IsItemsHost="True"/>
+                            </Grid>
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </DockPanel>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
