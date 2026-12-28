@@ -6,7 +6,7 @@ It runs next to the game as its own window, finds the game by itself, and works 
 
 > **Offline practice only.** Don't use it while playing online.
 
-![Hunter's Practice Tool, Cheats tab](docs/screenshot.png)
+![Hunter's Practice Tool, Cheats tab](docs/cheats-tab.png)
 
 ## Download
 
