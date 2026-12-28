@@ -23,7 +23,7 @@ public sealed partial class GameConnection
 
     /// <summary>
     /// Kills the living spiders of one phase (0 to 2) that have landed, or all of them with <paramref name="landedOrNot"/>.
-    /// The wait matters: HP taken away before the drop leaves the forced drop animation to play over the death.
+    /// They're left alone until then so that the forced drop animation can't play over the death.
     /// Returns how many of the phase's spiders are in the game, and how many were killed now.
     /// </summary>
     public (int Found, int Killed) KillRomSpiders(int phase, bool landedOrNot)
