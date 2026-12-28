@@ -2,7 +2,7 @@ using HuntersPracticeTool.Game;
 
 namespace HuntersPracticeTool.ViewModels;
 
-/// <summary>Kills Rom's spiders as each phase begins, one switch per phase. Rom herself isn't touched.</summary>
+/// <summary>Kills Rom's spiders as they land, one switch per phase. Rom herself isn't touched.</summary>
 public sealed partial class MainViewModel
 {
     private readonly bool[] _killRomSpiders = new bool[GameConnection.RomPhases];
@@ -29,14 +29,37 @@ public sealed partial class MainViewModel
         OnPropertyChanged($"KillRomSpiders{phase + 1}");
     }
 
+    // A spider lands 2 to 3 s into the phase, plus its drop. After this long, don't wait for the landed flags.
+    private static readonly TimeSpan RomDropTime = TimeSpan.FromSeconds(8);
+    private readonly DateTime?[] _romPhaseSince = new DateTime?[GameConnection.RomPhases];
+    private readonly int[] _romKilled = new int[GameConnection.RomPhases];
+    private readonly bool[] _romMissingReported = new bool[GameConnection.RomPhases];
+
     private void TickRomSpiders(IReadOnlyList<BossInfo> bosses)
     {
-        if (!_killRomSpiders.Contains(true) || !bosses.Any(b => b.NameId == GameConnection.RomBarNameId)) return;
+        var fighting = _killRomSpiders.Contains(true) && bosses.Any(b => b.NameId == GameConnection.RomBarNameId);
         for (var phase = 0; phase < GameConnection.RomPhases; phase++)
         {
-            if (!_killRomSpiders[phase] || !_game.RomPhaseStarted(phase)) continue;
-            var killed = _game.KillRomSpiders(phase);
-            if (killed > 0) LastAction = $"Rom, phase {phase + 1}: {killed} spider{(killed == 1 ? "" : "s")} killed";
+            if (!fighting || !_killRomSpiders[phase] || !_game.RomPhaseStarted(phase))
+            {
+                _romPhaseSince[phase] = null;
+                _romKilled[phase] = 0;
+                _romMissingReported[phase] = false;
+                continue;
+            }
+            var since = _romPhaseSince[phase] ??= DateTime.UtcNow;
+            var late = DateTime.UtcNow - since > RomDropTime;
+            var (found, killed) = _game.KillRomSpiders(phase, landedOrNot: late);
+            if (killed > 0)
+            {
+                _romKilled[phase] += killed;
+                LastAction = $"Rom, phase {phase + 1}: {_romKilled[phase]} spider{(_romKilled[phase] == 1 ? "" : "s")} killed";
+            }
+            else if (late && found == 0 && !_romMissingReported[phase])
+            {
+                _romMissingReported[phase] = true;
+                LastAction = $"Rom, phase {phase + 1}: couldn't find the spiders";
+            }
         }
     }
 

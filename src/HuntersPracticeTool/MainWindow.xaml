@@ -310,7 +310,7 @@
                                           ToolTip="HP goes straight back after each hit. It stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
                                 <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
-                                            ToolTip="Rom at Moonside Lake: her 10 spiders of that phase die as soon as it begins. Rom isn't touched. Phase 2 begins at 75% of her HP, phase 3 at 50%.">
+                                            ToolTip="Rom at Moonside Lake: her 10 spiders of that phase die as they land. Rom isn't touched. Phase 2 begins at 75% of her HP, phase 3 at 50%.">
                                     <TextBlock Text="Kill Rom's spiders" VerticalAlignment="Center" Margin="0,0,12,0"/>
                                     <CheckBox Content="Phase 1" IsChecked="{Binding KillRomSpiders1}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                                     <CheckBox Content="Phase 2" IsChecked="{Binding KillRomSpiders2}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
