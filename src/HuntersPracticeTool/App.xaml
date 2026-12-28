@@ -124,7 +124,7 @@
             </Setter>
         </Style>
 
-        <!-- Tabs inside a tab (Warps): dark strip, selected tab in the active tab colour -->
+        <!-- Tabs inside a tab (Warps): dark strip, selected tab underlined in the active tab colour -->
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="{DynamicResource Bg}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -160,14 +160,14 @@
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource ActiveTab}"/>
                                 <Setter TargetName="b" Property="Background" Value="{DynamicResource Panel}"/>
-                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{DynamicResource ActiveTab}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{DynamicResource Fg}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Main tabs: along the top, like Tools of P and Demon's Tools Classic. Only the name is coloured:
+        <!-- Main tabs: along the top. The open one has an off-white name and a coloured underline (Romain). Only the name is coloured:
              a colour set on the tab itself would spread to its page. -->
         <Style x:Key="MainTab" TargetType="TabItem">
             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
@@ -184,7 +184,7 @@
                                 <Setter TargetName="name" Property="TextElement.Foreground" Value="{DynamicResource Fg}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{DynamicResource ActiveTab}"/>
+                                <Setter TargetName="name" Property="TextElement.Foreground" Value="{DynamicResource Fg}"/>
                                 <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource ActiveTab}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
