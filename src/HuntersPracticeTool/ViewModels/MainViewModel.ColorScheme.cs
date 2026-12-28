@@ -14,7 +14,7 @@ public sealed class ColorSchemeViewModel : ViewModelBase
         _isSelected = selected;
         _choose = choose;
         var colors = scheme.Load();
-        Swatches = new[] { "Bg", "Blood", "Teal", "ActiveTab", "Accent" }.Select(k => (Brush)colors[k]).ToList();
+        Swatches = new[] { "Bg", "Line", "Teal", "ActiveTab", "Accent" }.Select(k => (Brush)colors[k]).ToList();
     }
 
     public ColorScheme Scheme { get; }
