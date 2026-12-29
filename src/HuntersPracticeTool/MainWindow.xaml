@@ -62,20 +62,21 @@
                     </Ellipse>
                     <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusDetail}" VerticalAlignment="Center"/>
                     </DockPanel>
-                <WrapPanel Margin="0,8,0,0">
+                <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="Disable all" Command="{Binding AllFlagsOffCommand}" VerticalAlignment="Top" Margin="10,0,0,4" ToolTip="Turns every cheat off."/>
+                <WrapPanel>
                     <Button Content="Start game" Command="{Binding StartGameCommand}" Margin="0,0,6,4"/>
                     <Button Content="Start launcher" Command="{Binding StartLauncherCommand}" Margin="0,0,6,4"/>
                     <Button Content="Quitout" Command="{Binding QuitoutCommand}" Margin="0,0,6,4"/>
                     <Button Content="Close game" Command="{Binding CloseGameCommand}" Margin="0,0,10,4"/>
                     <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}" VerticalAlignment="Center"/>
                 </WrapPanel>
+                </DockPanel>
             </StackPanel>
         </Border>
 
         <!-- Footer: last action -->
         <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-            <Button DockPanel.Dock="Left" Content="Turn every cheat off" Command="{Binding AllFlagsOffCommand}" Background="{DynamicResource Danger}"
-                    VerticalAlignment="Top" Margin="0,0,10,0"/>
             <TextBox Text="{Binding LastAction, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Padding="0"
                      Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" TextWrapping="Wrap" VerticalAlignment="Center"
                      ToolTip="Select and Ctrl+C to copy"/>
@@ -117,22 +118,6 @@
                                 </ItemsControl>
                                 </StackPanel>
                             </GroupBox>
-                            <GroupBox Header="Status effects">
-                                <StackPanel>
-                                <CheckBox Content="Immune to slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
-                                <CheckBox Content="Immune to rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
-                                <CheckBox Content="Immune to frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
-                                </StackPanel>
-                            </GroupBox>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <GroupBox Header="Moves">
-                                <StackPanel>
-                                <CheckBox Content="Jump on L3" IsChecked="{Binding L3Jump}" ToolTip="Jump moves to L3 (click the left stick). B no longer jumps."/>
-                                <CheckBox Content="No roll / dash / backstep" IsChecked="{Binding NoEvade}" ToolTip="B still runs."/>
-                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                                </StackPanel>
-                            </GroupBox>
                             <GroupBox Header="Everyone (you and enemies)">
                                 <ItemsControl ItemsSource="{Binding EveryoneFlags}">
                                     <ItemsControl.ItemTemplate>
@@ -151,14 +136,58 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </GroupBox>
-                            <GroupBox Header="Quick position (same map only)">
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <GroupBox Header="Movement and speed">
                                 <StackPanel>
-                                    <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
-                                    <UniformGrid Rows="1" Margin="0,6,0,0">
-                                        <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
-                                        <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
-                                    </UniformGrid>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="136"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox Content="No clip" IsChecked="{Binding NoClip}" VerticalAlignment="Center" ToolTip="Fly through walls, no gravity. R2 (right trigger) goes up, L2 (left trigger) goes down; the left stick moves you, faster at higher speeds. The No clip up and down hotkeys move you 1.5 m."/>
+                                    <ContentControl Grid.Column="1" Content="{Binding NoClipSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="m/s" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Muted}"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="136"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" VerticalAlignment="Center" ToolTip="The whole game: 2 is twice as fast, 0.5 is half. Works best with uncapped FPS."/>
+                                    <ContentControl Grid.Column="1" Content="{Binding GameSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="x" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Muted}"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="136"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" VerticalAlignment="Center" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
+                                    <ContentControl Grid.Column="1" Content="{Binding CharSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="x" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Muted}"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="136"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" VerticalAlignment="Center" ToolTip="Speeds up or slows down every other character's animations"/>
+                                    <ContentControl Grid.Column="1" Content="{Binding EnemySpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="x" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Muted}"/>
+                                </Grid>
+                                <CheckBox Content="Enemy speed: lock-on target only" IsChecked="{Binding EnemySpeedTargetOnly}" ToolTip="Only the enemy you last locked on to (it keeps the speed after you unlock, until you lock on to another)"/>
+                                <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
                                 </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Moves">
+                                <StackPanel>
+                                <CheckBox Content="Jump on L3" IsChecked="{Binding L3Jump}" ToolTip="Jump moves to L3 (click the left stick). B no longer jumps."/>
+                                <CheckBox Content="No roll / dash / backstep" IsChecked="{Binding NoEvade}" ToolTip="B still runs."/>
+                                <TextBox Text="{Binding MovesStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="Status immunity">
+                                <StackPanel>
+                                <CheckBox Content="Slow poison" IsChecked="{Binding ImmuneSlowPoison}"/>
+                                <CheckBox Content="Rapid poison" IsChecked="{Binding ImmuneRapidPoison}"/>
+                                <CheckBox Content="Frenzy" IsChecked="{Binding ImmuneFrenzy}"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Header="New game">
+                                <WrapPanel>
+                                    <CheckBox Content="NG+7" IsChecked="{Binding StartInNgPlus7}" VerticalAlignment="Center" ToolTip="Tick before you create a character: it starts in NG+7 from the first area. Saves you load keep their own cycle. Stays on between sessions."/>
+                                    <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Muted}"/>
+                                    <TextBlock Text="{Binding CurrentCycleText}" VerticalAlignment="Center"/>
+                                </WrapPanel>
                             </GroupBox>
                         </StackPanel>
                     </Grid>
@@ -261,6 +290,15 @@
                                 </ItemsControl>
                             </StackPanel>
                         </GroupBox>
+                        <GroupBox Header="Save / load position (same map only)">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
+                                <UniformGrid Rows="1" Margin="0,6,0,0">
+                                    <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
+                                    <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </GroupBox>
                         <GroupBox Header="Equipment">
                             <StackPanel>
                                 <Grid>
@@ -281,7 +319,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="Bosses">
+            <TabItem Header="Enemies">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <!-- Two columns, so the tab fits without scrolling (Romain) -->
                     <Grid Margin="0,12,0,0">
@@ -357,65 +395,6 @@
                         </GroupBox>
                         </StackPanel>
                     </Grid>
-                </ScrollViewer>
-            </TabItem>
-            <TabItem Header="World">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,12,0,0">
-                        <GroupBox Header="No clip">
-                            <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" VerticalAlignment="Center"/>
-                                <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
-                                <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
-                                <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
-                                <ContentControl Content="{Binding NoClipSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                <TextBlock Text="m/s" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
-                            </StackPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Speed">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" >
-                                    <StackPanel Orientation="Horizontal" MinWidth="130" Margin="0,0,10,0" VerticalAlignment="Center"><CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Works best with uncapped FPS."/></StackPanel>
-                                    <ContentControl Content="{Binding GameSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
-                                    <ContentControl Content="{Binding CharSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down every other character's animations"/>
-                                    <ContentControl Content="{Binding EnemySpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
-                                    <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
-                                    <CheckBox Content="Lock-on target only" IsChecked="{Binding EnemySpeedTargetOnly}" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Only the enemy you last locked on to (it keeps the speed after you unlock, until you lock on to another)"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Debug views" Tag="The developers' own debug drawing, left in the game. Map collision may need an area reload.">
-                            <StackPanel>
-                                <ItemsControl ItemsSource="{Binding DebugViews}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ColumnFirstGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="New game">
-                            <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="New characters start in NG+7" IsChecked="{Binding StartInNgPlus7}" VerticalAlignment="Center" ToolTip="Tick before you create a character: it starts in NG+7 from the first area. Saves you load keep their own cycle"/>
-                                <TextBlock Text="This character:" VerticalAlignment="Center" Margin="18,0,6,0" Foreground="{DynamicResource Muted}"/>
-                                <TextBlock Text="{Binding CurrentCycleText}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </GroupBox>
-                        <TextBox Text="{Binding UtilityStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="6,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
-                    </StackPanel>
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="Warps">
@@ -580,6 +559,25 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="Debug">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,12,0,0">
+                        <GroupBox Header="Debug views" Tag="The developers' own debug drawing, left in the game. Map collision may need an area reload.">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding DebugViews}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ColumnFirstGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" ToolTip="{Binding Hint}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Text="{Binding DebugViewStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0" ToolTip="Select and Ctrl+C to copy"/>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
             <TabItem Header="Chalices">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,12,0,0">
@@ -634,10 +632,10 @@
                 <DockPanel Margin="0,12,0,0">
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
-                        <CheckBox Content="Only while the game or this tool is in front" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
+                        <CheckBox Content="Only in the game" IsChecked="{Binding HotkeysOnlyInGame}" ToolTip="Ticked: hotkeys work only while the game or this tool is in front. Unticked: they work whatever window is in front."/>
                         <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
                         <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
-                        <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
+                        <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click a key to change it, then press the new one (Ctrl/Alt/Shift allowed). Esc cancels, Backspace or Delete clears it. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
                     </StackPanel>
                     <TabControl ItemsSource="{Binding HotkeyTabs}" SelectedIndex="0">
                         <TabControl.ItemTemplate>
@@ -647,28 +645,19 @@
                             <DataTemplate>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding View}" Margin="0,6,0,0">
-                                    
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><local:ColumnFirstGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="0,3">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="130"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <Grid Margin="0,2,14,2">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="112"/></Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding BindingText}" VerticalAlignment="Center"
-                                                           Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
-                                                <Button Grid.Column="2" Content="Set" Focusable="False"
-                                                        Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"/>
-                                                <Button Grid.Column="3" Content="Clear" Margin="0" Focusable="False"
-                                                        Command="{Binding DataContext.ClearHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"/>
+                                                <Button Grid.Column="1" Focusable="False" Padding="4,3" Margin="0" FontWeight="Normal" VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                    <TextBlock Text="{Binding BindingText}" ToolTip="{Binding BindingText}" Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
+                                                </Button>
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>

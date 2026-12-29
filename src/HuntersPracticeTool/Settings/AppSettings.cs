@@ -29,8 +29,9 @@ public sealed class AppSettings
     public bool GamepadCloseCombo { get; set; } = true;
     /// <summary>ColorScheme.Id; null is the default scheme.</summary>
     public string? ColorScheme { get; set; }
-    public bool AlwaysOnTop { get; set; } = true;
-    public bool HotkeysOnlyWhenGameFocused { get; set; } = true;
+    public bool AlwaysOnTop { get; set; }
+    /// <summary>"Only in the game", unticked by default (Romain). New name: older files hold a true nobody chose.</summary>
+    public bool HotkeysOnlyInGame { get; set; }
     public bool HotkeysEnabled { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
@@ -65,6 +66,8 @@ public sealed class AppSettings
     /// <summary>Boss HP window background opacity, 0.2 to 1.</summary>
     public double BossWindowOpacity { get; set; } = 0.6;
     public List<HuntersPracticeTool.Game.CustomWarp> CustomWarps { get; set; } = new();
+    /// <summary>The Player tab's Save / load position, kept between sessions.</summary>
+    public HuntersPracticeTool.Game.SavedPosition? Position { get; set; }
     public double? BossWindowWidth { get; set; }
     public double? BossWindowHeight { get; set; }
 

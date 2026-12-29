@@ -16,7 +16,7 @@ public sealed partial class MainViewModel
         for (var i = 0; i < GameConnection.RomPhases; i++)
         {
             var phase = i;
-            HotkeyActions.Add(new HotkeyActionViewModel($"Toggle.BossRomSpiders{phase + 1}", $"Toggle: Kill Rom's spiders, phase {phase + 1}",
+            HotkeyActions.Add(new HotkeyActionViewModel($"Toggle.BossRomSpiders{phase + 1}", $"Kill Rom's spiders, phase {phase + 1}",
                 () => SetKillRomSpiders(phase, !_killRomSpiders[phase])));
         }
     }
