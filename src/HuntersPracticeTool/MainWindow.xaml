@@ -477,7 +477,7 @@
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <WrapPanel Visibility="{Binding IsItemList, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="How many" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Muted}"/>
-                            <Grid Width="90" Margin="0,2">
+                            <Grid Width="66" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemCount, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemCountBox"
@@ -485,7 +485,7 @@
                                     <RepeatButton Grid.Column="1" Content="▲" Tag="ItemCountBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemCountBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
-                            <ListBox ItemsSource="{Binding WeaponVariants}" SelectedIndex="{Binding WeaponVariant}" Margin="16,0,0,0" VerticalAlignment="Center"
+                            <ListBox ItemsSource="{Binding WeaponVariants}" SelectedIndex="{Binding WeaponVariant}" Margin="10,0,0,0" VerticalAlignment="Center"
                                      Visibility="{Binding ShowVariants, Converter={StaticResource BoolToVis}}" ToolTip="Normal, Lost or Uncanny version of the weapon">
                                 <ListBox.ItemsPanel>
                                     <ItemsPanelTemplate>
@@ -493,9 +493,9 @@
                                     </ItemsPanelTemplate>
                                 </ListBox.ItemsPanel>
                             </ListBox>
-                            <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="16,0,6,0" Foreground="{DynamicResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="Upgrade" VerticalAlignment="Center" Margin="10,0,6,0" Foreground="{DynamicResource Muted}" Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}"/>
                             <ContentControl Visibility="{Binding IsWeapon, Converter={StaticResource BoolToVis}}">
-                                <Grid Width="90" Margin="0,2">
+                                <Grid Width="66" Margin="0,2">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                     <TextBox Text="{Binding ItemLevel, UpdateSourceTrigger=PropertyChanged}" Grid.RowSpan="2" MouseWheel="Spin_Wheel" Tag="ItemLevelBox"
@@ -504,7 +504,7 @@
                                     <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="ItemLevelBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                 </Grid>
                             </ContentControl>
-                            <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="16,2,0,2" MinWidth="80"/>
+                            <Button Content="Give" Command="{Binding GiveItemCommand}" Margin="10,2,0,2" MinWidth="64"/>
                         </WrapPanel>
                         <TextBox Text="{Binding ItemStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}" TextWrapping="Wrap" Margin="0,6,0,0" Padding="0"/>
                     </StackPanel>
