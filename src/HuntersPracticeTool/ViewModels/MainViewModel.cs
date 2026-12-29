@@ -345,12 +345,21 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         f.IsChecked = !f.IsChecked;
     }
 
+    /// <summary>Every switch that makes a fight or a run different from the normal game. Add new cheats here. Left alone:
+    /// button changes (jump on L3, no roll), windows, debug views, chalice helpers and the NG+7 start.</summary>
     private void DisableAllFlags()
     {
         foreach (var f in AllFlags) if (f.IsChecked) f.IsChecked = false;
+        NoDamage = false;
+        InfinitePoise = false;
         InfiniteItemsOn = false;
+        ImmuneSlowPoison = ImmuneRapidPoison = ImmuneFrenzy = false;
         BossesCantDie = false;
         BossesRefillHp = false;
+        for (var phase = 0; phase < GameConnection.RomPhases; phase++) SetKillRomSpiders(phase, false);
+        RepeatAction = false;
+        NoClip = false;
+        GameSpeedOn = CharSpeedOn = EnemySpeedOn = false;
         LastAction = "Every cheat turned off";
     }
 
