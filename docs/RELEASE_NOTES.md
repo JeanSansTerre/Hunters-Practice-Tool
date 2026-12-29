@@ -4,6 +4,10 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
 
 ### New in this version
 
+- Fixed: **Turn every cheat off** now really covers every cheat. It left on the Rom spider switches, no damage, infinite poise, the status immunities, repeat last action, no clip and the speed switches.
+
+### New in 1.0.418
+
 - **Rom, the Vacuous Spider:** kill her small spiders automatically, with a separate switch (and hotkey) for phase 1, 2 and 3. In the Bosses tab.
 - **Tabs along the top** instead of a side bar, so each page gets the full width.
 - **Skins:** Old Hunters (the default), Hunter's Dream, Cosmos, Cainhurst and Blood Moon. Pick one in Settings.
