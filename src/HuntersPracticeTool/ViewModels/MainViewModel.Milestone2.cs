@@ -128,7 +128,7 @@ public sealed partial class MainViewModel
             if (value == _bossesCantDie) return;
             _bossesCantDie = value;
             if (!value && !_bossesRefillHp) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses no death: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no death: " + (value ? "ON" : "OFF") + WhenGameRuns;
             OnPropertyChanged();
         }
     }
@@ -149,7 +149,7 @@ public sealed partial class MainViewModel
             _bossesRefillHp = value;
             _hpHold.Clear(); _linkedHold.Clear();
             if (!value && !_bossesCantDie) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF") + WhenGameRuns;
             OnPropertyChanged();
         }
     }
@@ -307,8 +307,9 @@ public sealed partial class MainViewModel
         TargetSummary = "Not locked on";
         BossSummary = "No boss bar";
         EchoesText = "-";
-        if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
-        if (_bossesRefillHp) { _bossesRefillHp = false; _hpHold.Clear(); _linkedHold.Clear(); OnPropertyChanged(nameof(BossesRefillHp)); }
+        // The boss cheats stay ticked; what they remember is about characters of the closed game.
+        _hpHold.Clear(); _linkedHold.Clear();
+        _linkedCache = new(); _linkedAt = DateTime.MinValue;
     }
 
     private void DisposeMilestone2()

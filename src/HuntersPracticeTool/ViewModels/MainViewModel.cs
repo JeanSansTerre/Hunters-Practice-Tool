@@ -85,7 +85,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         InstallUpdateCommand = new RelayCommand(() => _ = InstallUpdateAsync(), () => _update is not null && !_updating);
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
-        AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
+        AllFlagsOffCommand = new RelayCommand(DisableAllFlags);
         CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
         QuitoutCommand = new RelayCommand(() => DoQuitout(), () => IsAttached);
         RecordHotkeyCommand = new RelayCommand(p => StartRecording(p as HotkeyActionViewModel));
@@ -185,14 +185,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         set
         {
             if (value == _infiniteItemsOn) return;
-            if (value)
+            // Before a save is loaded there is no item table yet: TickKeepCheats turns it on then.
+            if (value && FirstLoadDone && _game.IsAttached)
             {
                 var error = _infiniteItems.Enable(_game);
                 if (error is not null) { LastAction = "Infinite items: " + error; OnPropertyChanged(); return; }
             }
-            else _infiniteItems.Disable(_game);
+            else if (!value) _infiniteItems.Disable(_game);
             _infiniteItemsOn = value;
-            LastAction = "Infinite items: " + (value ? "ON" : "OFF");
+            LastAction = "Infinite items: " + (value ? "ON" : "OFF") + (value && !FirstLoadDone ? " (applies once a save is loaded)" : "");
             OnPropertyChanged();
         }
     }
@@ -274,9 +275,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             PositionText = "-";
         }
 
-        foreach (var f in AllFlags)
-            if (_game.TryReadFlag(f.Info, out var on)) f.SyncFromGame(on);
-
+        TickKeepCheats(p.Valid);
         TickMilestone2();
         TickChalices();
         TickNewGameCycle();
@@ -304,7 +303,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         IsAttached = true;
         ImageBaseText = $"0x{_game.ImageBase:X}";
-        foreach (var f in AllFlags) f.IsAvailable = true;
         if (StartInNgPlus7 && ApplyNewGameCycle(true) is { } cycleStatus) UtilityStatus = cycleStatus;
         CommandManagerInvalidate();
     }
@@ -313,16 +311,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         _game.Detach();
         _infiniteItems.Forget();
-        _infiniteItemsOn = false;
-        OnPropertyChanged(nameof(InfiniteItemsOn));
+        ResetKeepCheats();
         IsAttached = false;
         StatusText = "Game closed. Waiting for it to start...";
         StatusDetail = StatusText;
         ImageBaseText = "-";
         HpText = StaminaText = PositionText = "-";
         HpFraction = 0;
-        foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
         DetachMilestone2();
+        DetachPlayerTools();
         DetachChalices();
         DetachItems();
         CommandManagerInvalidate();
@@ -334,8 +331,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private bool WriteFlag(DebugFlagInfo info, bool value)
     {
-        var ok = _game.WriteFlag(info, value);
-        LastAction = ok ? $"{info.Name}: {(value ? "ON" : "OFF")}" : $"Could not change {info.Name} (game not attached?)";
+        // With the game off the tick is kept, and written once a character is loaded.
+        var ok = _game.WriteFlag(info, value) || !_game.IsAttached;
+        LastAction = ok ? $"{info.Name}: {(value ? "ON" : "OFF")}{WhenGameRuns}" : $"Could not change {info.Name}";
         return ok;
     }
 

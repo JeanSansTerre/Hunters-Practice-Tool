@@ -6,7 +6,6 @@ public sealed class FlagViewModel : ViewModelBase
 {
     private readonly Func<DebugFlagInfo, bool, bool> _write;
     private bool _isChecked;
-    private bool _isAvailable;
 
     public FlagViewModel(DebugFlagInfo info, Func<DebugFlagInfo, bool, bool> write)
     {
@@ -20,7 +19,7 @@ public sealed class FlagViewModel : ViewModelBase
         ? "\nConfirmed working on LanternEngine."
         : "\nNot confirmed yet in Bloodborne: please report what it does.");
 
-    /// <summary>Bound to the checkbox. Changing it writes to the game.</summary>
+    /// <summary>Bound to the checkbox. Changing it writes to the game, or waits for it when it is off.</summary>
     public bool IsChecked
     {
         get => _isChecked;
@@ -31,12 +30,6 @@ public sealed class FlagViewModel : ViewModelBase
             _isChecked = value;
             OnPropertyChanged();
         }
-    }
-
-    public bool IsAvailable
-    {
-        get => _isAvailable;
-        set => Set(ref _isAvailable, value);
     }
 
     /// <summary>Update from the game's actual value without writing (e.g. changed from the debug menu).</summary>
