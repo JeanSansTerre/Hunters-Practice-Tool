@@ -12,6 +12,7 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
   - **Disable all** is at the top right.
   - On the Hotkeys tab, click a key to change it. Backspace or Delete clears it.
 - **No clip: R2 now goes up and L2 goes down** (it was the other way round).
+- **Large icon and title** at the top, like Tools of P.
 - **Smaller window, packed tighter:** less empty space, and no tab scrolls at the normal size.
 - **Hotkeys work whatever window is in front.** Tick **Only in the game** on the Hotkeys tab if you don't want that.
 - Your saved position is kept when you close the tool.

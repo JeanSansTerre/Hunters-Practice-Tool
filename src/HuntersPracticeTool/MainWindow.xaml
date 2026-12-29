@@ -7,7 +7,7 @@
         Topmost="{Binding AlwaysOnTop}" BorderBrush="{DynamicResource Line}" BorderThickness="1" StateChanged="Window_StateChanged">
     <!-- Own title bar, merged into the header like Demon's Tools Classic (Romain, M5): the header's title row drags the window. -->
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+        <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
         <!-- Speed spin box (ViewModels.SpeedSpin): ▲▼ or wheel step through presets, or type a value and press Enter. -->
@@ -29,26 +29,26 @@
         <!-- Header: connection -->
         <Border DockPanel.Dock="Top" Background="Transparent" Padding="0" Margin="0,0,0,4">
             <StackPanel>
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,-4,-4,0" WindowChrome.IsHitTestVisibleInChrome="True">
+                <!-- Same header as Tools of P (Romain): a large icon and title, the connection under it. -->
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="26"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,-4,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Button Content="&#xE921;" Style="{StaticResource CaptionButton}" Click="Minimize_Click" ToolTip="Minimize"/>
                         <Button Content="&#xE922;" Style="{StaticResource CaptionButton}" Click="Maximize_Click" ToolTip="Maximize / restore"/>
                         <Button Content="&#xE8BB;" Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"/>
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True">
                         <TextBlock Text="{Binding Version}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button Content="Check for updates" Command="{Binding CheckUpdatesCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding NoUpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                         <Button Content="{Binding UpdateButtonText}" Command="{Binding InstallUpdateCommand}" Padding="8,2" Margin="0" FontSize="11"
                                 Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Image Source="pack://application:,,,/app64.png" Width="22" Height="22" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="18" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </DockPanel>
-                    <DockPanel Margin="0,6,0,0">
-                    <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center">
+                    <Image Grid.RowSpan="2" Source="pack://application:,,,/app64.png" Width="36" Height="36" Margin="0,0,10,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Grid.Column="1" Text="Hunter's Practice Tool" FontFamily="{StaticResource TitleFont}" FontSize="25" LineHeight="26" LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource Accent}"/>
+                    <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3">
+                    <Ellipse DockPanel.Dock="Left" Width="8" Height="8" Margin="1,1,6,0" VerticalAlignment="Center">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
                                 <Setter Property="Fill" Value="#A04545"/>
@@ -60,8 +60,9 @@
                             </Style>
                         </Ellipse.Style>
                     </Ellipse>
-                    <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusDetail}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusDetail}" VerticalAlignment="Center"/>
                     </DockPanel>
+                </Grid>
                 <DockPanel Margin="0,8,0,0">
                 <Button DockPanel.Dock="Right" Content="Disable all" Command="{Binding AllFlagsOffCommand}" VerticalAlignment="Top" Margin="10,0,0,4" ToolTip="Turns every cheat off."/>
                 <WrapPanel>
@@ -214,7 +215,6 @@
                                     <Grid.RowDefinitions>
                                         <RowDefinition/>
                                         <RowDefinition/>
-                                        <RowDefinition/>
                                     </Grid.RowDefinitions>
                                     <TextBlock Text="HP" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
                                     <Grid Grid.Row="0" Grid.Column="1" Margin="0,2">
@@ -244,8 +244,8 @@
                                         <RepeatButton Grid.Column="1" Content="▲" Tag="EchoesBox" Click="Spin_Up" Style="{StaticResource SpinButton}"/>
                                         <RepeatButton Grid.Column="1" Grid.Row="1" Content="▼" Tag="EchoesBox" Click="Spin_Down" Style="{StaticResource SpinButton}"/>
                                     </Grid>
-                                    <TextBlock Grid.Row="2" Text="Insight" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource Muted}"/>
-                                    <Grid Grid.Row="2" Grid.Column="1" Margin="0,2" DataContext="{Binding Insight}">
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Insight" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0" Foreground="{DynamicResource Muted}"/>
+                                    <Grid Grid.Row="1" Grid.Column="2" Width="76" HorizontalAlignment="Left" Margin="66,2,0,2" DataContext="{Binding Insight}">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="22"/></Grid.ColumnDefinitions>
 <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
                                         <TextBox Text="{Binding Box, UpdateSourceTrigger=PropertyChanged}" MaxLength="2" Grid.RowSpan="2" MouseWheel="Stat_Wheel"
@@ -290,32 +290,36 @@
                                 </ItemsControl>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Header="Save / load position (same map only)">
-                            <StackPanel>
-                                <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
-                                <UniformGrid Rows="1" Margin="0,6,0,0">
-                                    <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
-                                    <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
-                                </UniformGrid>
-                            </StackPanel>
-                        </GroupBox>
-                        <GroupBox Header="Equipment">
-                            <StackPanel>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                                    <TextBlock Text="Right hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
-                                    <Button Grid.Column="1" Content="Repair" Command="{Binding RepairWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
-                                    <Button Grid.Column="2" Content="Break" Command="{Binding BreakWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
-                                    <TextBlock Grid.Row="1" Text="Left hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
-                                    <Button Grid.Row="1" Grid.Column="1" Content="Repair" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
-                                    <Button Grid.Row="1" Grid.Column="2" Content="Break" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
-                                    <TextBlock Grid.Row="2" Text="Blood Bullets" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
-                                    <Button Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Content="Give 5" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,0,2" HorizontalAlignment="Left" MinWidth="80"/>
-                                </Grid>
-                                <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
-                            </StackPanel>
-                        </GroupBox>
+                        <!-- Side by side, so the tab fits without scrolling (Romain) -->
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <GroupBox Header="Equipment" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                        <TextBlock Text="Right hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
+                                        <Button Grid.Column="1" Content="Repair" Command="{Binding RepairWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
+                                        <Button Grid.Column="2" Content="Break" Command="{Binding BreakWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your right hand to 0"/>
+                                        <TextBlock Grid.Row="1" Text="Left hand weapon" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
+                                        <Button Grid.Row="1" Grid.Column="1" Content="Repair" Command="{Binding RepairLeftWeaponCommand}" Margin="0,2,6,2" MinWidth="80"/>
+                                        <Button Grid.Row="1" Grid.Column="2" Content="Break" Command="{Binding BreakLeftWeaponCommand}" Margin="0,2,0,2" MinWidth="80" ToolTip="Sets the durability of the weapon in your left hand to 0"/>
+                                        <TextBlock Grid.Row="2" Text="Blood Bullets" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="0,0,12,0"/>
+                                        <Button Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Content="Give 5" Command="{Binding GiveBloodBulletsCommand}" Margin="0,2,0,2" HorizontalAlignment="Left" MinWidth="80"/>
+                                    </Grid>
+                                    <TextBox Text="{Binding PlayerToolStatus, Mode=OneWay}" IsReadOnly="True" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Muted}" CaretBrush="{DynamicResource Fg}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0" Padding="0"/>
+                                </StackPanel>
+                            </GroupBox>
+                            <GroupBox Grid.Column="2" Header="Position (same map only)" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap"><Run Text="Saved:" Foreground="{DynamicResource Muted}"/> <Run Text="{Binding SavedPositionText, Mode=OneWay}"/></TextBlock>
+                                    <UniformGrid Rows="1" Margin="0,6,0,0">
+                                        <Button Content="Save position" Command="{Binding SavePositionCommand}"/>
+                                        <Button Content="Load position" Command="{Binding LoadPositionCommand}" Margin="0"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </GroupBox>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -633,8 +637,8 @@
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                         <CheckBox Margin="0,2,16,2" Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
                         <CheckBox Margin="0,2,16,2" Content="Only in the game" IsChecked="{Binding HotkeysOnlyInGame}" ToolTip="Ticked: hotkeys work only while the game or this tool is in front. Unticked: they work whatever window is in front."/>
-                        <CheckBox Margin="0,2,16,2" Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
-                        <CheckBox Margin="0,2,16,2" Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
+                        <CheckBox Margin="0,2,16,2" Content="Back + Start closes the game" IsChecked="{Binding GamepadCloseCombo}" ToolTip="On the controller. It asks first: A = yes, B = no."/>
+                        <CheckBox Margin="0,2,16,2" Content="Only show actions with a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
                         <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click a key to change it, then press the new one (Ctrl/Alt/Shift allowed). Esc cancels, Backspace or Delete clears it. Keys still reach the game, so pick keys the game doesn't use."/>
                     </WrapPanel>
                     <TabControl ItemsSource="{Binding HotkeyTabs}" SelectedIndex="0">
@@ -654,7 +658,7 @@
                                                     <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding Conflict}" Foreground="#E07A7A" FontSize="11" TextWrapping="Wrap" Visibility="{Binding HasConflict, Converter={StaticResource BoolToVis}}"/>
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Focusable="False" Padding="4,1" Margin="0" FontWeight="Normal" VerticalAlignment="Center"
+                                                <Button Grid.Column="1" Focusable="False" Padding="4,0" Margin="0" FontWeight="Normal" VerticalAlignment="Center"
                                                         Command="{Binding DataContext.RecordHotkeyCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
                                                     <TextBlock Text="{Binding BindingText}" ToolTip="{Binding BindingText}" Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
                                                 </Button>
@@ -680,13 +684,11 @@
                         </GroupBox>
                         <GroupBox Header="Game">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/></StackPanel>
-                                <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
-                                <Button Content="Choose..." Command="{Binding BrowseGameCommand}" HorizontalAlignment="Left"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/></StackPanel>
-                                <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,6"/>
-                                <Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" HorizontalAlignment="Left"/>
-                                <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="Start game runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Bloodborne.exe&#10;Mrsuss60: run.bat"/><Button Content="Choose..." Command="{Binding BrowseGameCommand}" Margin="10,0,0,0"/></StackPanel>
+                                <TextBlock Text="{Binding GameExePath}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"><TextBlock Text="Start launcher runs:" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" Tag="LanternEngine: Lantern Engine.exe&#10;Mrsuss60: BloodborneLauncher.exe"/><Button Content="Choose..." Command="{Binding BrowseLauncherCommand}" Margin="10,0,0,0"/></StackPanel>
+                                <TextBlock Text="{Binding LauncherExePath}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding ScriptFileStatus}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             </StackPanel>
                         </GroupBox>
                         <GroupBox Header="Updates" Tag="The tool updates itself from the latest release on GitHub.">
