@@ -134,8 +134,8 @@ public sealed partial class MainViewModel
         _chalicesInit = true;
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Cheap chalice rituals", () => FreeRituals = !FreeRituals));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Repeat last action", () => RepeatAction = !RepeatAction));
-        HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
-        HotkeyActions.Add(new HotkeyActionViewModel("Chalice.OpenGates", "Open boss gates (current dungeon)", () => OpenGatesCommand.Execute(null)));
+        HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Pick next attack", RepeatPickAgain));
+        HotkeyActions.Add(new HotkeyActionViewModel("Chalice.OpenGates", "Open boss gates", () => OpenGatesCommand.Execute(null)));
     }
 
     private DateTime _chaliceLast;

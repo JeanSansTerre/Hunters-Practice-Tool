@@ -58,7 +58,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         // Hotkey actions. No default keys: the user binds what they want.
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
-        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
+        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (Player tab value)", () => SetHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Infinite items", () => InfiniteItemsOn = !InfiniteItemsOn));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Disable all", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
