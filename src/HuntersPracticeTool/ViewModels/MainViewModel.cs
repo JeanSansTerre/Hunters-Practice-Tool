@@ -59,7 +59,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         // Hotkey actions. No default keys: the user binds what they want.
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => InfiniteItemsOn = !InfiniteItemsOn));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
         HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
@@ -337,11 +337,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         return ok;
     }
 
-    private void ToggleFlag(FlagViewModel f)
-    {
-        if (!IsAttached) return;
-        f.IsChecked = !f.IsChecked;
-    }
+    private void ToggleFlag(FlagViewModel f) => f.IsChecked = !f.IsChecked;
 
     /// <summary>Every switch that makes a fight or a run different from the normal game. Add new cheats here. Left alone:
     /// button changes (jump on L3, no roll), windows, debug views, chalice helpers and the NG+7 start.</summary>
@@ -654,18 +650,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (!HotkeysEnabled || !IsAttached) return;
-        if (HotkeysOnlyWhenGameFocused && !GameIsFocused()) return;
+        if (!HotkeysEnabled) return;
+        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+        var gameInFront = pid != 0 && pid == (uint)_game.ProcessId;
+        var toolInFront = pid == (uint)Environment.ProcessId;
+        if (HotkeysOnlyWhenGameFocused && !gameInFront && !toolInFront) return;
+        if (toolInFront && TypesText(chord)) return;
 
-        foreach (var a in HotkeyActions.Where(a => a.Matches(chord)))
+        // With the game off, only what can be set beforehand (Romain): the cheats and other switches.
+        foreach (var a in HotkeyActions.Where(a => a.Matches(chord) && (IsAttached || a.WorksWithGameOff)))
             a.Run();
     }
 
-    private bool GameIsFocused()
-    {
-        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
-        return pid != 0 && pid == (uint)_game.ProcessId;
-    }
+    /// <summary>The key goes into one of the tool's own text boxes (a number, a search), so it isn't a hotkey.</summary>
+    private static bool TypesText(KeyChord chord) =>
+        System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase { IsReadOnly: false }
+        && !chord.Ctrl && !chord.Alt && chord.Key is not (>= 0x70 and <= 0x87); // F1 to F24
 
     public void Dispose()
     {

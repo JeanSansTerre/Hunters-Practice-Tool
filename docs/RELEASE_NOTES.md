@@ -5,6 +5,7 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
 ### New in this version
 
 - **Set your cheats before starting the game.** Every cheat can be ticked with the game off, stays ticked when the game closes, and is applied again once you load a save. Closing the tool clears them.
+- **Hotkeys set cheats with the game off too**, and work while the tool's own window is in front.
 
 ### New in 1.0.422
 

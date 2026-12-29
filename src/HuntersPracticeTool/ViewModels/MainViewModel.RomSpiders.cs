@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
         {
             var phase = i;
             HotkeyActions.Add(new HotkeyActionViewModel($"Toggle.BossRomSpiders{phase + 1}", $"Toggle: Kill Rom's spiders, phase {phase + 1}",
-                () => { if (IsAttached) SetKillRomSpiders(phase, !_killRomSpiders[phase]); }));
+                () => SetKillRomSpiders(phase, !_killRomSpiders[phase])));
         }
     }
 

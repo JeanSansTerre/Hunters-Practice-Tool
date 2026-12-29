@@ -634,7 +634,7 @@
                 <DockPanel Margin="0,12,0,0">
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
-                        <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
+                        <CheckBox Content="Only while the game or this tool is in front" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
                         <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
                         <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
                         <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>
