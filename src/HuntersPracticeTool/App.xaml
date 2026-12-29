@@ -19,7 +19,7 @@
 
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Margin" Value="0,2"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -63,7 +63,7 @@
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
             <Setter Property="Background" Value="{DynamicResource Blood}"/>
-            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Padding" Value="10,4"/>
             <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -96,24 +96,28 @@
             </Setter>
         </Style>
 
-        <!-- Group boxes: misty panel, old gold serif header; Tag="..." adds an (i) info icon whose tooltip is that text -->
+        <!-- Groups: a gold serif header and a fading line, no box around them, packed like Tools of P (Romain).
+             Tag="..." adds an (i) info icon whose tooltip is that text. -->
         <Style TargetType="GroupBox">
             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="Padding" Value="12,4,12,10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Padding" Value="0,3,0,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="GroupBox">
-                        <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,7,12,0">
-                                    <ContentPresenter ContentSource="Header" TextElement.Foreground="{DynamicResource Accent}"
-                                                      TextElement.FontFamily="{StaticResource TitleFont}" TextElement.FontSize="17" VerticalAlignment="Center"/>
-                                    <ContentControl x:Name="info" Style="{DynamicResource Info}" Tag="{TemplateBinding Tag}" Margin="8,1,0,0" Visibility="Collapsed"/>
-                                </StackPanel>
-                                <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top">
+                                <ContentPresenter ContentSource="Header" TextElement.Foreground="{DynamicResource Accent}"
+                                                  TextElement.FontFamily="{StaticResource TitleFont}" TextElement.FontSize="16" VerticalAlignment="Center"/>
+                                <ContentControl x:Name="info" Style="{DynamicResource Info}" Tag="{TemplateBinding Tag}" Margin="8,1,0,0" Visibility="Collapsed"/>
+                                <Rectangle Height="1" Fill="{DynamicResource Teal}" VerticalAlignment="Center" Margin="8,3,0,0">
+                                    <Rectangle.OpacityMask>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#B0000000" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush>
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
                             </DockPanel>
-                        </Border>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                        </DockPanel>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource HasText}}" Value="True">
                                 <Setter TargetName="info" Property="Visibility" Value="Visible"/>
@@ -149,7 +153,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="b" Padding="9,6" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent">
+                        <Border x:Name="b" Padding="9,4" Background="Transparent" BorderThickness="0,0,0,3" BorderBrush="Transparent">
                             <ContentPresenter x:Name="name" ContentSource="Header" TextElement.Foreground="{DynamicResource Muted}"
                                               TextElement.FontWeight="SemiBold"/>
                         </Border>
@@ -175,9 +179,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="b" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="0,3,0,6">
+                        <Border x:Name="b" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="6,1,6,4" Margin="0,0,1,0">
                             <ContentPresenter x:Name="name" ContentSource="Header" HorizontalAlignment="Center" TextElement.Foreground="{DynamicResource Muted}"
-                                              TextElement.FontFamily="{StaticResource TitleFont}" TextElement.FontSize="18"/>
+                                              TextElement.FontFamily="{StaticResource TitleFont}" TextElement.FontSize="17"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -192,7 +196,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- One row of equal tabs across the window, so they never wrap (the window's MinWidth fits the longest name) -->
+        <!-- One row of tabs, side by side from the left as in Tools of P; they never wrap (the window's MinWidth fits the longest name) -->
         <Style x:Key="MainTabs" TargetType="TabControl">
             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
             <Setter Property="ItemContainerStyle" Value="{StaticResource MainTab}"/>
@@ -202,7 +206,7 @@
                         <DockPanel>
                             <Grid DockPanel.Dock="Top">
                                 <Rectangle Height="1" Fill="{DynamicResource Line}" VerticalAlignment="Bottom"/>
-                                <UniformGrid Rows="1" IsItemsHost="True"/>
+                                <StackPanel Orientation="Horizontal" IsItemsHost="True"/>
                             </Grid>
                             <ContentPresenter ContentSource="SelectedContent"/>
                         </DockPanel>
@@ -365,7 +369,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" Background="Transparent" Padding="8,4">
+                        <Border x:Name="Bd" Background="Transparent" Padding="8,2">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
