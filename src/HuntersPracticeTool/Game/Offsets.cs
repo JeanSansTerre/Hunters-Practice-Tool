@@ -96,7 +96,7 @@ public static class DebugFlagTable
     public static readonly DebugFlagInfo[] All =
     [
         new("PlayerNoDead",     "No death",               0x553E888, "Player",   true,  "Your HP can drop to 0 but you don't die."),
-        new("PlayerExterminate","One-shot kill",          0x553E889, "Enemies",  true,  "Your attacks kill an enemy in one hit."),
+        new("PlayerExterminate","One-shot kill",          0x553E889, "Player",   true,  "Your attacks kill an enemy in one hit."),
         new("PlayerNoStamina",  "Infinite stamina",       0x553E88A, "Player",   true,  "Rolls, attacks and sprinting don't use stamina."),
         new("PlayerNoArrow",    "Infinite bullets",       0x553E88C, "Player",   true,  "Quicksilver Bullets are not used up."),
         new("PlayerHide",       "Stealth",                0x553E88E, "Player",   true,  "Enemies don't see you."),

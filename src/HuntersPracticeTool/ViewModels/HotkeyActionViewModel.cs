@@ -19,9 +19,9 @@ public sealed class HotkeyActionViewModel : ViewModelBase
     /// <summary>The Cheats page lists its hotkeys in the order of the Cheats tab.</summary>
     private static readonly string[] CheatsOrder =
     {
-        "Toggle.PlayerNoDead", "Toggle.NoDamage", "Toggle.PlayerNoStamina", "Toggle.PlayerNoArrow", "Toggle.InfinitePoise", "Toggle.InfiniteItems",
+        "Toggle.PlayerNoDead", "Toggle.NoDamage", "Toggle.PlayerExterminate", "Toggle.PlayerNoStamina", "Toggle.PlayerNoArrow", "Toggle.InfinitePoise", "Toggle.InfiniteItems",
         "Toggle.PlayerHide", "Toggle.PlayerSilence", "Toggle.AllNoDead", "Toggle.AllNoDamage", "Toggle.AllNoHit",
-        "Toggle.PlayerExterminate", "Toggle.AllNoAttack", "Toggle.AllNoMove", "Toggle.AllNoUpdateAI",
+        "Toggle.AllNoAttack", "Toggle.AllNoMove", "Toggle.AllNoUpdateAI",
         "Toggle.NoClip", "NoClip.Up", "NoClip.Down", "Toggle.GameSpeed", "GameSpeed.Up", "GameSpeed.Down", "GameSpeed.Reset",
         "Toggle.CharSpeed", "CharSpeed.Up", "CharSpeed.Down", "Toggle.EnemySpeed", "EnemySpeed.Up", "EnemySpeed.Down",
         "Toggle.L3Jump", "Toggle.NoEvade", "Toggle.ImmuneSlowPoison", "Toggle.ImmuneRapidPoison", "Toggle.ImmuneFrenzy",
