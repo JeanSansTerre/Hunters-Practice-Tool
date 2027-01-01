@@ -108,7 +108,11 @@ public sealed partial class MainViewModel
         // SilkySouls3 and SekiroTool switch on for their hitbox view.
         ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
         DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres).", () => Dmg(0x30), W));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Hitbox view", () =>
+        {
+            TickDebugViews(); // the switches are only followed while the Debug tab shows
+            DebugViews[0].IsChecked = !DebugViews[0].IsChecked;
+        }));
         // Debug menu "デバッグ描画制御": map / object / character / SFX draw switches, bytes image 0x5127B88..0x5127B8B
         // (1 = drawn; menu BN 0x222FE75). "Hide" writes 0.
         DebugViews.Add(new("Hide map", "Stops drawing the map (ground and walls), so hitboxes and collision stand out.", () => G(0x5127B88), W, true));
@@ -659,7 +663,8 @@ public sealed partial class MainViewModel
 
     private void TickStats()
     {
-        TickDebugViews();
+        // While starting up, this also puts the ticked views on.
+        if (ActiveTab == "Debug" || StartingUp) TickDebugViews();
         if (_charSpeedOn) ApplyCharSpeed(false);
         TickEnemySpeed();
         if (_infinitePoise) ApplyPoise(true, false);
@@ -667,6 +672,7 @@ public sealed partial class MainViewModel
         if (_immunePoison) ApplyImmunity(0, true);
         if (_immuneRapid) ApplyImmunity(2, true);
         if (_immuneFrenzy) ApplyImmunity(3, true);
+        if (ActiveTab != "Player") return;
         LevelText = ReadPlayerInt(LevelOffset)?.ToString() ?? "-";
         foreach (var s in Stats)
             if (!s.Editing) s.Box = ReadPlayerInt(s.Offset)?.ToString() ?? "";

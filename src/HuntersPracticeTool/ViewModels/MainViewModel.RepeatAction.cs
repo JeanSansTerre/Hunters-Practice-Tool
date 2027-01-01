@@ -53,7 +53,7 @@ public sealed partial class MainViewModel
             var chr = _game.ChrOfHandle(b.Handle);
             if (chr != 0 && seen.Add(chr)) yield return (b.Name, chr);
         }
-        _game.ReadLockOnTarget();
+        _game.FindLockOnChr();
         var t = _game.LastLockOnChr;
         if (t != 0 && seen.Add(t)) yield return ("Lock-on target", t);
     }
@@ -148,7 +148,7 @@ public sealed partial class MainViewModel
         if (!IsAttached || (DateTime.UtcNow - _seenLast).TotalMilliseconds < 100) return;
         _seenLast = DateTime.UtcNow;
         if (_game.IsLoading()) return;
-        _game.ReadLockOnTarget();
+        _game.FindLockOnChr();
         var chr = _game.LastLockOnChr;
         var ai = chr == 0 ? 0 : _game.AiThink(chr, out _);
         if (ai != _seenFor) { _seenFor = ai; SeenActions.Clear(); }
@@ -163,7 +163,7 @@ public sealed partial class MainViewModel
     {
         if (_selectedAction is not { } act || act is < 1 or > 127)
         { RepeatStatus = "Pick an action from the list."; return; }
-        _game.ReadLockOnTarget();
+        _game.FindLockOnChr();
         var chr = _game.LastLockOnChr;
         var ai = chr == 0 ? 0 : _game.AiThink(chr, out _);
         if (ai == 0) { RepeatStatus = "Lock on to the boss (or an enemy) first."; return; }

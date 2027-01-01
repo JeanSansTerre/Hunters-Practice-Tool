@@ -36,9 +36,11 @@ public sealed partial class MainViewModel
     {
         if (_firstLoad is null && characterLoaded && !_game.IsLoading()) _firstLoad = DateTime.UtcNow;
 
+        var flags = _game.ReadFlags();
         foreach (var f in AllFlags)
         {
-            if (!_game.TryReadFlag(f.Info, out var on)) continue;
+            if (flags is null) break;
+            var on = flags[f.Info.Offset - Offsets.DebugFlagsStart] != 0;
             if (f.IsChecked && !on && StartingUp) { if (FirstLoadDone) _game.WriteFlag(f.Info, true); }
             else f.SyncFromGame(on);
         }

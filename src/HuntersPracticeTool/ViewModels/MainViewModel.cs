@@ -32,8 +32,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private string _imageBaseText = "-";
     private string _hpText = "-";
     private double _hpFraction;
-    private string _staminaText = "-";
-    private string _positionText = "-";
     private HotkeyActionViewModel? _recording;
     private bool _infiniteItemsOn;
     private string _updateStatus = "";
@@ -173,8 +171,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public string ImageBaseText { get => _imageBaseText; private set => Set(ref _imageBaseText, value); }
     public string HpText { get => _hpText; private set => Set(ref _hpText, value); }
     public double HpFraction { get => _hpFraction; private set => Set(ref _hpFraction, value); }
-    public string StaminaText { get => _staminaText; private set => Set(ref _staminaText, value); }
-    public string PositionText { get => _positionText; private set => Set(ref _positionText, value); }
 
     public string GameExePath => Settings.GameExePath ?? "(not set)";
     public string LauncherExePath => Settings.LauncherExePath ?? "(not set)";
@@ -245,6 +241,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // ---------- Main loop ----------
 
+    /// <summary>Header of the tab on screen, "" while the window is minimized. Values only a tab shows are read from the
+    /// game only while it is open, to keep the tool light (Romain). Cheats and overlay windows don't depend on it.</summary>
+    public string ActiveTab { get; set; } = "";
+
     private void Tick()
     {
         PollGamepad();
@@ -258,23 +258,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        _game.BeginTick();
         var p = _game.ReadPlayer();
         if (p.Valid)
         {
             var hpPlausible = p.MaxHp > 0 && p.MaxHp < 100000;
             HpText = hpPlausible ? $"{p.Hp} / {p.MaxHp}" : p.Hp.ToString();
             HpFraction = hpPlausible ? Math.Clamp((double)p.Hp / p.MaxHp, 0, 1) : 0;
-            StaminaText = $"{p.Stamina} / {p.MaxStamina}";
-            PositionText = p.HasPosition ? $"{p.X:F2}, {p.Y:F2}, {p.Z:F2}" : "-";
         }
         else
         {
             HpText = "(no character loaded)";
             HpFraction = 0;
-            StaminaText = "-";
-            PositionText = "-";
         }
 
+        _characterLoaded = p.Valid;
+        if (ActiveTab == "Player") TickLiveBoxes(p);
         TickKeepCheats(p.Valid);
         TickMilestone2();
         TickChalices();
@@ -316,7 +315,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         StatusText = "Game closed. Waiting for it to start...";
         StatusDetail = StatusText;
         ImageBaseText = "-";
-        HpText = StaminaText = PositionText = "-";
+        HpText = "-";
         HpFraction = 0;
         DetachMilestone2();
         DetachPlayerTools();
