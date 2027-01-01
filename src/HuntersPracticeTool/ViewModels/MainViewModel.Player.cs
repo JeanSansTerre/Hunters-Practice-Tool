@@ -520,19 +520,11 @@ public sealed partial class MainViewModel
         if (want != b && (on || force)) m.TryWrite(module + 0x22, want);
     }
 
-    // No clip (test): the player's manipulator ([[chr+0x58]+0x80 or +0x280], the one whose +8 is the chr) has the
-    // debug switch "マップヒット無効デバッグ" (map hit off) at byte +0x288 (debug menu entry BN 0x1917EC6). The chr's
-    // debug display (BN 0x1CD054F) shows "No Gravity 重力無視" as bit 6 of byte chr+0x1E1. Both are set every tick
-    // while on; the up / down buttons move the player 1.5 m with the same-map teleport.
+    // No clip: the helper in the game (stub.asm flycode / floorcode) switches gravity (chr+0x1E1 bit 0x40) and map
+    // collision ([chr+0x58]+0x114 bit 0x10, the game's DisableMapHit) off together on every frame, moves the player,
+    // and puts both back when it goes off. Written from here, a write could get lost, and the character fell through
+    // the floor (Romain). Never touch the manipulator's +0x288 "map hit off" debug entry: the game crashes.
     private ActionMask? _actionMask;
-    private bool _noClipWalls = true;
-    /// <summary>Part of No clip: the game's DisableMapHit bit, separate so it can be tested on its own.</summary>
-    public bool NoClipWalls
-    {
-        get => _noClipWalls;
-        set { if (Set(ref _noClipWalls, value) && _noClip) UtilityStatus = ApplyNoClip(true, true); }
-    }
-
     /// <summary>While flying, L2 / R2 (Arm_L2 3, Arm_R2 1) only move you: hide them from the move script.</summary>
     private string? HideTriggersForNoClip() => (_actionMask ??= new ActionMask(_game)).SetMask(~((1UL << 1) | (1UL << 3)));
 
@@ -543,7 +535,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _noClip, value)) return;
-            UtilityStatus = ApplyNoClip(value, true);
+            UtilityStatus = NoClipStatus(value);
             var maskError = !_game.IsAttached ? null : value ? HideTriggersForNoClip() : _actionMask?.SetMask(ulong.MaxValue);
             if (maskError is not null) UtilityStatus += $" L2/R2 still attack ({maskError}).";
             _noClipTimer ??= CreateNoClipTimer();
@@ -623,35 +615,13 @@ public sealed partial class MainViewModel
         if (up != _flyUpSent || boost != _flyBoostSent || !_flyOnSent)
         {
             if (_items.SetFly(true, up, boost)) { _flyUpSent = up; _flyBoostSent = boost; _flyOnSent = true; }
+            else UtilityStatus = "No clip: " + _items.Status;
         }
     }
 
-    private string ApplyNoClip(bool on, bool force)
-    {
-        if (_game.Memory is not { } m || !_game.IsAttached) return on ? $"No clip on{WhenGameRuns}." : "No clip off.";
-        if (_game.IsLoading()) return "No clip: waiting for the game to finish loading.";
-        var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
-        if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
-        // 0.2.253-0.2.255 touched manipulator +0x288 ("map hit off" debug entry, BN 0x1917E90) and the game crashed
-        // every time, even when only writing it back to 0: it isn't a plain byte switch. Left alone now.
-        var parts = new List<string>();
-        // The game's own script function DisableMapHit(chr, on) (BN 0x172F7A0, registered by name at BN 0x173DCCD)
-        // sets bit 0x10 of the u16 at [chr+0x58]+0x114. Same write here, every tick while on.
-        if (m.TryRead(ctrl + 0x114, out ushort mh))
-        {
-            var walls = on && _noClipWalls;
-            var want = walls ? (ushort)(mh | 0x10) : (ushort)(mh & ~0x10);
-            if (want != mh && (walls || force)) m.TryWrite(ctrl + 0x114, want);
-            parts.Add($"map hit off={(walls ? 1 : 0)}");
-        }
-        if (m.TryRead(chr + 0x1E1, out byte g))
-        {
-            var want = on ? (byte)(g | 0x40) : (byte)(g & ~0x40);
-            if (want != g && (on || force)) m.TryWrite(chr + 0x1E1, want);
-            parts.Add($"no gravity={(on ? 1 : 0)}");
-        }
-        return $"No clip {(on ? "on" : "off")} ({string.Join(", ", parts)}).";
-    }
+    private string NoClipStatus(bool on) =>
+        !on ? "No clip off." : !_game.IsAttached ? $"No clip on{WhenGameRuns}."
+        : _game.IsLoading() ? "No clip: waiting for the game to finish loading." : "No clip on.";
 
     // Turning No clip off: put you on the first ground straight below (the game's map ray cast), if one is found.
     private async Task SnapToGroundAsync()
@@ -690,7 +660,6 @@ public sealed partial class MainViewModel
     private void TickStats()
     {
         TickDebugViews();
-        if (_noClip) ApplyNoClip(true, false);
         if (_charSpeedOn) ApplyCharSpeed(false);
         TickEnemySpeed();
         if (_infinitePoise) ApplyPoise(true, false);

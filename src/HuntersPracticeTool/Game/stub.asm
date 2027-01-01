@@ -178,6 +178,25 @@ flycode:
     jmp floorcode
 .off:
     mov dword [rel $$+0x9E0], 0
+    ; No clip just went off: gravity and map collision back on, once. [$$+0xBE8] u32 = they were switched off.
+    cmp dword [rel $$+0x9C0], 0
+    jne .offdone
+    cmp dword [rel $$+0xBE8], 0
+    je .offdone
+    mov dword [rel $$+0xBE8], 0
+    mov rax, [rel $$+0x9E8]
+    mov rax, [rax]
+    test rax, rax
+    jz .offdone
+    mov rax, [rax+0x60]
+    test rax, rax
+    jz .offdone
+    and byte [rax+0x1E1], 0xBF
+    mov rax, [rax+0x58]
+    test rax, rax
+    jz .offdone
+    and word [rax+0x114], 0xFFEF
+.offdone:
     ret
 
 times 0xC00-($-$$) db 0
@@ -188,6 +207,24 @@ times 0xC00-($-$$) db 0
 ; 0x18BBA70), +0xB98 address of the physics pointer (image 0x553D700), +0xBA0 from, +0xBB0 ray {0,-300,0,0},
 ; +0xBC0 hit position, +0xBD0 u32 shape key, +0xBD4 float fraction, +0xBD8 cast radius, +0xBDC 0.5, +0xBE0 0.6.
 floorcode:
+    ; First, every frame: no gravity (chr +0x1E1 bit 0x40) and no map collision ([chr+0x58]+0x114 bit 0x10) together,
+    ; here because the game rewrites the whole flag word, so a write from outside can get lost and the character falls
+    ; through the floor. After a load, only once the character has stood on the ground (bit 0x80, image 0x18BF335).
+    mov rax, [rel $$+0x9E8]
+    mov rax, [rax]
+    test rax, rax
+    jz .ret
+    mov rax, [rax+0x60]
+    test rax, rax
+    jz .ret
+    test byte [rax+0x1E1], 0x80
+    jz .ret
+    mov rcx, [rax+0x58]
+    test rcx, rcx
+    jz .ret
+    or byte [rax+0x1E1], 0x40
+    or word [rcx+0x114], 0x10
+    mov dword [rel $$+0xBE8], 1
     sub dword [rel $$+0xB80], 1
     jg .ret
     mov dword [rel $$+0xB80], 8
