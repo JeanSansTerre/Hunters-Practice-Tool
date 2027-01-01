@@ -13,6 +13,8 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
   - On the Hotkeys tab, click a key to change it. Backspace or Delete clears it. The rows are evenly spaced, and keys show the character on your keyboard ("²", not "OemQuotes").
 - **No clip: areas now load and change while you fly.** Before, the game kept the old area until you touched the ground.
 - **No clip: R2 now goes up and L2 goes down** (it was the other way round).
+- **No clip: 1.5 m up** and **1.5 m down** (hotkeys) only work while No clip is on. Before, the down key could drop you through the floor.
+- Fixed: turning **No clip** on, mostly just after loading in, could drop you through the floor.
 - **Large icon and title** at the top, like Tools of P.
 - **Smaller window, packed tighter:** less empty space, and no tab scrolls at the normal size.
 - **Hotkeys work whatever window is in front.** Tick **Only in the game** on the Hotkeys tab if you don't want that.
