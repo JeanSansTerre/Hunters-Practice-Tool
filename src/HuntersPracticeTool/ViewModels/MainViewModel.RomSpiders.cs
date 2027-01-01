@@ -17,7 +17,7 @@ public sealed partial class MainViewModel
         {
             var phase = i;
             HotkeyActions.Add(new HotkeyActionViewModel($"Toggle.BossRomSpiders{phase + 1}", $"Toggle: Kill Rom's spiders, phase {phase + 1}",
-                () => { if (IsAttached) SetKillRomSpiders(phase, !_killRomSpiders[phase]); }));
+                () => SetKillRomSpiders(phase, !_killRomSpiders[phase])));
         }
     }
 
@@ -25,7 +25,7 @@ public sealed partial class MainViewModel
     {
         if (_killRomSpiders[phase] == on) return;
         _killRomSpiders[phase] = on;
-        LastAction = $"Kill Rom's spiders, phase {phase + 1}: " + (on ? "ON" : "OFF");
+        LastAction = $"Kill Rom's spiders, phase {phase + 1}: " + (on ? "ON" : "OFF") + WhenGameRuns;
         OnPropertyChanged($"KillRomSpiders{phase + 1}");
     }
 
@@ -65,10 +65,8 @@ public sealed partial class MainViewModel
 
     private void DetachRomSpiders()
     {
-        for (var i = 0; i < GameConnection.RomPhases; i++)
-        {
-            _killRomSpiders[i] = false;
-            OnPropertyChanged($"KillRomSpiders{i + 1}");
-        }
+        Array.Clear(_romPhaseSince);
+        Array.Clear(_romKilled);
+        Array.Clear(_romMissingReported);
     }
 }

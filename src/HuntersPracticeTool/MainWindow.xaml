@@ -94,7 +94,7 @@
                                 <ItemsControl ItemsSource="{Binding PlayerFlagsNoDeath}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -102,16 +102,16 @@
                                 <ItemsControl ItemsSource="{Binding PlayerFlagsTop}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <CheckBox Content="Infinite poise" IsChecked="{Binding InfinitePoise}" ToolTip="Hits don't stagger you."/>
-                                <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" IsEnabled="{Binding IsAttached}" ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up. Load a save first."/>
+                                <CheckBox Content="Infinite items" IsChecked="{Binding InfiniteItemsOn}" ToolTip="Blood Vials, Molotovs, knives, pebbles, oil urns, papers, antidotes and similar tools are not used up."/>
                                 <ItemsControl ItemsSource="{Binding PlayerFlagsStealth}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -137,7 +137,7 @@
                                 <ItemsControl ItemsSource="{Binding EveryoneFlags}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -146,7 +146,7 @@
                                 <ItemsControl ItemsSource="{Binding EnemyFlags}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsAvailable}" ToolTip="{Binding ToolTip}"/>
+                                            <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip="{Binding ToolTip}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -306,18 +306,18 @@
                                     <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25" Padding="4,5"/>
                                     <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0" Padding="4,5" Margin="0"/>
                                 </UniformGrid>
-                                <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" IsEnabled="{Binding IsAttached}" Margin="0,6,0,0"
+                                <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" Margin="0,6,0,0"
                                           ToolTip="Only the boss, not other enemies. Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
-                                <CheckBox Content="Bosses no damage" IsChecked="{Binding BossesRefillHp}" IsEnabled="{Binding IsAttached}"
+                                <CheckBox Content="Bosses no damage" IsChecked="{Binding BossesRefillHp}"
                                           ToolTip="HP goes straight back after each hit. It stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
                                 <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
                                 <StackPanel Margin="0,8,0,0"
                                             ToolTip="Rom at Moonside Lake: her 10 spiders of that phase die as they land. Rom isn't touched. Phase 2 begins at 75% of her HP, phase 3 at 50%.">
                                     <TextBlock Text="Kill Rom's spiders" Foreground="{DynamicResource Muted}" Margin="0,0,0,2"/>
                                     <StackPanel Orientation="Horizontal">
-                                    <CheckBox Content="Phase 1" IsChecked="{Binding KillRomSpiders1}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                    <CheckBox Content="Phase 2" IsChecked="{Binding KillRomSpiders2}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                    <CheckBox Content="Phase 3" IsChecked="{Binding KillRomSpiders3}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                    <CheckBox Content="Phase 1" IsChecked="{Binding KillRomSpiders1}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <CheckBox Content="Phase 2" IsChecked="{Binding KillRomSpiders2}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <CheckBox Content="Phase 3" IsChecked="{Binding KillRomSpiders3}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>
@@ -326,7 +326,7 @@
                         <GroupBox Header="Repeat last action (lock-on target)">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <CheckBox Content="Repeat last action" IsChecked="{Binding RepeatAction}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"
+                                    <CheckBox Content="Repeat last action" IsChecked="{Binding RepeatAction}" VerticalAlignment="Center"
                                               ToolTip="Each boss (and the enemy you lock on to) keeps doing the next attack it does, over and over"/>
                                     <Button Content="Pick next attack" Command="{Binding RepeatPickAgainCommand}" Margin="12,0,0,0" ToolTip="Lets them choose again: the next attack each one does becomes the repeated one"/>
                                 </StackPanel>
@@ -365,7 +365,7 @@
                         <GroupBox Header="No clip">
                             <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center"/>
+                                <CheckBox Content="No clip (L2 up / R2 down)" ToolTip="Through walls, no gravity." IsChecked="{Binding NoClip}" VerticalAlignment="Center"/>
                                 <Button Content="Up" Command="{Binding NoClipUpCommand}" MinWidth="50" Margin="12,0,6,0" ToolTip="Moves you 1.5 m up"/>
                                 <Button Content="Down" Command="{Binding NoClipDownCommand}" MinWidth="50" ToolTip="Moves you 1.5 m down"/>
                                 <TextBlock Text="Speed" VerticalAlignment="Center" Margin="14,0,6,0" Foreground="{DynamicResource Muted}" ToolTip="Flying speed: L2 up, R2 down, walking is sped up too"/>
@@ -377,17 +377,17 @@
                         <GroupBox Header="Speed">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" >
-                                    <StackPanel Orientation="Horizontal" MinWidth="130" Margin="0,0,10,0" VerticalAlignment="Center"><CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Works best with uncapped FPS."/></StackPanel>
+                                    <StackPanel Orientation="Horizontal" MinWidth="130" Margin="0,0,10,0" VerticalAlignment="Center"><CheckBox Content="Game speed" IsChecked="{Binding GameSpeedOn}" VerticalAlignment="Center" Margin="0,0,6,0"/><ContentControl Style="{StaticResource Info}" VerticalAlignment="Center" Tag="Works best with uncapped FPS."/></StackPanel>
                                     <ContentControl Content="{Binding GameSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
                                     <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
+                                    <CheckBox Content="Character speed" IsChecked="{Binding CharSpeedOn}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down your own animations (works at 30 FPS)"/>
                                     <ContentControl Content="{Binding CharSpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
                                     <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" IsEnabled="{Binding IsAttached}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down every other character's animations"/>
+                                    <CheckBox Content="Enemy speed" IsChecked="{Binding EnemySpeedOn}" VerticalAlignment="Center" MinWidth="130" Margin="0,0,10,0" ToolTip="Speeds up or slows down every other character's animations"/>
                                     <ContentControl Content="{Binding EnemySpeedSpin}" ContentTemplate="{StaticResource SpeedSpinTemplate}" Focusable="False" VerticalAlignment="Center"/>
                                     <TextBlock Text="x" VerticalAlignment="Center" Margin="4,0,0,0" Foreground="{DynamicResource Muted}"/>
                                     <CheckBox Content="Lock-on target only" IsChecked="{Binding EnemySpeedTargetOnly}" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="Only the enemy you last locked on to (it keeps the speed after you unlock, until you lock on to another)"/>
@@ -619,7 +619,7 @@
                         </GroupBox>
                         <GroupBox Header="Rituals">
                             <StackPanel>
-                                <CheckBox Content="Cheap rituals (1 Blood Echo and 1 material each, rites included)" IsChecked="{Binding FreeRituals}" IsEnabled="{Binding IsAttached}" Margin="0,2" ToolTip="Every chalice ritual costs 1 Blood Echo and 1 of its first material (Give ritual materials gives plenty). Turn off for the normal costs."/>
+                                <CheckBox Content="Cheap rituals (1 Blood Echo and 1 material each, rites included)" IsChecked="{Binding FreeRituals}" Margin="0,2" ToolTip="Every chalice ritual costs 1 Blood Echo and 1 of its first material (Give ritual materials gives plenty). Turn off for the normal costs."/>
                                 <WrapPanel Margin="0,4,0,0">
                                     <Button Content="Give all chalices" Command="{Binding GiveAllChalicesCommand}" Margin="0,2,8,2" ToolTip="Gives every fixed and root chalice, Sinister ones included"/>
                                     <Button Content="Give ritual materials (99 each)" Command="{Binding GiveMaterialsCommand}" Margin="0,2,8,2" ToolTip="Gives 99 of every ritual material and rite offering"/>
@@ -634,7 +634,7 @@
                 <DockPanel Margin="0,12,0,0">
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox Content="Hotkeys enabled" IsChecked="{Binding HotkeysEnabled}"/>
-                        <CheckBox Content="Only while the game window is focused" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
+                        <CheckBox Content="Only while the game or this tool is in front" IsChecked="{Binding HotkeysOnlyWhenGameFocused}"/>
                         <CheckBox Content="Controller: Back + Start asks to close the game (A = yes, B = no)" IsChecked="{Binding GamepadCloseCombo}"/>
                         <CheckBox Content="Only show actions that have a key" IsChecked="{Binding OnlyBoundHotkeys}"/>
                         <ContentControl Style="{StaticResource Info}" Content="How it works" Tag="Click Set, then press a key (Ctrl/Alt/Shift allowed). Esc cancels, Backspace clears. Keys still reach the game, so pick keys the game doesn't use." Margin="0,4,0,0"/>

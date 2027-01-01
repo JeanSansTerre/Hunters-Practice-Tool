@@ -110,6 +110,7 @@ public sealed partial class GameConnection : IDisposable
         Memory?.Dispose();
         Memory = null;
         ImageBase = 0;
+        LastLockOnChr = 0;
         if (State == ConnectionState.Attached) SetState(ConnectionState.NotRunning, "Game closed");
     }
 

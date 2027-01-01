@@ -74,6 +74,10 @@ public sealed class DebugViewToggle(string name, string hint, Func<ulong> addres
     public bool Inverted { get; } = inverted;
     public bool Synced { get; } = synced;
     private bool _on;
+    /// <summary>True while a tick may wait for the game (off, or no character loaded yet).</summary>
+    public Func<bool> CanWait { get; set; } = () => false;
+    /// <summary>Writes a tick made earlier to the game.</summary>
+    public void Reapply() { if (Address() is var a && a != 0) write(a, !Inverted); }
     public bool IsChecked
     {
         get => _on;
@@ -81,7 +85,7 @@ public sealed class DebugViewToggle(string name, string hint, Func<ulong> addres
         {
             if (_on == value) return;
             var a = Address();
-            if (a == 0 || !write(a, value != Inverted)) { OnPropertyChanged(); return; }
+            if (a == 0 ? !CanWait() : !write(a, value != Inverted)) { OnPropertyChanged(); return; }
             _on = value; OnPropertyChanged();
         }
     }
@@ -141,13 +145,19 @@ public sealed partial class MainViewModel
         DebugViews.Add(new("Enemy sight", "Draws every enemy's sight range as two cones (height and width) that line up with you when it focuses on you.", () => G(0x5544804), Sight));
         DebugViews.Add(new("Map collision, low hit", "Draws the map collision that characters walk on.", () => G(0x556E8F0), W));
         DebugViews.Add(new("Map collision, high hit", "Draws the detailed map collision.", () => G(0x556E8F1), W));
+        foreach (var v in DebugViews) v.CanWait = () => StartingUp;
     }
 
     private void TickDebugViews()
     {
         if (_game.Memory is not { } m) return;
         foreach (var v in DebugViews)
-            if (v.Synced && v.Address() is var a && a != 0 && m.TryRead(a, out byte b)) v.Sync((b != 0) != v.Inverted);
+        {
+            if (!v.Synced || v.Address() is not (var a and not 0) || !m.TryRead(a, out byte b)) continue;
+            var on = (b != 0) != v.Inverted;
+            if (v.IsChecked && !on && StartingUp) { if (FirstLoadDone) v.Reapply(); }
+            else v.Sync(on);
+        }
     }
 
     private ulong Obj(ulong global, int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(global)) is var p && p != 0 ? p + (ulong)off : 0;
@@ -295,6 +305,7 @@ public sealed partial class MainViewModel
 
     private void ApplyGameSpeed()
     {
+        if (!_game.IsAttached) { UtilityStatus = _gameSpeedOn ? $"Game speed {GameSpeedText}{WhenGameRuns}." : "Game speed normal."; return; }
         var next = _gameSpeedOn ? _gameSpeed : 1f;
         if (!_items.SetGameSpeed(next)) { UtilityStatus = "Game speed: " + _items.Status; return; }
         UtilityStatus = _gameSpeedOn ? $"Game speed {GameSpeedText}" + (next > 1f ? " (above 1x can be uneven at 30 FPS)." : ".") : "Game speed normal.";
@@ -332,7 +343,7 @@ public sealed partial class MainViewModel
 
     private string ApplyCharSpeed(bool report)
     {
-        if (_game.Memory is not { } m || !_game.IsAttached) return "Character speed: not attached.";
+        if (_game.Memory is not { } m || !_game.IsAttached) return _charSpeedOn ? $"Character speed {CharSpeedText}{WhenGameRuns}." : "Character speed normal.";
         if (_game.IsLoading()) return "Character speed: waiting for the game to finish loading.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0 || !m.TryRead(chr + 0x3B0, out ulong mods) || mods == 0) return "Character speed: no character loaded.";
@@ -370,12 +381,12 @@ public sealed partial class MainViewModel
     public bool ImmuneRapidPoison
     {
         get => _immuneRapid;
-        set { if (Set(ref _immuneRapid, value)) { ApplyImmunity(2, value); UpdateImmunityTimer(); LastAction = value ? "Immune to rapid poison" : "Rapid poison back to normal"; } }
+        set { if (Set(ref _immuneRapid, value)) { ApplyImmunity(2, value); UpdateImmunityTimer(); LastAction = value ? "Immune to rapid poison" + WhenGameRuns : "Rapid poison back to normal"; } }
     }
     public bool ImmuneSlowPoison
     {
         get => _immunePoison;
-        set { if (Set(ref _immunePoison, value)) { ApplyImmunity(0, value); UpdateImmunityTimer(); LastAction = value ? "Immune to slow poison" : "Slow poison back to normal"; } }
+        set { if (Set(ref _immunePoison, value)) { ApplyImmunity(0, value); UpdateImmunityTimer(); LastAction = value ? "Immune to slow poison" + WhenGameRuns : "Slow poison back to normal"; } }
     }
     public bool ImmuneFrenzy
     {
@@ -385,9 +396,9 @@ public sealed partial class MainViewModel
             if (!Set(ref _immuneFrenzy, value)) return;
             ApplyImmunity(3, value);
             UpdateImmunityTimer();
-            _spBlock ??= new SpEffectBlock(_game);
-            var error = _spBlock.SetIds(value ? FrenzySourceEffects : []);
-            LastAction = (value ? "Immune to frenzy" : "Frenzy back to normal") + (error is null ? "" : $" (frenzy sources: {error})");
+            // With the game off, TickKeepCheats does this once a character is loaded.
+            var error = !_game.IsAttached ? null : value ? BlockFrenzySources() : _spBlock?.SetIds([]);
+            LastAction = (value ? "Immune to frenzy" : "Frenzy back to normal") + WhenGameRuns + (error is null ? "" : $" (frenzy sources: {error})");
             MovesStatus = LastAction;
         }
     }
@@ -397,6 +408,7 @@ public sealed partial class MainViewModel
     // (every 0.1 s, chains 5290+ frenzy buildup), 5220-5239 frenzy going off (5230+: 70% max HP). Blocked for the
     // player while Immune to frenzy is on (Game/SpEffectBlock.cs).
     private SpEffectBlock? _spBlock;
+    private string? BlockFrenzySources() => (_spBlock ??= new SpEffectBlock(_game)).SetIds(FrenzySourceEffects);
     private static readonly int[] FrenzySourceEffects =
         [.. Enumerable.Range(4690, 5), .. Enumerable.Range(5220, 20), .. Enumerable.Range(5280, 20)];
 
@@ -446,7 +458,7 @@ public sealed partial class MainViewModel
     public bool InfinitePoise
     {
         get => _infinitePoise;
-        set { if (Set(ref _infinitePoise, value)) { ApplyPoise(value, true); LastAction = value ? "Infinite poise on" : "Infinite poise off"; } }
+        set { if (Set(ref _infinitePoise, value)) { ApplyPoise(value, true); LastAction = value ? "Infinite poise on" + WhenGameRuns : "Infinite poise off"; } }
     }
 
     // No damage (player only): the data module's flags ([[chr+0x3B0]+0x20]+0x200) bit 0x8 is the per-character
@@ -463,7 +475,7 @@ public sealed partial class MainViewModel
             _hpLock = -1;
             _hpLockChr = 0;
             UpdateImmunityTimer();
-            LastAction = value ? "No damage on" : "No damage off";
+            LastAction = value ? "No damage on" + WhenGameRuns : "No damage off";
         }
     }
 
@@ -521,6 +533,9 @@ public sealed partial class MainViewModel
         set { if (Set(ref _noClipWalls, value) && _noClip) UtilityStatus = ApplyNoClip(true, true); }
     }
 
+    /// <summary>While flying, L2 / R2 (Arm_L2 3, Arm_R2 1) only move you: hide them from the move script.</summary>
+    private string? HideTriggersForNoClip() => (_actionMask ??= new ActionMask(_game)).SetMask(~((1UL << 1) | (1UL << 3)));
+
     private bool _noClip;
     public bool NoClip
     {
@@ -529,9 +544,7 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _noClip, value)) return;
             UtilityStatus = ApplyNoClip(value, true);
-            // While flying, L2 / R2 (Arm_L2 3, Arm_R2 1) only move you: hide them from the move script.
-            _actionMask ??= new ActionMask(_game);
-            var maskError = _actionMask.SetMask(value ? ~((1UL << 1) | (1UL << 3)) : ulong.MaxValue);
+            var maskError = !_game.IsAttached ? null : value ? HideTriggersForNoClip() : _actionMask?.SetMask(ulong.MaxValue);
             if (maskError is not null) UtilityStatus += $" L2/R2 still attack ({maskError}).";
             _noClipTimer ??= CreateNoClipTimer();
             if (value) { _noClipLast = DateTime.UtcNow; _flyOnSent = false; _noClipTimer.Start(); }
@@ -594,7 +607,7 @@ public sealed partial class MainViewModel
             }
             return;
         }
-        if (!IsAttached) return;
+        if (!IsAttached || !FirstLoadDone) return;
         if (_game.IsLoading())
         {
             if (_flyOnSent && _items.SetFly(false, 0, 0)) _flyOnSent = false;
@@ -615,7 +628,7 @@ public sealed partial class MainViewModel
 
     private string ApplyNoClip(bool on, bool force)
     {
-        if (_game.Memory is not { } m || !_game.IsAttached) return "No clip: not attached.";
+        if (_game.Memory is not { } m || !_game.IsAttached) return on ? $"No clip on{WhenGameRuns}." : "No clip off.";
         if (_game.IsLoading()) return "No clip: waiting for the game to finish loading.";
         var chr = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
         if (chr == 0 || !m.TryRead(chr + 0x58, out ulong ctrl) || ctrl == 0) return "No clip: no character loaded.";
@@ -661,6 +674,16 @@ public sealed partial class MainViewModel
     private RelayCommand? _clipUp, _clipDown;
     public RelayCommand NoClipUpCommand => _clipUp ??= new RelayCommand(() => NoClipMove(1.5f), () => IsAttached);
     public RelayCommand NoClipDownCommand => _clipDown ??= new RelayCommand(() => NoClipMove(-1.5f), () => IsAttached);
+
+    /// <summary>The game closed: forget what belonged to its characters. The cheats stay ticked.</summary>
+    private void DetachPlayerTools()
+    {
+        _hpLock = -1;
+        _hpLockChr = 0;
+        _flyOnSent = _landing = false;
+        _enemiesSped.Clear();
+        _enemySpeedTarget = 0;
+    }
 
     private void TickStats()
     {

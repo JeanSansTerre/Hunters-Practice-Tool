@@ -44,6 +44,10 @@ public sealed class HotkeyActionViewModel : ViewModelBase
         _ => "Game",
     };
 
+    /// <summary>Switches and speeds, which are kept for the next run of the game. The rest needs a running game.</summary>
+    public bool WorksWithGameOff => Id == "AllFlagsOff" || Id.StartsWith("Toggle.")
+        || Id.StartsWith("GameSpeed.") || Id.StartsWith("CharSpeed.") || Id.StartsWith("EnemySpeed.");
+
     private string _conflict = "";
     /// <summary>Names of other actions on the same key ("" when none), shown in red on the Hotkeys tab.</summary>
     public string Conflict { get => _conflict; set { if (Set(ref _conflict, value)) OnPropertyChanged(nameof(HasConflict)); } }

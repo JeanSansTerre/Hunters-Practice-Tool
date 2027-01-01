@@ -47,8 +47,8 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
         AddRomSpiderHotkeys();
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses no death", () => { if (IsAttached) BossesCantDie = !BossesCantDie; }));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses no damage", () => { if (IsAttached) BossesRefillHp = !BossesRefillHp; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses no death", () => BossesCantDie = !BossesCantDie));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses no damage", () => BossesRefillHp = !BossesRefillHp));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Toggle: Breakable limbs in the boss and target windows", () => BossWindowLimbs = !BossWindowLimbs));
@@ -128,7 +128,7 @@ public sealed partial class MainViewModel
             if (value == _bossesCantDie) return;
             _bossesCantDie = value;
             if (!value && !_bossesRefillHp) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses no death: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no death: " + (value ? "ON" : "OFF") + WhenGameRuns;
             OnPropertyChanged();
         }
     }
@@ -149,7 +149,7 @@ public sealed partial class MainViewModel
             _bossesRefillHp = value;
             _hpHold.Clear(); _linkedHold.Clear();
             if (!value && !_bossesCantDie) { _game.SetBossesCantDie(false); ClearLinkedNoDead(); }
-            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF");
+            LastAction = "Bosses no damage: " + (value ? "ON" : "OFF") + WhenGameRuns;
             OnPropertyChanged();
         }
     }
@@ -307,8 +307,9 @@ public sealed partial class MainViewModel
         TargetSummary = "Not locked on";
         BossSummary = "No boss bar";
         EchoesText = "-";
-        if (_bossesCantDie) { _bossesCantDie = false; OnPropertyChanged(nameof(BossesCantDie)); }
-        if (_bossesRefillHp) { _bossesRefillHp = false; _hpHold.Clear(); _linkedHold.Clear(); OnPropertyChanged(nameof(BossesRefillHp)); }
+        // The boss cheats stay ticked; what they remember is about characters of the closed game.
+        _hpHold.Clear(); _linkedHold.Clear();
+        _linkedCache = new(); _linkedAt = DateTime.MinValue;
     }
 
     private void DisposeMilestone2()

@@ -18,7 +18,7 @@ public sealed partial class MainViewModel
             if (!Set(ref _repeatAction, value)) return;
             if (!value) { ReleaseRepeat(); _selectedAction = null; OnPropertyChanged(nameof(SelectedAction)); RepeatingNow = ""; }
             else TickRepeatAction(true);
-            LastAction = value ? "Repeat last action on" : "Repeat last action off";
+            LastAction = (value ? "Repeat last action on" : "Repeat last action off") + WhenGameRuns;
         }
     }
 
@@ -110,8 +110,9 @@ public sealed partial class MainViewModel
     {
         _repeatForced.Clear();
         _repeatSeen.Clear();
-        _repeatAction = false;
-        OnPropertyChanged(nameof(RepeatAction));
+        _selectedAction = null;
+        OnPropertyChanged(nameof(SelectedAction));
+        RepeatingNow = "";
         RepeatStatus = "";
     }
 

@@ -59,7 +59,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         // Hotkey actions. No default keys: the user binds what they want.
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
         HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => { if (IsAttached) InfiniteItemsOn = !InfiniteItemsOn; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => InfiniteItemsOn = !InfiniteItemsOn));
         HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
         HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
@@ -85,7 +85,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         InstallUpdateCommand = new RelayCommand(() => _ = InstallUpdateAsync(), () => _update is not null && !_updating);
         RefillHpCommand = new RelayCommand(() => RefillHp(), () => IsAttached);
         SetHpCommand = new RelayCommand(() => SetHp(), () => IsAttached);
-        AllFlagsOffCommand = new RelayCommand(DisableAllFlags, () => IsAttached);
+        AllFlagsOffCommand = new RelayCommand(DisableAllFlags);
         CloseGameCommand = new RelayCommand(CloseGameFromTool, () => IsAttached && !_closing);
         QuitoutCommand = new RelayCommand(() => DoQuitout(), () => IsAttached);
         RecordHotkeyCommand = new RelayCommand(p => StartRecording(p as HotkeyActionViewModel));
@@ -185,14 +185,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         set
         {
             if (value == _infiniteItemsOn) return;
-            if (value)
+            // Before a save is loaded there is no item table yet: TickKeepCheats turns it on then.
+            if (value && FirstLoadDone && _game.IsAttached)
             {
                 var error = _infiniteItems.Enable(_game);
                 if (error is not null) { LastAction = "Infinite items: " + error; OnPropertyChanged(); return; }
             }
-            else _infiniteItems.Disable(_game);
+            else if (!value) _infiniteItems.Disable(_game);
             _infiniteItemsOn = value;
-            LastAction = "Infinite items: " + (value ? "ON" : "OFF");
+            LastAction = "Infinite items: " + (value ? "ON" : "OFF") + (value && !FirstLoadDone ? " (applies once a save is loaded)" : "");
             OnPropertyChanged();
         }
     }
@@ -274,9 +275,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             PositionText = "-";
         }
 
-        foreach (var f in AllFlags)
-            if (_game.TryReadFlag(f.Info, out var on)) f.SyncFromGame(on);
-
+        TickKeepCheats(p.Valid);
         TickMilestone2();
         TickChalices();
         TickNewGameCycle();
@@ -304,7 +303,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         IsAttached = true;
         ImageBaseText = $"0x{_game.ImageBase:X}";
-        foreach (var f in AllFlags) f.IsAvailable = true;
         if (StartInNgPlus7 && ApplyNewGameCycle(true) is { } cycleStatus) UtilityStatus = cycleStatus;
         CommandManagerInvalidate();
     }
@@ -313,16 +311,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         _game.Detach();
         _infiniteItems.Forget();
-        _infiniteItemsOn = false;
-        OnPropertyChanged(nameof(InfiniteItemsOn));
+        ResetKeepCheats();
         IsAttached = false;
         StatusText = "Game closed. Waiting for it to start...";
         StatusDetail = StatusText;
         ImageBaseText = "-";
         HpText = StaminaText = PositionText = "-";
         HpFraction = 0;
-        foreach (var f in AllFlags) { f.IsAvailable = false; f.SyncFromGame(false); }
         DetachMilestone2();
+        DetachPlayerTools();
         DetachChalices();
         DetachItems();
         CommandManagerInvalidate();
@@ -334,16 +331,13 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     private bool WriteFlag(DebugFlagInfo info, bool value)
     {
-        var ok = _game.WriteFlag(info, value);
-        LastAction = ok ? $"{info.Name}: {(value ? "ON" : "OFF")}" : $"Could not change {info.Name} (game not attached?)";
+        // With the game off the tick is kept, and written once a character is loaded.
+        var ok = _game.WriteFlag(info, value) || !_game.IsAttached;
+        LastAction = ok ? $"{info.Name}: {(value ? "ON" : "OFF")}{WhenGameRuns}" : $"Could not change {info.Name}";
         return ok;
     }
 
-    private void ToggleFlag(FlagViewModel f)
-    {
-        if (!IsAttached) return;
-        f.IsChecked = !f.IsChecked;
-    }
+    private void ToggleFlag(FlagViewModel f) => f.IsChecked = !f.IsChecked;
 
     /// <summary>Every switch that makes a fight or a run different from the normal game. Add new cheats here. Left alone:
     /// button changes (jump on L3, no roll), windows, debug views, chalice helpers and the NG+7 start.</summary>
@@ -656,18 +650,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        if (!HotkeysEnabled || !IsAttached) return;
-        if (HotkeysOnlyWhenGameFocused && !GameIsFocused()) return;
+        if (!HotkeysEnabled) return;
+        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+        var gameInFront = pid != 0 && pid == (uint)_game.ProcessId;
+        var toolInFront = pid == (uint)Environment.ProcessId;
+        if (HotkeysOnlyWhenGameFocused && !gameInFront && !toolInFront) return;
+        if (toolInFront && TypesText(chord)) return;
 
-        foreach (var a in HotkeyActions.Where(a => a.Matches(chord)))
+        // With the game off, only what can be set beforehand (Romain): the cheats and other switches.
+        foreach (var a in HotkeyActions.Where(a => a.Matches(chord) && (IsAttached || a.WorksWithGameOff)))
             a.Run();
     }
 
-    private bool GameIsFocused()
-    {
-        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
-        return pid != 0 && pid == (uint)_game.ProcessId;
-    }
+    /// <summary>The key goes into one of the tool's own text boxes (a number, a search), so it isn't a hotkey.</summary>
+    private static bool TypesText(KeyChord chord) =>
+        System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase { IsReadOnly: false }
+        && !chord.Ctrl && !chord.Alt && chord.Key is not (>= 0x70 and <= 0x87); // F1 to F24
 
     public void Dispose()
     {

@@ -28,17 +28,20 @@ public sealed partial class MainViewModel
         get => _freeRituals;
         set
         {
-            if (value == _freeRituals || _ritualsBusy) return;
+            if (value == _freeRituals) return;
+            if (_ritualsBusy) { OnPropertyChanged(); return; }
             // The box flips at once; the table is written in the background (Romain 0.2.295: the lag made him click twice).
             _freeRituals = value;
             OnPropertyChanged();
-            _ = ApplyFreeRitualsAsync(value);
+            // No save loaded yet: TickChalices writes the table once there is one.
+            if (!FirstLoadDone || !_game.IsAttached) LastAction = ChaliceStatus = value ? "Cheap rituals on: applies once a save is loaded." : "Cheap rituals off: normal costs.";
+            else _ = ApplyFreeRitualsAsync(value);
         }
     }
 
     private bool _ritualsBusy;
 
-    private async Task ApplyFreeRitualsAsync(bool on)
+    private async Task ApplyFreeRitualsAsync(bool on, bool again = false)
     {
         _ritualsBusy = true;
         string? error = null;
@@ -46,11 +49,14 @@ public sealed partial class MainViewModel
         finally { _ritualsBusy = false; }
         if (error is not null)
         {
+            // Put back after a load, or the game closed meanwhile: stay ticked, TickChalices tries again.
+            if (again || !_game.IsAttached) return;
             _freeRituals = false;
             OnPropertyChanged(nameof(FreeRituals));
             ChaliceStatus = "Cheap rituals: " + error;
             return;
         }
+        if (again) { ChaliceStatus = "Cheap rituals on (applied again after a load)."; return; }
         ChaliceStatus = on ? "Cheap rituals on: every ritual (rites included) costs 1 Blood Echo and 1 of its first material. Use Give ritual materials once." : "Cheap rituals off: normal costs.";
         LastAction = ChaliceStatus;
     }
@@ -126,8 +132,8 @@ public sealed partial class MainViewModel
     {
         if (_chalicesInit) return;
         _chalicesInit = true;
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Cheap chalice rituals", () => { if (IsAttached) FreeRituals = !FreeRituals; }));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action", () => { if (IsAttached) RepeatAction = !RepeatAction; }));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.FreeRituals", "Toggle: Cheap chalice rituals", () => FreeRituals = !FreeRituals));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.RepeatBossAction", "Toggle: Repeat last action", () => RepeatAction = !RepeatAction));
         HotkeyActions.Add(new HotkeyActionViewModel("RepeatBossAction.Next", "Repeat last action: pick the next attack", RepeatPickAgain));
         HotkeyActions.Add(new HotkeyActionViewModel("Chalice.OpenGates", "Open boss gates (current dungeon)", () => OpenGatesCommand.Execute(null)));
     }
@@ -161,10 +167,10 @@ public sealed partial class MainViewModel
         if (!_ritualsBusy && !_freeRituals && !_ritualsChecked && !_game.IsLoading()) _ritualsChecked = _chalices.DisableFreeRituals(_game);
         // The game can reload its params (title screen / new load): free the rituals again.
         if (_ritualsBusy) return;
-        if (_freeRituals && !_chalices.StillFree(_game))
+        if (_freeRituals && FirstLoadDone && !_game.IsLoading() && !_chalices.StillFree(_game))
         {
             _chalices.Forget();
-            if (_chalices.EnableFreeRituals(_game) is null) ChaliceStatus = "Cheap rituals on (applied again after a load).";
+            _ = ApplyFreeRitualsAsync(true, again: true);
         }
     }
 
@@ -174,9 +180,7 @@ public sealed partial class MainViewModel
         _seenFor = 0;
         SeenActions.Clear();
         _chalices.Forget();
-        _freeRituals = false;
         _ritualsChecked = false;
-        OnPropertyChanged(nameof(FreeRituals));
         CurrentAltarText = "-";
     }
 

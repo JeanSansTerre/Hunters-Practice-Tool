@@ -59,7 +59,7 @@ public sealed partial class MainViewModel
     private string ApplyEnemySpeed(bool report)
     {
         _enemySpeedLast = DateTime.UtcNow;
-        if (_game.Memory is not { } m || !_game.IsAttached) return "Enemy speed: not attached.";
+        if (_game.Memory is not { } m || !_game.IsAttached) return _enemySpeedOn ? $"Enemy speed {EnemySpeedSpin.Text}x{WhenGameRuns}." : "Enemy speed normal.";
         if (_game.IsLoading()) { _enemiesSped.Clear(); _enemySpeedTarget = 0; return "Enemy speed: waiting for the game to finish loading."; }
         var player = m.ResolvePointerChain(_game.Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
 
