@@ -6,7 +6,6 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
 
 - **Set your cheats before starting the game.** Every cheat can be ticked with the game off, stays ticked when the game closes, and is applied again once you load a save. Closing the tool clears them.
 - **Hotkeys set cheats with the game off too**, and work while the tool's own window is in front.
-
 - **Laid out like Tools of P and Demon's Tools Classic**, so all three feel familiar:
   - The tabs are now Cheats, Player, Enemies, Warps, Items, Menus, Debug, Chalices, Hotkeys and Settings. No clip, the speeds and NG+7 moved to Cheats, the debug views to Debug, and save / load position to Player.
   - **Disable all** is at the top right.
