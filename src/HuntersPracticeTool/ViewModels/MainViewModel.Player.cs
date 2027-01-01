@@ -211,8 +211,8 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Down", "Game speed: slower", () => ChangeGameSpeed(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoClip", "No clip", () => NoClip = !NoClip));
-        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Up", "No clip: move up", () => NoClipMove(1.5f)));
-        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: move down", () => NoClipMove(-1.5f)));
+        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Up", "No clip: 1.5 m up", () => NoClipMove(1.5f)));
+        HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: 1.5 m down", () => NoClipMove(-1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.GameSpeed", "Game speed", () => GameSpeedOn = !GameSpeedOn));
         HotkeyActions.Add(new HotkeyActionViewModel("Toggle.CharSpeed", "Character speed", () => CharSpeedOn = !CharSpeedOn));
@@ -664,8 +664,10 @@ public sealed partial class MainViewModel
         UtilityStatus = _game.Teleport(p.X, g + 0.05f, p.Z, p.Yaw) ? $"No clip off: landed {p.Y - g:0.0} m below." : "No clip off: couldn't move you down, falling safely.";
     }
 
+    /// <summary>Only while No clip is on: with gravity and collision on, 1.5 m down puts you under the floor (Romain).</summary>
     private void NoClipMove(float dy)
     {
+        if (!_noClip) { UtilityStatus = LastAction = "This key only moves you while No clip is on."; return; }
         var pos = _game.ReadPosition();
         if (pos is not { } p) { UtilityStatus = "No clip: couldn't read your position."; return; }
         UtilityStatus = _game.Teleport(p.X, p.Y + dy, p.Z, p.Yaw) ? $"Moved {(dy > 0 ? "up" : "down")}." : "Couldn't move you.";

@@ -597,6 +597,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             if (Settings.Hotkeys.Remove(oldId, out var moved)) Settings.Hotkeys.TryAdd(newId, moved);
         foreach (var a in HotkeyActions)
             if (Settings.Hotkeys.TryGetValue(a.Id, out var b)) a.Binding = b;
+        // A key saved for both No clip and its 1.5 m steps would switch it on and drop you: No clip keeps the key.
+        if (HotkeyActions.FirstOrDefault(a => a.Id == "Toggle.NoClip")?.Binding is { Key: > 0 } noClip)
+            foreach (var step in HotkeyActions.Where(a => a.Id is "NoClip.Up" or "NoClip.Down"
+                && a.Matches(new KeyChord(noClip.Key, noClip.Ctrl, noClip.Alt, noClip.Shift))).ToList())
+                ClearHotkey(step);
         UpdateHotkeyConflicts();
     }
 
