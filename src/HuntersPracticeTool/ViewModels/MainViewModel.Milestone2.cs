@@ -45,19 +45,19 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.50", "Boss HP: 50%", () => SetBossHp(0.5)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.25", "Boss HP: 25%", () => SetBossHp(0.25)));
         HotkeyActions.Add(new HotkeyActionViewModel("BossHp.0", "Boss HP: Kill", () => SetBossHp(0)));
-        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up (bars 1 and 3 just above 30%)", ShadowsPractice));
+        HotkeyActions.Add(new HotkeyActionViewModel("BossHp.Shadows", "Shadows HP set up", ShadowsPractice));
         AddRomSpiderHotkeys();
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Toggle: Bosses no death", () => BossesCantDie = !BossesCantDie));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Toggle: Bosses no damage", () => BossesRefillHp = !BossesRefillHp));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Toggle: Boss HP window", () => ShowBossWindow = !ShowBossWindow));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Toggle: Target window", () => ShowTargetWindow = !ShowTargetWindow));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Toggle: Breakable limbs in the boss and target windows", () => BossWindowLimbs = !BossWindowLimbs));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "Toggle: No roll / dash / backstep", () => NoEvade = !NoEvade));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Toggle: Jump on L3", () => L3Jump = !L3Jump));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesCantDie", "Bosses no death", () => BossesCantDie = !BossesCantDie));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossesRefillHp", "Bosses no damage", () => BossesRefillHp = !BossesRefillHp));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.BossWindow", "Boss HP window", () => ShowBossWindow = !ShowBossWindow));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.TargetWindow", "Target window", () => ShowTargetWindow = !ShowTargetWindow));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.Limbs", "Show breakable limbs", () => BossWindowLimbs = !BossWindowLimbs));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoEvade", "No roll / dash / backstep", () => NoEvade = !NoEvade));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.L3Jump", "Jump on L3", () => L3Jump = !L3Jump));
         HotkeyActions.Add(new HotkeyActionViewModel("SavePosition", "Save position", SavePosition));
         HotkeyActions.Add(new HotkeyActionViewModel("LoadPosition", "Load position", LoadPosition));
-        HotkeyActions.Add(new HotkeyActionViewModel("WarpCustom", "Warp to the selected custom spot", () => WarpToCustom(SelectedCustom)));
-        HotkeyActions.Add(new HotkeyActionViewModel("WarpLastBoss", "Warp to the selected boss's fog gate", () => WarpToBoss(SelectedBoss)));
+        HotkeyActions.Add(new HotkeyActionViewModel("WarpCustom", "Warp to the chosen spot", () => WarpToCustom(SelectedCustom)));
+        HotkeyActions.Add(new HotkeyActionViewModel("WarpLastBoss", "Warp to the chosen boss", () => WarpToBoss(SelectedBoss)));
     }
 
     private void InitMilestone2()
@@ -72,6 +72,8 @@ public sealed partial class MainViewModel
         AddCustomCommand = new RelayCommand(AddCustomWarp, () => IsAttached);
         DeleteCustomCommand = new RelayCommand(DeleteCustomWarp, () => SelectedCustom is not null);
         foreach (var w in Settings.CustomWarps) CustomWarps.Add(w);
+        _savedPosition = Settings.Position;
+        ShowSavedPosition();
         SavePositionCommand = new RelayCommand(SavePosition, () => IsAttached);
         LoadPositionCommand = new RelayCommand(LoadPosition, () => IsAttached && _savedPosition is not null);
         RecordInputCommand = new RelayCommand(p => _ = RecordInputAsync(p as string ?? "rolls"), _ => IsAttached && !_recordingInput);
@@ -804,10 +806,16 @@ public sealed partial class MainViewModel
         if (!IsAttached) return;
         var pos = _game.ReadPosition();
         if (pos is null) { LastAction = "Could not read your position (no character loaded?)"; return; }
-        _savedPosition = pos;
-        SavedPositionText = $"{pos.Value.X:F2}, {pos.Value.Y:F2}, {pos.Value.Z:F2}  ({WarpTable.AreaName(pos.Value.Block)})";
+        _savedPosition = Settings.Position = pos;
+        Settings.Save();
+        ShowSavedPosition();
         LastAction = "Position saved";
         CommandManagerInvalidate();
+    }
+
+    private void ShowSavedPosition()
+    {
+        if (_savedPosition is { } p) SavedPositionText = $"{p.X:F2}, {p.Y:F2}, {p.Z:F2}  ({WarpTable.AreaName(p.Block)})";
     }
 
     private void LoadPosition()

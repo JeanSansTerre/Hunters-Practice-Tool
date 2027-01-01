@@ -25,10 +25,10 @@ public partial class MainWindow : Window
             Top = t;
         }
         // The size the user left it at (Romain kept widening it at every start).
-        // M5 added the side tab bar: older saved widths (660) are widened once so the Cheats tab fits.
-        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(Math.Max(w, _vm.Settings.LayoutVersion < 5 ? 760 : 0), SystemParameters.VirtualScreenWidth);
-        if (_vm.Settings.WindowHeight is { } h0 && _vm.Settings.LayoutVersion < 5) _vm.Settings.WindowHeight = Math.Max(h0, 820);
-        _vm.Settings.LayoutVersion = 5;
+        // Layout 6 is packed tighter (Romain): older saved sizes are dropped once, so the window starts at its new, smaller size.
+        if (_vm.Settings.LayoutVersion < 6) _vm.Settings.WindowWidth = _vm.Settings.WindowHeight = null;
+        _vm.Settings.LayoutVersion = 6;
+        if (_vm.Settings.WindowWidth is { } w && w >= MinWidth) Width = Math.Min(w, SystemParameters.VirtualScreenWidth);
         if (_vm.Settings.WindowHeight is { } h && h >= MinHeight) Height = Math.Min(h, SystemParameters.VirtualScreenHeight);
     }
 

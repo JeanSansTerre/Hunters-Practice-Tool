@@ -24,15 +24,15 @@ The tool updates itself: **Settings > Updates > Check for updates**. Tick **Get 
 
 ## Features
 
-- **Cheats:** no death, no damage, one-hit kills, infinite stamina, bullets, poise and items, stealth; jump on L3, no roll / dash / backstep; status effect immunities (slow poison, rapid poison, frenzy); everyone and enemy switches (no death, no damage, don't attack, don't move...); quick save / load position.
-- **Player:** live HP, set HP, stats (through the game's own level-up), Blood Echoes and Insight; repair or break either hand's weapon; give Blood Bullets.
-- **Bosses:** set boss HP (full, 75%, 50%, 25%, kill), bosses no death / no damage, Shadows of Yharnam HP set up, kill Rom's spiders phase by phase, **Repeat last action** (a boss or your lock-on target repeats the same attack), and floating **boss and target windows** with HP, poise, status buildups and breakable limbs.
-- **World:** no clip, game / character / enemy speed, the game's own debug views (hitboxes, collision, navmeshes, enemy sight...), new characters start in NG+7.
+- **Cheats:** no death, no damage, one-shot kill, infinite stamina, bullets, poise and items, stealth; jump on L3, no roll / dash / backstep; status effect immunities (slow poison, rapid poison, frenzy); everyone and enemy switches (no death, no damage, don't attack, don't move, AI off...); no clip; game, character and enemy speed; new characters start in NG+7. Cheats stay ticked until you close the tool.
+- **Player:** live HP, set HP, stats (through the game's own level-up), Blood Echoes and Insight; repair or break either hand's weapon; give Blood Bullets; save and load your position.
+- **Enemies:** set boss HP (full, 75%, 50%, 25%, kill), bosses no death / no damage, Shadows of Yharnam HP set up, kill Rom's spiders phase by phase, **Repeat last action** (a boss or your lock-on target repeats the same attack), and floating **boss and target windows** with HP, poise, status buildups and breakable limbs.
 - **Warps:** every lamp (even unlit ones), every boss fog gate, and your own saved spots.
 - **Items:** give any item, weapon (with upgrade level and Normal / Lost / Uncanny) or blood gem.
 - **Menus:** open the Hunter's Dream menus anywhere (messenger shops, storage, level up, upgrade, blood gems, memory altar, repair, haze extractor...).
+- **Debug:** the game's own debug views (hitboxes, collision, navmeshes, enemy sight...).
 - **Chalices:** give all chalices and ritual materials, cheap rituals, enter any altar's dungeon, warp to any layer, boss gates always open.
-- **Hotkeys:** a global hotkey for every action, grouped by tab, with duplicate keys flagged. Optional controller shortcut to close the game.
+- **Hotkeys:** a global hotkey for every action, grouped by tab, that also sets cheats before the game starts, with duplicate keys flagged. Optional controller shortcut to close the game.
 - **Skins:** Old Hunters (teal, the default), Hunter's Dream, Cosmos, Cainhurst and Blood Moon, in Settings.
 
 Hover the **(i)** icons in the tool for details on each feature.

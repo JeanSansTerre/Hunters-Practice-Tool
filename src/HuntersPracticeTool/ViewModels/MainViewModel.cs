@@ -58,14 +58,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         // Hotkey actions. No default keys: the user binds what they want.
         HotkeyActions.Add(new HotkeyActionViewModel("RefillHp", "Full HP", () => RefillHp()));
-        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (value from the Player tab)", () => SetHp()));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Toggle: Infinite items", () => InfiniteItemsOn = !InfiniteItemsOn));
-        HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Turn every cheat off", DisableAllFlags));
+        HotkeyActions.Add(new HotkeyActionViewModel("SetHp", "Set HP (Player tab value)", () => SetHp()));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfiniteItems", "Infinite items", () => InfiniteItemsOn = !InfiniteItemsOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("AllFlagsOff", "Disable all", DisableAllFlags));
         HotkeyActions.Add(new HotkeyActionViewModel("Quitout", "Quitout (to title screen)", () => DoQuitout()));
         HotkeyActions.Add(new HotkeyActionViewModel("CloseGame", "Close game (press twice)", OnCloseGameHotkey));
         AddMilestone2Hotkeys();
         foreach (var f in AllFlags)
-            HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, "Toggle: " + f.Info.Name, () => ToggleFlag(f)));
+            HotkeyActions.Add(new HotkeyActionViewModel("Toggle." + f.Info.Id, f.Info.Name, () => ToggleFlag(f)));
 
         // Hotkeys tab: one sub-tab per main tab (Romain, M5). Views stay live as later Init* methods add actions.
         foreach (var cat in HotkeyActionViewModel.Categories)
@@ -237,10 +237,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         set { Settings.HotkeysEnabled = value; Settings.Save(); OnPropertyChanged(); }
     }
 
-    public bool HotkeysOnlyWhenGameFocused
+    public bool HotkeysOnlyInGame
     {
-        get => Settings.HotkeysOnlyWhenGameFocused;
-        set { Settings.HotkeysOnlyWhenGameFocused = value; Settings.Save(); OnPropertyChanged(); }
+        get => Settings.HotkeysOnlyInGame;
+        set { Settings.HotkeysOnlyInGame = value; Settings.Save(); OnPropertyChanged(); }
     }
 
     // ---------- Main loop ----------
@@ -354,7 +354,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RepeatAction = false;
         NoClip = false;
         GameSpeedOn = CharSpeedOn = EnemySpeedOn = false;
-        LastAction = "Every cheat turned off";
+        LastAction = "All cheats off";
     }
 
     private void SetHp()
@@ -654,7 +654,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
         var gameInFront = pid != 0 && pid == (uint)_game.ProcessId;
         var toolInFront = pid == (uint)Environment.ProcessId;
-        if (HotkeysOnlyWhenGameFocused && !gameInFront && !toolInFront) return;
+        if (HotkeysOnlyInGame && !gameInFront && !toolInFront) return;
         if (toolInFront && TypesText(chord)) return;
 
         // With the game off, only what can be set beforehand (Romain): the cheats and other switches.

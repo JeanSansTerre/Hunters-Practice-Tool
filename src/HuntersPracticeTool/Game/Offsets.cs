@@ -96,17 +96,17 @@ public static class DebugFlagTable
     public static readonly DebugFlagInfo[] All =
     [
         new("PlayerNoDead",     "No death",               0x553E888, "Player",   true,  "Your HP can drop to 0 but you don't die."),
-        new("PlayerExterminate","One-hit kills",          0x553E889, "Player",   true,  "Your attacks kill an enemy in one hit."),
+        new("PlayerExterminate","One-shot kill",          0x553E889, "Player",   true,  "Your attacks kill an enemy in one hit."),
         new("PlayerNoStamina",  "Infinite stamina",       0x553E88A, "Player",   true,  "Rolls, attacks and sprinting don't use stamina."),
         new("PlayerNoArrow",    "Infinite bullets",       0x553E88C, "Player",   true,  "Quicksilver Bullets are not used up."),
         new("PlayerHide",       "Stealth",                0x553E88E, "Player",   true,  "Enemies don't see you."),
         new("PlayerSilence",    "Silent",                 0x553E88F, "Player",   true,  "Enemies don't hear you."),
-        new("AllNoDead",        "All No Death",           0x553E890, "Everyone", true,  "Nobody can die: you and every enemy, bosses included."),
-        new("AllNoDamage",      "All No Damage",          0x553E891, "Everyone", true,  "Nobody takes damage: you and every enemy."),
-        new("AllNoHit",         "All No Hit",             0x553E892, "Everyone", true,  "Nobody can be hit: you and every enemy."),
+        new("AllNoDead",        "All: no death",           0x553E890, "Everyone", true,  "Nobody can die: you and every enemy, bosses included."),
+        new("AllNoDamage",      "All: no damage",          0x553E891, "Everyone", true,  "Nobody takes damage: you and every enemy."),
+        new("AllNoHit",         "All: no hit",             0x553E892, "Everyone", true,  "Nobody can be hit: you and every enemy."),
         new("AllNoAttack",      "Enemies don't attack",   0x553E893, "Enemies",  true,  "Enemies don't attack."),
         new("AllNoMove",        "Enemies don't move",     0x553E894, "Enemies",  true,  "Enemies don't move."),
-        new("AllNoUpdateAI",    "Freeze enemy AI",        0x553E895, "Enemies",  true,  "Enemy AI is frozen."),
+        new("AllNoUpdateAI",    "Disable AI",        0x553E895, "Enemies",  true,  "Enemy AI is frozen."),
         // Not shown: no visible effect in Bloodborne (tested 2026-12-06).
         // 0x553E88B PlayerNoMP, 0x553E88D PlayerNoMagicQty
     ];

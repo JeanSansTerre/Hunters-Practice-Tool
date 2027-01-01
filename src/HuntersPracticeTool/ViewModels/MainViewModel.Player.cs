@@ -108,7 +108,7 @@ public sealed partial class MainViewModel
         // SilkySouls3 and SekiroTool switch on for their hitbox view.
         ulong Dmg(int off) => _game.Memory is { } m && _game.IsAttached && m.ResolvePointerChain(_game.Abs(0x553D740)) is var p && p != 0 ? p + (ulong)off : 0;
         DebugViews.Add(new("Hitbox view", "Shows attack hitboxes (the game's own debug spheres).", () => Dmg(0x30), W));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Toggle: Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.HitboxView", "Hitbox view", () => DebugViews[0].IsChecked = !DebugViews[0].IsChecked));
         // Debug menu "デバッグ描画制御": map / object / character / SFX draw switches, bytes image 0x5127B88..0x5127B8B
         // (1 = drawn; menu BN 0x222FE75). "Hide" writes 0.
         DebugViews.Add(new("Hide map", "Stops drawing the map (ground and walls), so hitboxes and collision stand out.", () => G(0x5127B88), W, true));
@@ -192,13 +192,13 @@ public sealed partial class MainViewModel
         RepairWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(true), () => IsAttached);
         BreakWeaponCommand = new RelayCommand(() => _ = WeaponDurabilityAsync(false), () => IsAttached);
         HotkeyActions.Add(new HotkeyActionViewModel("RepairWeapon", "Repair right-hand weapon", () => _ = WeaponDurabilityAsync(true)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneSlowPoison", "Toggle: Immune to slow poison", () => ImmuneSlowPoison = !ImmuneSlowPoison));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneRapidPoison", "Toggle: Immune to rapid poison", () => ImmuneRapidPoison = !ImmuneRapidPoison));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneFrenzy", "Toggle: Immune to frenzy", () => ImmuneFrenzy = !ImmuneFrenzy));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneSlowPoison", "Immune to slow poison", () => ImmuneSlowPoison = !ImmuneSlowPoison));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneRapidPoison", "Immune to rapid poison", () => ImmuneRapidPoison = !ImmuneRapidPoison));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.ImmuneFrenzy", "Immune to frenzy", () => ImmuneFrenzy = !ImmuneFrenzy));
         HotkeyActions.Add(new HotkeyActionViewModel("RepairLeftWeapon", "Repair left-hand weapon", () => _ = WeaponDurabilityAsync(true, true)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakLeftWeapon", "Break left-hand weapon", () => _ = WeaponDurabilityAsync(false, true)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoDamage", "Toggle: No damage", () => NoDamage = !NoDamage));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Toggle: Infinite poise", () => InfinitePoise = !InfinitePoise));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoDamage", "No damage", () => NoDamage = !NoDamage));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.InfinitePoise", "Infinite poise", () => InfinitePoise = !InfinitePoise));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.MessengerShop", "Open messenger shop", () => _ = OpenShopAsync("Messenger shop", 100000, 109999)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.Storage", "Open storage", () => _ = OpenTalkMenuAsync("Storage", ItemSpawner.StorageMenu)));
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.UpgradeWeapon", "Open weapon upgrade", () => _ = OpenTalkMenuAsync("Upgrade weapon", ItemSpawner.UpgradeMenu)));
@@ -210,15 +210,15 @@ public sealed partial class MainViewModel
         HotkeyActions.Add(new HotkeyActionViewModel("Menu.InsightShop", "Open insight shop", () => _ = OpenShopAsync("Insight shop", 200000, 200099)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Up", "Game speed: faster", () => ChangeGameSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Down", "Game speed: slower", () => ChangeGameSpeed(-1)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoClip", "Toggle: No clip", () => NoClip = !NoClip));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.NoClip", "No clip", () => NoClip = !NoClip));
         HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Up", "No clip: move up", () => NoClipMove(1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("NoClip.Down", "No clip: move down", () => NoClipMove(-1.5f)));
         HotkeyActions.Add(new HotkeyActionViewModel("GameSpeed.Reset", "Game speed: normal", () => ChangeGameSpeed(0)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.GameSpeed", "Toggle: Game speed", () => GameSpeedOn = !GameSpeedOn));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.CharSpeed", "Toggle: Character speed", () => CharSpeedOn = !CharSpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.GameSpeed", "Game speed", () => GameSpeedOn = !GameSpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.CharSpeed", "Character speed", () => CharSpeedOn = !CharSpeedOn));
         HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Up", "Character speed: faster", () => ChangeCharSpeed(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("CharSpeed.Down", "Character speed: slower", () => ChangeCharSpeed(-1)));
-        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.EnemySpeed", "Toggle: Enemy speed", () => EnemySpeedOn = !EnemySpeedOn));
+        HotkeyActions.Add(new HotkeyActionViewModel("Toggle.EnemySpeed", "Enemy speed", () => EnemySpeedOn = !EnemySpeedOn));
         HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Up", "Enemy speed: faster", () => EnemySpeedSpin.Step(+1)));
         HotkeyActions.Add(new HotkeyActionViewModel("EnemySpeed.Down", "Enemy speed: slower", () => EnemySpeedSpin.Step(-1)));
         HotkeyActions.Add(new HotkeyActionViewModel("BreakWeapon", "Break right-hand weapon", () => _ = WeaponDurabilityAsync(false)));
@@ -560,7 +560,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    // Flying: while No clip is on, L2 moves up and R2 down (analog) at the chosen speed, and your own walking is
+    // Flying: while No clip is on, R2 moves up and L2 down (analog) at the chosen speed, and your own walking is
     // multiplied (speed / 2 m/s). Runs at ~60 Hz with the same-map teleport.
     private SpeedSpin? _noClipSpin;
     public SpeedSpin NoClipSpeedSpin
@@ -614,7 +614,7 @@ public sealed partial class MainViewModel
             return;
         }
         var (l, r, _, _) = HuntersPracticeTool.Native.XInput.Analog();
-        float vert = (l > 0.1f ? l : 0) - (r > 0.1f ? r : 0);
+        float vert = (r > 0.1f ? r : 0) - (l > 0.1f ? l : 0);
         // The helper moves you once per game frame (stub.asm flycode); the tool only passes the trigger and speed.
         // 2 m/s = the game's own walking pace: above it, your own walking gets an extra multiple.
         var speed = NoClipSpeedValue;
