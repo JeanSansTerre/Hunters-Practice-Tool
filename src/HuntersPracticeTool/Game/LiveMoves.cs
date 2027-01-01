@@ -3,7 +3,7 @@ using HuntersPracticeTool.Memory;
 namespace HuntersPracticeTool.Game;
 
 /// <summary>
-/// Live move tweaks: patches the player's action script (c0000.hks, Havok Script bytecode) where the game keeps it
+/// Live move tweaks, the slow way: used only where ActionMask, which needs no search, doesn't fit the game's code. Patches the player's action script (c0000.hks, Havok Script bytecode) where the game keeps it
 /// in memory, so they switch on and off at once, like No death, with no file change and no restart.
 ///
 /// Act_Move in the 1.09 script asks env("アクションリクエスト", X) for each move:
@@ -136,10 +136,8 @@ public sealed class LiveMoves
         var memory = _game.Memory!;
         _scan = Task.Run(() =>
         {
-            var thread = Thread.CurrentThread;
             try
             {
-                thread.Priority = ThreadPriority.BelowNormal; // the game comes first
                 // Every readable region except code: the port may keep game memory read-only (to track writes),
                 // and WriteProcessMemory can still write there.
                 var regions = memory.EnumerateRegions().Where(r => !r.IsExecutable).ToList();
@@ -160,7 +158,6 @@ public sealed class LiveMoves
             catch (Exception ex) { LastScanResult = "search failed: " + ex.Message; Diagnostics = LastScanResult; _misses++; }
             finally
             {
-                thread.Priority = ThreadPriority.Normal; // a pool thread: give it back as it was
                 _nextScan = DateTime.UtcNow.AddSeconds(Math.Min(10 << Math.Min(_misses, 3), 60)); // 10 s, then 20, 40, 60
             }
         });

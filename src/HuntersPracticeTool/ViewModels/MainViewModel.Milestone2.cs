@@ -534,7 +534,7 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _noEvade, value)) return;
             Settings.NoEvade = value; Settings.Save();
-            _movesUndo |= !value;
+            _movesUndo |= !value && _moves.Found;
             ApplyMoves();
         }
     }
@@ -547,7 +547,7 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _l3Jump, value)) return;
             Settings.L3Jump = value; Settings.Save();
-            _movesUndo |= !value;
+            _movesUndo |= !value && _moves.Found;
             ApplyMoves();
         }
     }
@@ -603,8 +603,12 @@ public sealed partial class MainViewModel
 
     private void TickMoves()
     {
-        // Finding the script means going through nearly all the game's memory: only for a ticked box (or to undo one),
-        // and not before a character is loaded. With both boxes off, the game's own script is left as it is.
+        // At once: the game's answers to the script are changed, so the script doesn't have to be found.
+        var error = (_actionMask ??= new ActionMask(_game)).SetMoves(_noEvade, _l3Jump);
+        if (error is null && !_movesUndo) { MovesStatus = MovesOnText(); return; }
+
+        // Where that isn't possible (a port with other code): change the script itself. Finding it means going through nearly
+        // all the game's memory: only for a ticked box (or to undo one), and not before a character is loaded.
         if (!_noEvade && !_l3Jump && !_movesUndo)
         {
             MovesStatus = MovesOnText();
@@ -616,7 +620,7 @@ public sealed partial class MainViewModel
         if (_moves.Diagnostics is { Length: > 0 } diag && diag != _shownScan)
         {
             _shownScan = diag;
-            StatusDetail = _game.StatusText + "\nAction script: " + diag;
+            StatusDetail = _game.StatusText + "\nMoves: " + error + "\nAction script: " + diag;
         }
         if (!found)
         {
