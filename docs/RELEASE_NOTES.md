@@ -11,6 +11,7 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
   - The tabs are now Cheats, Player, Enemies, Warps, Items, Menus, Debug, Chalices, Hotkeys and Settings. No clip, the speeds and NG+7 moved to Cheats, the debug views to Debug, and save / load position to Player.
   - **Disable all** is at the top right.
   - On the Hotkeys tab, click a key to change it. Backspace or Delete clears it. The rows are evenly spaced, and keys show the character on your keyboard ("²", not "OemQuotes").
+- **No clip: areas now load and change while you fly.** Before, the game kept the old area until you touched the ground.
 - **No clip: R2 now goes up and L2 goes down** (it was the other way round).
 - **Large icon and title** at the top, like Tools of P.
 - **Smaller window, packed tighter:** less empty space, and no tab scrolls at the normal size.
