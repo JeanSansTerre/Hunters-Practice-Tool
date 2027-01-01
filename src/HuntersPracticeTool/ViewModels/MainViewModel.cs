@@ -349,6 +349,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         ImmuneSlowPoison = ImmuneRapidPoison = ImmuneFrenzy = false;
         BossesCantDie = false;
         BossesRefillHp = false;
+        ShadowsHpSetup = false;
         for (var phase = 0; phase < GameConnection.RomPhases; phase++) SetKillRomSpiders(phase, false);
         RepeatAction = false;
         NoClip = false;
@@ -582,7 +583,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>Old action id -> new id, for actions renamed between versions, so saved keys follow them.</summary>
-    private static readonly Dictionary<string, string> RenamedHotkeys = new();
+    private static readonly Dictionary<string, string> RenamedHotkeys = new()
+    {
+        ["BossHp.Shadows"] = "Toggle.BossShadowsHp", // was a button
+    };
 
     /// <summary>
     /// Gives every action its saved key. Must run after ALL actions are registered: it used to run before the

@@ -348,11 +348,12 @@
                                     <Button Content="25%" Command="{Binding SetBossHpCommand}" CommandParameter="0.25" Padding="4,5"/>
                                     <Button Content="Kill" Command="{Binding SetBossHpCommand}" CommandParameter="0" Padding="4,5" Margin="0"/>
                                 </UniformGrid>
-                                <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" Margin="0,6,0,0"
+                                <CheckBox Content="Bosses no death" IsChecked="{Binding BossesCantDie}" Margin="0,6,0,3"
                                           ToolTip="Only the boss, not other enemies. Hits take its HP down to 1 and no further; phases still come. Also covers a boss's hidden second form (Gascoigne's beast, Ludwig's Holy Blade...)."/>
                                 <CheckBox Content="Bosses no damage" IsChecked="{Binding BossesRefillHp}"
                                           ToolTip="HP goes straight back after each hit. It stays where it was when you ticked this, or where the HP buttons put it. Phases already reached stay."/>
-                                <Button Content="Shadows HP set up" Command="{Binding ShadowsPracticeCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" ToolTip="Shadows of Yharnam only: sets the top and bottom bars just above 30% of their HP (1 HP over)"/>
+                                <CheckBox Content="Shadows HP set up" IsChecked="{Binding ShadowsHpSetup}"
+                                          ToolTip="Shadows of Yharnam only: each time the fight starts, the top and bottom bars are set just above 30% of their HP (1 HP over). Ticked during the fight, it sets them at once."/>
                                 <StackPanel Margin="0,8,0,0"
                                             ToolTip="Rom at Moonside Lake: her 10 spiders of that phase die as they land. Rom isn't touched. Phase 2 begins at 75% of her HP, phase 3 at 50%.">
                                     <TextBlock Text="Kill Rom's spiders" Foreground="{DynamicResource Muted}" Margin="0,0,0,2"/>

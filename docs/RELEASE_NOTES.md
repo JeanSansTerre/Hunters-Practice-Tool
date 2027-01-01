@@ -4,6 +4,10 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
 
 ### New in this version
 
+- **Shadows HP set up** is now a checkbox: while it is ticked, every Shadows of Yharnam fight starts with the top and bottom bars just above 30% HP. Your hotkey for it is kept and now switches it on and off.
+
+### New in 1.0.450
+
 - **Set your cheats before starting the game.** Every cheat can be ticked with the game off, stays ticked when the game closes, and is applied again once you load a save. Closing the tool clears them.
 - **Hotkeys set cheats with the game off too**, and work while the tool's own window is in front.
 - **Laid out like Tools of P and Demon's Tools Classic**, so all three feel familiar:
