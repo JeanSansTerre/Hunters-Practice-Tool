@@ -1,9 +1,7 @@
 namespace HuntersPracticeTool.Game;
 
 /// <summary>One breakable part of a character (a limb, the head...), with its own HP.</summary>
-/// <summary>Group = the body-part indexes the part covers (its "Parts[n] index" entries in the game's debug view):
-/// what tells one limb from another, since the event id can move between limbs.</summary>
-public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, string Group = "", int BaseMax = 0, bool Done = false)
+public readonly record struct PartInfo(int EventId, int Hp, int MaxHp, bool Done = false)
 {
     /// <summary>Broken: the game then sets HP and max to ~21,470,000 until she heals it (Romain on Amelia:
     /// 322/322 -> 21469998/21469998 -> healed 322/322; a finished limb reads 21469443/-2).</summary>
@@ -28,8 +26,16 @@ public sealed partial class GameConnection
     private const ulong EventPartsHolder = 0x553B108;
     private const ulong LockOnMan = 0x553E860;
 
-    /// <summary>Every part the game is tracking now: (part, owner value at +0x10).</summary>
-    public List<(PartInfo Part, int Owner)> ReadAllParts()
+    private List<(PartInfo Part, int Owner)>? _partsThisTick;
+
+    /// <summary>Call at the start of each tick: the parts are then read at most once until the next one, however many
+    /// bosses, windows and targets ask for them.</summary>
+    public void BeginTick() => _partsThisTick = null;
+
+    /// <summary>Every part the game is tracking now: (part, owner value at +0x10). Don't change the list.</summary>
+    public List<(PartInfo Part, int Owner)> ReadAllParts() => _partsThisTick ??= ReadPartsFromGame();
+
+    private List<(PartInfo Part, int Owner)> ReadPartsFromGame()
     {
         var list = new List<(PartInfo, int)>();
         if (!IsAttached) return list;
@@ -38,22 +44,15 @@ public sealed partial class GameConnection
         if (!m.TryRead(holder + 0x20, out ulong man) || man == 0) return list;
         var slots = new byte[40 * 8];
         if (!m.Read(man + 8, slots)) return list;
-        var head = new byte[0x150];
+        var head = new byte[0x118]; // up to the "done" byte
         for (var i = 0; i < 40; i++)
         {
             var p = BitConverter.ToUInt64(slots, i * 8);
             if (p == 0 || !m.Read(p, head)) continue;
             var max = BitConverter.ToInt32(head, 4);
             var hp = BitConverter.ToInt32(head, 8);
-            var groups = new List<int>();
-            for (var k = 0; k < 30; k++)
-            {
-                var e = BitConverter.ToUInt64(head, 0x18 + k * 8);
-                if (e != 0 && m.TryRead(e, out int idx)) groups.Add(idx);
-            }
             var id = BitConverter.ToInt32(head, 0xC);
-            var baseMax = BitConverter.ToInt32(head, 0);
-            list.Add((new PartInfo(id, hp, max, string.Join("+", groups), baseMax, head[0x116] != 0),
+            list.Add((new PartInfo(id, hp, max, head[0x116] != 0),
                 BitConverter.ToInt32(head, 0x10)));
         }
         return list;
@@ -153,17 +152,6 @@ public sealed partial class GameConnection
         return chr;
     }
 
-    /// <summary>One line per part, for the Enemies tab: owner value, HP. Helps match parts to characters.</summary>
-    public string PartsDiagnostics(IEnumerable<BossInfo> bosses)
-    {
-        var all = ReadAllParts();
-        if (all.Count == 0) return "Breakable parts in the game right now: 0";
-        var sb = new System.Text.StringBuilder($"Breakable parts in the game right now: {all.Count}");
-        foreach (var (p, owner) in all) sb.Append($"\n  owner {owner:X8}: {p.Hp} / {p.MaxHp} (id {p.EventId}, base {p.BaseMax}, done {p.Done}, group {p.Group})");
-        foreach (var b in bosses) sb.Append($"\n  {b.Name}: handle {b.Handle:X8}, entity {EntityOfHandle(b.Handle):X8}, parts owner {LastPartsEntity:X8}");
-        return sb.ToString();
-    }
-
     public string TargetDiagnostics { get; private set; } = "";
     public ulong LastLockOnChr { get; private set; }
 
@@ -206,7 +194,7 @@ public sealed partial class GameConnection
     public string AiDrawProbe()
     {
         if (!IsAttached || Memory is not { } m) return "not attached";
-        ReadLockOnTarget();
+        FindLockOnChr();
         var chr = LastLockOnChr;
         if (chr == 0) return "lock on to an enemy first";
         string V(ulong p) => m.TryRead(p, out ulong v) ? (v >= Abs(0) && v < Abs(0x6000000) ? $"img+{v - Abs(0):X}" : $"{v:X}") : "?";
@@ -232,17 +220,17 @@ public sealed partial class GameConnection
         return sb.ToString();
     }
 
-    /// <summary>The enemy the player is locked on to, or null.</summary>
-    public BossInfo? ReadLockOnTarget()
+    /// <summary>The character the player is locked on to, or 0. Also keeps it in LastLockOnChr.</summary>
+    public ulong FindLockOnChr()
     {
-        if (!IsAttached) return null;
+        if (!IsAttached) return 0;
         var m = Memory!;
         var player = m.ResolvePointerChain(Abs(Offsets.WorldChrMan), Offsets.WorldChrMan_PlayerChr);
-        if (player == 0 || !m.TryRead(player + 0x58, out ulong ctrl) || ctrl == 0) { TargetDiagnostics = "no player"; return null; }
-        if (!m.TryRead(ctrl + 0x245, out byte lockOff)) { TargetDiagnostics = "no lock state"; return null; }
-        if (lockOff != 0) { TargetDiagnostics = "not locked on"; return null; }
-        if (!m.TryRead(Abs(LockOnMan), out ulong man) || man == 0) { TargetDiagnostics = "no lock-on manager"; return null; }
-        if (!m.TryRead(man + 8, out ulong node)) { TargetDiagnostics = "no candidates"; return null; }
+        if (player == 0 || !m.TryRead(player + 0x58, out ulong ctrl) || ctrl == 0) { TargetDiagnostics = "no player"; return 0; }
+        if (!m.TryRead(ctrl + 0x245, out byte lockOff)) { TargetDiagnostics = "no lock state"; return 0; }
+        if (lockOff != 0) { TargetDiagnostics = "not locked on"; return 0; }
+        if (!m.TryRead(Abs(LockOnMan), out ulong man) || man == 0) { TargetDiagnostics = "no lock-on manager"; return 0; }
+        if (!m.TryRead(man + 8, out ulong node)) { TargetDiagnostics = "no candidates"; return 0; }
 
         var nodes = 0;
         int handle = -1;
@@ -256,15 +244,24 @@ public sealed partial class GameConnection
             }
             if (!m.TryRead(node + 0x80, out node)) break;
         }
-        if (handle is -1 or 0) { TargetDiagnostics = $"locked on, no target found ({nodes} candidates)"; return null; }
+        if (handle is -1 or 0) { TargetDiagnostics = $"locked on, no target found ({nodes} candidates)"; return 0; }
 
         var chr = FindChrByHandle(handle);
-        if (chr == 0) { TargetDiagnostics = $"locked on, handle {handle:X8} not found"; return null; }
-        if (chr == player) { TargetDiagnostics = "target is the player?"; return null; }
+        if (chr == 0) { TargetDiagnostics = $"locked on, handle {handle:X8} not found"; return 0; }
+        if (chr == player) { TargetDiagnostics = "target is the player?"; return 0; }
         LastLockOnChr = chr;
+        TargetDiagnostics = $"locked on, handle {handle:X8}";
+        return chr;
+    }
+
+    /// <summary>The enemy the player is locked on to, or null.</summary>
+    public BossInfo? ReadLockOnTarget(bool withParts)
+    {
+        var chr = FindLockOnChr();
+        if (chr == 0) return null;
         var nameId = NpcNameId(chr);
-        var info = ReadBoss(chr, -1, nameId);
-        TargetDiagnostics = $"locked on, handle {handle:X8}, NpcName {nameId}";
+        var info = ReadBoss(chr, -1, nameId, withParts);
+        TargetDiagnostics += $", NpcName {nameId}";
         if (info is null) return null;
         var rowId = NpcParamId(chr);
         TargetDiagnostics += $", NpcParam {rowId}";

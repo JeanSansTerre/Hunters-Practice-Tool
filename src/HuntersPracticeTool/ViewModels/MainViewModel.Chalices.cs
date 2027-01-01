@@ -97,9 +97,10 @@ public sealed partial class MainViewModel
         }
         var altar = Chalices.CurrentDungeonIndex(_game);
         var devices = altar is { } al ? Chalices.KnownDeviceFlags(_game, al) : null;
+        var altarName = altar is { } a ? $"altar {a + 1}" : "none";
         ChaliceStatus = devices is { Count: > 0 }
-            ? $"Opened every boss gate in {CurrentAltarText}'s dungeon ({devices.Count / 2} of {doors} doors unlocked: {string.Join(",", devices.Select(f => f % 1000))})."
-            : $"Open boss gates: pulled the levers in {CurrentAltarText}'s dungeon, but could not find its door switches ({doors} boss doors seen), so doors may say \"Locked by a device\" once.";
+            ? $"Opened every boss gate in {altarName}'s dungeon ({devices.Count / 2} of {doors} doors unlocked: {string.Join(",", devices.Select(f => f % 1000))})."
+            : $"Open boss gates: pulled the levers in {altarName}'s dungeon, but could not find its door switches ({doors} boss doors seen), so doors may say \"Locked by a device\" once.";
         LastAction = ChaliceStatus;
     }
 
@@ -161,8 +162,7 @@ public sealed partial class MainViewModel
         }
         // Also covers dungeons entered without the tool (altar, lamp): with the box ticked, re-pull every 3 s.
         else if (GatesAlwaysOpen && ++_gatesTick % 3 == 0 && !_game.IsLoading()) Chalices.PullAllLevers(_game);
-        var index = Chalices.CurrentDungeonIndex(_game);
-        CurrentAltarText = index is { } i ? $"altar {i + 1}" : "none";
+        if (ActiveTab == "Chalices") CurrentAltarText = Chalices.CurrentDungeonIndex(_game) is { } i ? $"altar {i + 1}" : "none";
         // Costs left cheap by an earlier run of the tool (closed or restarted while on): put them back once.
         if (!_ritualsBusy && !_freeRituals && !_ritualsChecked && !_game.IsLoading()) _ritualsChecked = _chalices.DisableFreeRituals(_game);
         // The game can reload its params (title screen / new load): free the rituals again.

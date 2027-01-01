@@ -83,8 +83,8 @@ public sealed partial class GameConnection
     private static readonly string[] GaugeNames = ["Slow poison", "Toxic (unused)", "Rapid poison", "Frenzy", "Beasthood"];
     private static readonly int[] ShownGauges = [0, 2];
 
-    /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up.</summary>
-    public List<BossInfo> ReadBossBars()
+    /// <summary>Reads up to 3 boss bars. Empty when no boss bar is up. Breakable parts cost more reads: ask only to show them.</summary>
+    public List<BossInfo> ReadBossBars(bool withParts = false)
     {
         var list = new List<BossInfo>();
         if (!IsAttached) return list;
@@ -98,7 +98,7 @@ public sealed partial class GameConnection
             if (nameId <= 0 || handle is -1 or 0) continue;
             var chr = FindChrByHandle(handle);
             if (chr == 0) continue;
-            var info = ReadBoss(chr, slot, nameId);
+            var info = ReadBoss(chr, slot, nameId, withParts);
             if (info is not null) list.Add(info);
         }
         // The game draws slot 0 at the bottom: list them top to bottom as on screen.
@@ -106,7 +106,7 @@ public sealed partial class GameConnection
         return list;
     }
 
-    private BossInfo? ReadBoss(ulong chr, int slot, int nameId)
+    private BossInfo? ReadBoss(ulong chr, int slot, int nameId, bool withParts)
     {
         var m = Memory!;
         if (!m.TryRead(chr + Offsets.ChrIns_Modules, out ulong modules) || modules == 0) return null;
@@ -134,7 +134,7 @@ public sealed partial class GameConnection
         }
 
         return new BossInfo(slot, nameId, BossNames.Get(nameId), hp, maxHp, gauges, poise, maxPoise, timer,
-            (flags & Offsets.DataFlag_NoDead) != 0, ReadParts(chr)) { Handle = m.TryRead(chr + Offsets.ChrIns_Handle, out int hd) ? hd : 0 };
+            (flags & Offsets.DataFlag_NoDead) != 0, withParts ? ReadParts(chr) : []) { Handle = m.TryRead(chr + Offsets.ChrIns_Handle, out int hd) ? hd : 0 };
     }
 
     /// <summary>Sets the HP of every boss whose bar is up to a fraction of its max (0 kills it). Returns how many.</summary>

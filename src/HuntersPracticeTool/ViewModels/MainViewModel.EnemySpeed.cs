@@ -68,7 +68,7 @@ public sealed partial class MainViewModel
         {
             if (_enemySpeedTargetOnly)
             {
-                _game.ReadLockOnTarget();
+                _game.FindLockOnChr();
                 if (_game.LastLockOnChr != 0) _enemySpeedTarget = _game.LastLockOnChr;
                 if (_enemySpeedTarget != 0 && _enemySpeedTarget != player) want.Add(_enemySpeedTarget);
             }

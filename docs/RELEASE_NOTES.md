@@ -17,6 +17,7 @@ Practice tool for Bloodborne (CUSA03173 v1.09) on the PC ports, made for no-hit 
 - **Smaller window, packed tighter:** less empty space, and no tab scrolls at the normal size.
 - **Hotkeys work whatever window is in front.** Tick **Only in the game** on the Hotkeys tab if you don't want that.
 - Your saved position is kept when you close the tool.
+- **Lighter on the game:** the tool only reads what you are looking at or have ticked. It searches the game's memory for the action script only once you tick **Jump on L3** or **No roll**, so those two take a moment the first time.
 
 ### New in 1.0.422
 

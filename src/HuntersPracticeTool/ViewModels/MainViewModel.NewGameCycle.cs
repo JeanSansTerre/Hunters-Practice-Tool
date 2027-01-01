@@ -34,6 +34,7 @@ public sealed partial class MainViewModel
 
     private void TickNewGameCycle()
     {
+        if (ActiveTab != "Cheats") return;
         var c = NewGameCycle.Current(_game);
         CurrentCycleText = c is null ? "-" : c == 0 ? "NG" : $"NG+{c}";
     }

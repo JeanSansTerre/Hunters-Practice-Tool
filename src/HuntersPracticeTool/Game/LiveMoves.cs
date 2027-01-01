@@ -44,13 +44,14 @@ public sealed class LiveMoves
     private readonly GameConnection _game;
     private readonly Dictionary<ulong, (uint, uint)> _originals = new();
     private List<ulong> _hits = new();
-    private bool _bigEndian;
     private Task? _scan;
     private DateTime _nextScan = DateTime.MinValue;
+    private int _misses; // searches in a row that found nothing: wait longer after each
 
     public LiveMoves(GameConnection game) => _game = game;
 
     public bool Found => _hits.Count > 0;
+    public int Misses => _misses;
     public bool Searching => _scan is { IsCompleted: false };
     public string? LastScanResult { get; private set; }
 
@@ -59,29 +60,22 @@ public sealed class LiveMoves
         _hits = new();
         _originals.Clear();
         _nextScan = DateTime.MinValue;
+        _misses = 0;
         LastScanResult = null;
     }
 
     private uint? ReadWord(ulong addr)
     {
         if (_game.Memory is not { } m || !m.TryRead(addr, out uint v)) return null;
-        return _bigEndian ? System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(v) : v;
+        return v;
     }
 
     private bool WritePair(ulong addr, uint a, uint b)
     {
         if (_game.Memory is not { } m) return false;
         Span<byte> buf = stackalloc byte[8];
-        if (_bigEndian)
-        {
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(buf, a);
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(buf[4..], b);
-        }
-        else
-        {
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf, a);
-            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf[4..], b);
-        }
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf, a);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf[4..], b);
         return m.Write(addr, buf);
     }
 
@@ -89,8 +83,7 @@ public sealed class LiveMoves
     {
         if (_game.Memory is not { } m) return false;
         Span<byte> buf = stackalloc byte[4];
-        if (_bigEndian) System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(buf, a);
-        else System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf, a);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(buf, a);
         return m.Write(addr, buf);
     }
 
@@ -104,16 +97,27 @@ public sealed class LiveMoves
         return true;
     }
 
-    private bool StillThere() => _hits.Count > 0 && _hits.All(h => Matches(h, Anchor) && Matches(h + BackstepCheckAt, BackstepCheck));
+    // One read per copy: this runs on every tick while a box is ticked.
+    private bool StillThere()
+    {
+        if (_game.Memory is not { } m) return false;
+        var code = new byte[BackstepCheckAt + BackstepCheck.Length * 4];
+        return _hits.Count > 0 && _hits.All(h => m.Read(h, code) && Matches(code, 0, Anchor) && Matches(code, BackstepCheckAt, BackstepCheck));
+    }
 
-    private static string PatternText(uint?[] words, bool bigEndian) => string.Join(" ", words.Select(w =>
+    private static bool Matches(byte[] code, int at, uint?[] words)
+    {
+        for (var i = 0; i < words.Length; i++)
+            if (words[i] is { } w && (BitConverter.ToUInt32(code, at + i * 4) & 0xFFFFFF) != (w & 0xFFFFFF)) return false;
+        return true;
+    }
+
+    private static string PatternText(uint?[] words) => string.Join(" ", words.Select(w =>
     {
         if (w is not { } v) return "?? ?? ?? ??";
         // Low 3 bytes only (operands): the top byte is mostly the opcode, which the VM may specialise at run time.
         var b = BitConverter.GetBytes(v).Select(x => x.ToString("X2")).ToArray();
         if (v >> 25 != 25) b[3] = "??"; // LOADK stays LOADK; it also gives the search a longer fixed run
-
-        if (bigEndian) Array.Reverse(b);
         return string.Join(" ", b);
     }));
 
@@ -129,38 +133,36 @@ public sealed class LiveMoves
             _originals.Clear();
         }
         if (DateTime.UtcNow < _nextScan || _game.IsLoading()) return false;
-        _nextScan = DateTime.UtcNow.AddSeconds(10);
         var memory = _game.Memory!;
         _scan = Task.Run(() =>
         {
+            var thread = Thread.CurrentThread;
             try
             {
+                thread.Priority = ThreadPriority.BelowNormal; // the game comes first
                 // Every readable region except code: the port may keep game memory read-only (to track writes),
                 // and WriteProcessMemory can still write there.
                 var regions = memory.EnumerateRegions().Where(r => !r.IsExecutable).ToList();
                 var mb = regions.Sum(r => (double)r.Size) / (1024 * 1024);
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 // The game keeps the loaded script in its own (little-endian) order; a copy in file order (big-endian)
-                // is only the file's bytes and is not what runs, so it is counted but never changed.
-                _bigEndian = false;
-                var hits = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, false)), regions, 64);
+                // is only the file's bytes and is not what runs, so it isn't looked for.
+                var hits = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor)), regions, 64);
                 var good = hits.Where(h => Matches(h + BackstepCheckAt, BackstepCheck)).ToList();
-                var fileCopies = 0;
-                if (good.Count == 0)
-                {
-                    _bigEndian = true;
-                    fileCopies = AobScanner.Scan(memory, new AobPattern(PatternText(Anchor, true)), regions, 64)
-                        .Count(h => Matches(h + BackstepCheckAt, BackstepCheck));
-                    _bigEndian = false;
-                }
+                _misses = good.Count > 0 ? 0 : _misses + 1;
                 _hits = good;
                 Diagnostics = $"{good.Count} loaded cop{(good.Count == 1 ? "y" : "ies")}"
                               + (good.Count > 0 ? " at " + string.Join(", ", good.Take(4).Select(h => "0x" + h.ToString("X"))) : "")
-                              + $", {hits.Count - good.Count} partial, {fileCopies} file cop{(fileCopies == 1 ? "y" : "ies")}"
+                              + $", {hits.Count - good.Count} partial"
                               + $"; {regions.Count} regions, {mb:N0} MB, {sw.Elapsed.TotalSeconds:0.0} s";
                 LastScanResult = good.Count > 0 ? null : "action script not found in memory (" + Diagnostics + ")";
             }
-            catch (Exception ex) { LastScanResult = "search failed: " + ex.Message; Diagnostics = LastScanResult; }
+            catch (Exception ex) { LastScanResult = "search failed: " + ex.Message; Diagnostics = LastScanResult; _misses++; }
+            finally
+            {
+                thread.Priority = ThreadPriority.Normal; // a pool thread: give it back as it was
+                _nextScan = DateTime.UtcNow.AddSeconds(Math.Min(10 << Math.Min(_misses, 3), 60)); // 10 s, then 20, 40, 60
+            }
         });
         return false;
     }

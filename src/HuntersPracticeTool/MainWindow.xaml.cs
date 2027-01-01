@@ -14,6 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _vm = new MainViewModel();
         DataContext = _vm;
+        UpdateActiveTab();
 
         if (_vm.Settings.WindowLeft is { } l && _vm.Settings.WindowTop is { } t
             && l >= SystemParameters.VirtualScreenLeft && t >= SystemParameters.VirtualScreenTop
@@ -124,8 +125,21 @@ public partial class MainWindow : Window
     private void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
     // A maximized chrome-less window hangs a few pixels past the screen edges; pad it back in.
-    private void Window_StateChanged(object? sender, EventArgs e) =>
+    private void Window_StateChanged(object? sender, EventArgs e)
+    {
         BorderThickness = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(1);
+        UpdateActiveTab();
+    }
+
+    // Also raised by the lists and tabs inside: harmless, the result is the same.
+    private void Tabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => UpdateActiveTab();
+
+    /// <summary>Tells the tool which tab is on screen, so it reads only what that tab shows.</summary>
+    private void UpdateActiveTab()
+    {
+        if (_vm is null) return; // raised once while the window is being built
+        _vm.ActiveTab = WindowState == WindowState.Minimized ? "" : (Tabs.SelectedItem as System.Windows.Controls.TabItem)?.Header as string ?? "";
+    }
 
     protected override void OnClosing(CancelEventArgs e)
     {

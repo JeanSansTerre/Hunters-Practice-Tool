@@ -33,14 +33,8 @@ public sealed unsafe class ProcessMemory : IDisposable
         return handle == IntPtr.Zero ? null : new ProcessMemory(process, handle);
     }
 
-    public bool HasExited
-    {
-        get
-        {
-            try { return Process.HasExited; }
-            catch { return true; }
-        }
-    }
+    /// <summary>Asked before nearly every read, so it uses the handle already open (Process.HasExited opens a new one each time).</summary>
+    public bool HasExited => _handle == IntPtr.Zero || !GetExitCodeProcess(_handle, out var code) || code != STILL_ACTIVE;
 
     public bool Read(ulong address, Span<byte> buffer)
     {

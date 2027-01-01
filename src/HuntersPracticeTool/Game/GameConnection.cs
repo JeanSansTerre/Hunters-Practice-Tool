@@ -6,7 +6,7 @@ namespace HuntersPracticeTool.Game;
 public enum ConnectionState { NotRunning, Attaching, Attached, Failed }
 
 public readonly record struct PlayerSnapshot(
-    bool Valid, int Hp, int MaxHp, int Stamina, int MaxStamina, float X, float Y, float Z, bool HasPosition);
+    bool Valid, int Hp, int MaxHp);
 
 /// <summary>Finds the game process, locates the game image by signature, and reads/writes game values.</summary>
 public sealed partial class GameConnection : IDisposable
@@ -124,12 +124,12 @@ public sealed partial class GameConnection : IDisposable
 
     // ---------- Debug flags ----------
 
-    public bool TryReadFlag(DebugFlagInfo flag, out bool value)
+    /// <summary>Every debug flag in one read (they sit side by side): the byte of a flag is at its offset - DebugFlagsStart.
+    /// Null when unreadable.</summary>
+    public byte[]? ReadFlags()
     {
-        value = false;
-        if (!IsAttached || !Memory!.TryRead(Abs(flag.Offset), out byte b)) return false;
-        value = b != 0;
-        return true;
+        var bytes = new byte[DebugFlagTable.All.Max(f => f.Offset) - Offsets.DebugFlagsStart + 1];
+        return IsAttached && Memory!.Read(Abs(Offsets.DebugFlagsStart), bytes) ? bytes : null;
     }
 
     public bool WriteFlag(DebugFlagInfo flag, bool value) =>
@@ -152,16 +152,7 @@ public sealed partial class GameConnection : IDisposable
         if (!m.TryRead(modules + Offsets.Modules_Data, out ulong data) || data == 0) return default;
         m.TryRead(data + Offsets.Data_Hp, out int hp);
         m.TryRead(data + Offsets.Data_MaxHp, out int maxHp);
-        m.TryRead(data + Offsets.Data_Stamina, out int st);
-        m.TryRead(data + Offsets.Data_MaxStamina, out int maxSt);
-
-        float x = 0, y = 0, z = 0;
-        var hasPos = m.TryRead(modules + Offsets.Modules_Physics, out ulong phys) && phys != 0
-                     && m.TryRead(phys + Offsets.Physics_Position, out x)
-                     && m.TryRead(phys + Offsets.Physics_Position + 4, out y)
-                     && m.TryRead(phys + Offsets.Physics_Position + 8, out z);
-
-        return new PlayerSnapshot(true, hp, maxHp, st, maxSt, x, y, z, hasPos);
+        return new PlayerSnapshot(true, hp, maxHp);
     }
 
     /// <summary>Sets player HP to a value, clamped to 1..max HP. Returns the value written, or -1.</summary>

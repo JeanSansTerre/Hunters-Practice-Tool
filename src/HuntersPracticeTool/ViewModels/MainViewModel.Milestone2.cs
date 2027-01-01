@@ -11,7 +11,6 @@ public sealed partial class MainViewModel
     private BossWindow? _bossWindow;
     private bool _bossesCantDie;
     private string _bossSummary = "No boss bar";
-    private string _echoesText = "-";
     private string _echoesInput = "";
     private WarpArea? _selectedArea;
     private LampWarpInfo? _selectedLamp;
@@ -118,7 +117,6 @@ public sealed partial class MainViewModel
 
     public string SavedPositionText { get => _savedPositionText; private set => Set(ref _savedPositionText, value); }
     public string BossSummary { get => _bossSummary; private set => Set(ref _bossSummary, value); }
-    public string EchoesText { get => _echoesText; private set => Set(ref _echoesText, value); }
     public string EchoesInput { get => _echoesInput; set => Set(ref _echoesInput, value); }
     public string InputReport { get => _inputReport; private set => Set(ref _inputReport, value); }
 
@@ -253,7 +251,11 @@ public sealed partial class MainViewModel
 
     private void TickMilestone2()
     {
-        var bosses = _game.ReadBossBars();
+        // Breakable parts are only for showing: in the two windows or on the Enemies tab.
+        var onTab = ActiveTab == "Enemies";
+        var bossParts = onTab || (Settings.ShowBossWindow && Settings.BossWindowLimbs);
+        var bosses = onTab || Settings.ShowBossWindow || Settings.ShowTargetWindow || _bossesCantDie || _bossesRefillHp || _killRomSpiders.Contains(true)
+            ? _game.ReadBossBars(bossParts) : [];
         if (_bossesCantDie && bosses.Any(b => !b.CantDie)) _game.SetBossesCantDie(true);
         // Bosses with a hidden second form that takes the same damage (Gascoigne's beast...): its death ends the
         // fight, so it gets the same cheats.
@@ -270,8 +272,11 @@ public sealed partial class MainViewModel
             }
         TickRefillHp(bosses);
         TickRomSpiders(bosses);
-        bosses = AttachUnmatchedParts(bosses);
-        bosses = HideLaurenceLegs(bosses);
+        if (bossParts)
+        {
+            bosses = AttachUnmatchedParts(bosses);
+            bosses = HideLaurenceLegs(bosses);
+        }
         bosses = bosses.Select(b => b.Parts.Any(p => BossWindow.PartOfOtherPhase(b.NameId, p.EventId))
             ? b with { Parts = b.Parts.Where(p => !BossWindow.PartOfOtherPhase(b.NameId, p.EventId)).ToArray() } : b).ToList();
         if (Settings.ShowBossWindow)
@@ -281,16 +286,12 @@ public sealed partial class MainViewModel
             else if (!want && _bossWindow is not null) CloseBossWindow();
         }
         if (_bossWindow is not null) { _bossWindow.NoDamage = _bossesRefillHp; _bossWindow.Update(bosses); }
-        TickTargetWindow(bosses);
+        if (onTab || Settings.ShowTargetWindow) TickTargetWindow(bosses, onTab || Settings.BossWindowLimbs);
         BossSummary = bosses.Count == 0 ? "No boss bar"
             : string.Join("\n", bosses.Select(b => $"{b.Name}: {b.Hp} / {b.MaxHp}" + (b.Parts.Length > 0 ? $", {b.Parts.Length} breakable parts" : "")))
               + ((_bossesCantDie || _bossesRefillHp) ? $"\nBoss characters protected: {_linkedCache.Count} (with hidden forms and other bosses loaded nearby)" : "");
 
-        var echoes = _game.ReadBloodEchoes();
-        EchoesText = echoes?.ToString("N0") ?? "-";
-
         TickPendingTeleport();
-        TickLiveBoxes();
         TickStats();
         TickMoves();
     }
@@ -298,6 +299,7 @@ public sealed partial class MainViewModel
     private void DetachMilestone2()
     {
         _moves.Reset();
+        _characterLoaded = _movesUndo = false;
         _actionMask?.Reset();
         _spBlock?.Reset();
         MovesStatus = "Waiting for the game.";
@@ -308,7 +310,6 @@ public sealed partial class MainViewModel
         CloseTargetWindow();
         TargetSummary = "Not locked on";
         BossSummary = "No boss bar";
-        EchoesText = "-";
         // The boss cheats stay ticked; what they remember is about characters of the closed game.
         _hpHold.Clear(); _linkedHold.Clear();
         _linkedCache = new(); _linkedAt = DateTime.MinValue;
@@ -400,10 +401,10 @@ public sealed partial class MainViewModel
         }
     }
 
-    private void TickTargetWindow(IReadOnlyList<BossInfo> bosses)
+    private void TickTargetWindow(IReadOnlyList<BossInfo> bosses, bool withParts)
     {
-        var target = _game.ReadLockOnTarget();
-        if (target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
+        var target = _game.ReadLockOnTarget(withParts);
+        if (withParts && target is not null && target.Parts.Length == 0 && BossNames.IsBoss(target.NameId))
             target = target with { Parts = GameConnection.Dedupe(_game.ReadAllParts().Select(x => x.Part)
                 .Where(p => BossWindow.KnownPart(target.NameId, p.EventId))) };
         // Regular enemies: only limbs Romain named (a Church Servant showed fake ones, 0.2.318).
@@ -533,6 +534,7 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _noEvade, value)) return;
             Settings.NoEvade = value; Settings.Save();
+            _movesUndo |= !value;
             ApplyMoves();
         }
     }
@@ -545,6 +547,7 @@ public sealed partial class MainViewModel
         {
             if (!Set(ref _l3Jump, value)) return;
             Settings.L3Jump = value; Settings.Save();
+            _movesUndo |= !value;
             ApplyMoves();
         }
     }
@@ -576,10 +579,10 @@ public sealed partial class MainViewModel
     private void ApplyMoves()
     {
         if (!IsAttached) { MovesStatus = "Applies when the game is running."; return; }
-        if (!_moves.Found) { TickMoves(); return; }
-        var ok = _moves.SetNoEvade(_noEvade) & _moves.SetL3Jump(_l3Jump);
-        MovesStatus = MovesLine(ok);
-        LastAction = ok ? MovesOnText() : MovesStatus;
+        // Through the tick's check, never straight to the last known spot: with both boxes off nothing has watched it,
+        // and the game may have moved the script since.
+        TickMoves();
+        LastAction = MovesStatus;
     }
 
     private string MovesOnText() => (_noEvade, _l3Jump) switch
@@ -594,10 +597,20 @@ public sealed partial class MainViewModel
         (ok ? MovesOnText() : "Couldn't write to the action script.");
 
     private string _shownScan = "";
+    private bool _characterLoaded;
+    // A box was just unticked: the script may still hold the change, so look at it once more.
+    private bool _movesUndo;
 
     private void TickMoves()
     {
-        var wasFound = _moves.Found;
+        // Finding the script means going through nearly all the game's memory: only for a ticked box (or to undo one),
+        // and not before a character is loaded. With both boxes off, the game's own script is left as it is.
+        if (!_noEvade && !_l3Jump && !_movesUndo)
+        {
+            MovesStatus = MovesOnText();
+            return;
+        }
+        if (!_characterLoaded) { MovesStatus = "Applies once a character is loaded."; return; }
         var found = _moves.EnsureFound();
         // Romain (0.2.374): keep the action script search result, in the status line hover text rather than under the checkbox.
         if (_moves.Diagnostics is { Length: > 0 } diag && diag != _shownScan)
@@ -607,17 +620,17 @@ public sealed partial class MainViewModel
         }
         if (!found)
         {
+            if (!_noEvade && !_l3Jump && _moves.Misses >= 2) _movesUndo = false; // not there: nothing to undo
             if (_moves.Searching) MovesStatus = "Looking for the action script in the game's memory...";
-            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet (the game's action script wasn't found). Retrying every 10 s.";
+            else if (_moves.LastScanResult is { } r && !_moves.Found) MovesStatus = "Not available yet (the game's action script wasn't found). Trying again in a moment.";
             return;
         }
-        if (!wasFound || _moves.NoEvade != _noEvade || _moves.L3Jump != _l3Jump)
-        {
-            // First time this session: keep a jump-on-L3 script file as it is, unless the box was set before.
-            if (!wasFound && Settings.L3Jump is null && _moves.L3Jump == true) { _l3Jump = true; OnPropertyChanged(nameof(L3Jump)); }
-            var ok = _moves.SetNoEvade(_noEvade) & _moves.SetL3Jump(_l3Jump);
-            MovesStatus = MovesLine(ok);
-        }
+        // The script already jumps on L3 (LanternEngine's option) and the box was never used: tick it rather than undo that.
+        if (Settings.L3Jump is null && !_l3Jump && _moves.L3Jump == true) { _l3Jump = true; OnPropertyChanged(nameof(L3Jump)); }
+        var ok = (_moves.NoEvade == _noEvade && _moves.L3Jump == _l3Jump) || (_moves.SetNoEvade(_noEvade) & _moves.SetL3Jump(_l3Jump));
+        MovesStatus = MovesLine(ok);
+        if (!ok) return;
+        _movesUndo = false;
     }
 
     // ---------- Live boxes (show the game's value; type a new one and press Enter) ----------
@@ -628,9 +641,9 @@ public sealed partial class MainViewModel
     public bool HpBoxEditing { get; set; }
     public bool EchoesBoxEditing { get; set; }
 
-    private void TickLiveBoxes()
+    private void TickLiveBoxes(PlayerSnapshot p)
     {
-        if (!HpBoxEditing) HpBox = _game.ReadPlayer() is { Valid: true } p ? p.Hp.ToString() : "";
+        if (!HpBoxEditing) HpBox = p.Valid ? p.Hp.ToString() : "";
         if (!EchoesBoxEditing) EchoesBox = _game.ReadBloodEchoes()?.ToString() ?? "";
     }
 
